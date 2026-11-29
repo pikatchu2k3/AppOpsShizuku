@@ -1,0 +1,4 @@
+- Reiter „Berechtigungen“ scrollt jetzt als ganze Seite – Kopf, Karten, Buttons und Liste sind erreichbar
+- Auf kleinen Displays, im Querformat und mit großer Schrift waren die Berechtigungen vorher abgeschnitten
+- The Permissions tab now scrolls as one page: header, cards, buttons and list stay reachable
+- On small displays, in landscape and with large fonts the permission list used to be cut off

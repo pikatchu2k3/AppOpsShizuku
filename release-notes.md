@@ -1,35 +1,35 @@
 ### English
 
-**App Ops Shizuku 1.23.2** — vault works from the app detail screen.
+**App Ops Shizuku 1.23.3** — the Permissions tab scrolls as one page.
 
-**Vault**
+**Permissions tab**
 
-- 1.23.1 still did not add the app to the vault when you used the app detail screen (Stealth tab). The patch reported success and the clone started, but the calculator icon stayed hidden and nothing was stored, with no message. The cause: the screen looked for the saved original APK only when it opened. On the first patch of an app that file does not exist yet, so the vault step was skipped. The file is now looked up again once the patch is done.
-- Both stealth screens now use the same code to choose the vault target: for a clone, the clone package plus the original class, and only if that activity can actually be started. Otherwise the result dialog says so, nothing is stored, and the calculator icon stays hidden.
-- Tested on a Redmi Note 4 (LineageOS 21 / Android 14) through the app detail screen: clone + vault → calculator icon appears, PIN 12345 lists the clone, tapping it opens the clone. Clone without vault → the clone has its own launcher icon and starts.
+- On the app detail screen the Permissions tab kept the app header, the statistics, the recommendation card and the three buttons fixed above the list. The list only got the rest of the screen, so on small displays, in landscape or with a large font only a sliver was visible and the permissions were hard to reach.
+- The whole page now scrolls; the list no longer scrolls on its own.
+- **Not tested on a device yet.** To check: open a Permissions tab on a small screen, swipe the page down, reach every row, change a selection (dropdown opens), landscape, large font — and that swiping between tabs still works.
 
 **Limits**
 
-- Same as 1.23.1: clones made with 1.23.0 or earlier must be uninstalled and cloned again; apps with code in split APKs (dynamic features) cannot be cloned; provider authorities without the package name are not renamed.
+- No functional change besides the layout: vault, clones, components and network rules are as in 1.23.2.
 
-Updatable over 1.23.1 (versionCode 57).
+Updatable over 1.23.2 (versionCode 58).
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest
 
 ### Deutsch
 
-**App Ops Shizuku 1.23.2** — Vault funktioniert aus der App-Detailansicht.
+**App Ops Shizuku 1.23.3** — der Reiter „Berechtigungen“ scrollt als ganze Seite.
 
-**Vault**
+**Reiter „Berechtigungen“**
 
-- In 1.23.1 nahm die App-Detailansicht (Tab Tarnung) die App weiterhin nicht in den Vault auf. Der Patch meldete Erfolg und der Klon startete, aber das Rechner-Icon blieb verborgen und nichts wurde gespeichert, ohne Hinweis. Ursache: Der Bildschirm suchte die gesicherte Original-APK nur beim Öffnen. Beim ersten Patch einer App gibt es diese Datei noch nicht, also fiel der Vault-Schritt aus. Jetzt wird die Datei nach dem Patch erneut gesucht.
-- Beide Tarn-Bildschirme bestimmen das Vault-Ziel jetzt mit demselben Code: beim Klon Klon-Paket plus Original-Klasse, und nur, wenn sich diese Activity wirklich starten lässt. Sonst sagt der Ergebnisdialog das, nichts wird gespeichert, das Rechner-Icon bleibt verborgen.
-- Getestet auf einem Redmi Note 4 (LineageOS 21 / Android 14) über die App-Detailansicht: Klon + Vault → Rechner-Icon erscheint, PIN 12345 zeigt den Klon, Antippen öffnet ihn. Klon ohne Vault → der Klon hat ein eigenes Launcher-Icon und startet.
+- In der App-Detailansicht standen App-Kopf, Statistik, Empfehlungskarte und die drei Buttons fest über der Liste; die Liste bekam nur den Rest des Bildschirms. Auf kleinen Displays, im Querformat oder mit großer Schrift war davon nur ein schmaler Streifen zu sehen, die Berechtigungen waren kaum erreichbar.
+- Jetzt scrollt die ganze Seite, die Liste nicht mehr für sich allein.
+- **Noch nicht auf einem Gerät geprüft.** Zu prüfen: Reiter „Berechtigungen“ auf kleinem Display öffnen, die Seite nach unten wischen, jede Zeile erreichen, eine Auswahl ändern (Dropdown öffnet), Querformat, große Schrift — und dass das Wischen zwischen den Reitern weiter funktioniert.
 
 **Grenzen**
 
-- Wie in 1.23.1: Klone aus 1.23.0 oder älter deinstallieren und neu klonen; Apps mit Code in Split-APKs (Dynamic Features) lassen sich nicht klonen; Provider-Autoritäten ohne Paketnamen werden nicht umbenannt.
+- Außer dem Layout nichts geändert: Vault, Klone, Komponenten und Netz-Regeln sind wie in 1.23.2.
 
-Updatefähig über 1.23.1 (versionCode 57).
+Updatefähig über 1.23.2 (versionCode 58).
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest
