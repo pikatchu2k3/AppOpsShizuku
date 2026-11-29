@@ -1,0 +1,2 @@
+- Choose the app language in Android settings (Android 13 and newer)
+- Missing translations added; all nine languages are complete again

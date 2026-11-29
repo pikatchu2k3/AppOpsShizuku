@@ -1,0 +1,2 @@
+- App-Sprache in den Android-Einstellungen wählbar (ab Android 13)
+- Fehlende Übersetzungen ergänzt; alle neun Sprachen sind wieder vollständig
