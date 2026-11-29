@@ -646,7 +646,17 @@
     <string name="stealth_tracker_scanning">Detected building blocks in this app: searching …</string>
     <string name="stealth_tracker_title">Disable trackers (beta)</string>
     <string name="stealth_vault_calc">Hide as calculator (vault)</string>
-    <string name="stealth_vault_companion_missing">The vault companion app (%1$s) is not installed. Install it separately - without it the calculator cover does not work.</string>
+    <string name="calc_app_name">Calculator</string>
+    <string name="calc_backspace">Delete</string>
+    <string name="calc_negate">Change sign</string>
+    <string name="calc_error">Error</string>
+    <string name="vault_title">Hidden apps</string>
+    <string name="vault_not_installed">%1$s is no longer installed. Remove it from the list?</string>
+    <string name="vault_not_installed_label">%1$s (not installed)</string>
+    <string name="vault_remove">Remove</string>
+    <string name="vault_remove_warning">The app stays hidden. You can bring it back with Restore in the Stealth section of App Ops.</string>
+    <string name="vault_launch_failed">Could not open the app</string>
+    <string name="stealth_vault_added">Added to the built-in calculator. Open \"Calculator\", type your PIN and press =</string>
     <string name="stealth_vault_no_launcher">Vault: launcher activity of target app not found</string>
     <string name="stealth_vault_pin_hint">Vault PIN (digits, 4–10; empty = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN must contain 4–10 digits</string>

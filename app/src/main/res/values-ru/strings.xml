@@ -341,7 +341,17 @@
     <string name="stealth_tracker_scanning">Обнаруженные блоки в этом приложении: поиск …</string>
     <string name="stealth_tracker_title">Отключить трекеры (бета)</string>
     <string name="stealth_vault_calc">Скрыть под калькулятор (хранилище)</string>
-    <string name="stealth_vault_companion_missing">Приложение-компаньон хранилища (%1$s) не установлено. Установите его отдельно - без него маскировка под калькулятор не работает.</string>
+    <string name="calc_app_name">Калькулятор</string>
+    <string name="calc_backspace">Удалить</string>
+    <string name="calc_negate">Сменить знак</string>
+    <string name="calc_error">Ошибка</string>
+    <string name="vault_title">Скрытые приложения</string>
+    <string name="vault_not_installed">%1$s больше не установлено. Убрать из списка?</string>
+    <string name="vault_not_installed_label">%1$s (не установлено)</string>
+    <string name="vault_remove">Убрать</string>
+    <string name="vault_remove_warning">Приложение останется скрытым. Вернуть его можно кнопкой «Восстановить» в разделе маскировки App Ops.</string>
+    <string name="vault_launch_failed">Не удалось открыть приложение</string>
+    <string name="stealth_vault_added">Добавлено во встроенный калькулятор. Откройте «Калькулятор», введите PIN и нажмите =</string>
     <string name="stealth_vault_no_launcher">Хранилище: стартовая активность целевого приложения не найдена</string>
     <string name="stealth_vault_pin_hint">PIN хранилища (цифры, 4–10; пусто = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN должен содержать 4–10 цифр</string>

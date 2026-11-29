@@ -195,5 +195,29 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Beobachtet Bildschirm an/aus und das Verlassen vom Nutzer gewaehlter Apps, um sie anzuhalten bzw. wieder zu sperren (pm suspend / pm disable-user / am force-stop)." />
         </service>
+        <!-- Eingebauter Vault: sieht aus wie ein Taschenrechner. Eigene Task-Affinitaet, damit das Rechner-Icon nie
+             die App-Ops-Oberflaeche nach vorn holt; FLAG_SECURE setzt die Activity selbst. -->
+        <activity
+            android:name=".vault.CalculatorActivity"
+            android:exported="false"
+            android:label="@string/calc_app_name"
+            android:icon="@mipmap/ic_calculator"
+            android:roundIcon="@mipmap/ic_calculator"
+            android:taskAffinity="${applicationId}.calculator"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+        <!-- Launcher-Icon "Rechner": aus, bis der erste Vault-Patch es einschaltet (VaultStore.add). -->
+        <activity-alias
+            android:name=".vault.CalculatorAlias"
+            android:targetActivity=".vault.CalculatorActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/calc_app_name"
+            android:icon="@mipmap/ic_calculator"
+            android:roundIcon="@mipmap/ic_calculator">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

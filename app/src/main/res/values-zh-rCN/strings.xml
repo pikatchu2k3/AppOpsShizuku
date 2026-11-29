@@ -341,7 +341,17 @@
     <string name="stealth_tracker_scanning">在此应用中检测到的构建模块：正在搜索…</string>
     <string name="stealth_tracker_title">禁用追踪器（测试版）</string>
     <string name="stealth_vault_calc">伪装为计算器（保险库）</string>
-    <string name="stealth_vault_companion_missing">未安装保险库配套应用（%1$s）。请单独安装——没有它，计算器伪装无法工作。</string>
+    <string name="calc_app_name">计算器</string>
+    <string name="calc_backspace">删除</string>
+    <string name="calc_negate">切换正负号</string>
+    <string name="calc_error">错误</string>
+    <string name="vault_title">隐藏的应用</string>
+    <string name="vault_not_installed">%1$s 已不再安装。从列表中移除？</string>
+    <string name="vault_not_installed_label">%1$s（未安装）</string>
+    <string name="vault_remove">移除</string>
+    <string name="vault_remove_warning">该应用仍保持隐藏。可在 App Ops 隐藏部分中用“恢复”将其找回。</string>
+    <string name="vault_launch_failed">无法打开该应用</string>
+    <string name="stealth_vault_added">已添加到内置计算器。打开“计算器”，输入 PIN 并按 =</string>
     <string name="stealth_vault_no_launcher">保险库：未找到目标应用的启动器 Activity</string>
     <string name="stealth_vault_pin_hint">保险库 PIN（数字，4–10 位；留空 = 12345）</string>
     <string name="stealth_vault_pin_invalid">PIN 必须为 4–10 位数字</string>

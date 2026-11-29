@@ -9,7 +9,7 @@ F-Droid baut die App aus dem Quellcode und signiert sie mit **eigenem** Schluess
 
 ## Was den Build F-Droid-tauglich macht
 
-- **Keine vorkompilierten Binaerdateien.** Die Vault-Begleit-App (`calcyou.apk`) wird nicht mehr mitgeliefert; `gradle-wrapper.jar` ist der Standard-Wrapper.
+- **Keine vorkompilierten Binaerdateien.** Der Taschenrechner-Vault ist eingebaut, es gibt keine Begleit-App (`calcyou.apk`) mehr; `gradle-wrapper.jar` ist der Standard-Wrapper.
 - **Portabler Build:** kein fester JDK-Pfad (`gradle.properties`), JDK 17 genuegt, Android-SDK ueber `ANDROID_HOME`/`local.properties`.
 - **`dependenciesInfo` aus** (`includeInApk = false`): kein verschluesselter Abhaengigkeits-Block in der APK.
 - **Freie Abhaengigkeiten** (Shizuku, AndroidX, Material, apksig, BouncyCastle, smali). `spooftest` (Play-Services-Fixture) wird per `rm:` entfernt; `settings.gradle.kts` bindet es nur ein, wenn der Ordner existiert.

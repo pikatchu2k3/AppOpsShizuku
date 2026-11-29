@@ -40,7 +40,7 @@ import de.minipc.appopsshizuku.stealth.DeviceProfiles
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StealthPhase
 import de.minipc.appopsshizuku.stealth.StealthStealer
-import de.minipc.appopsshizuku.stealth.VaultIntegration
+import de.minipc.appopsshizuku.vault.VaultStore
 import java.io.File
 import de.minipc.appopsshizuku.ui.lifecycleHandler
 
@@ -510,7 +510,6 @@ class StealthFragment : Fragment() {
             putExtra(StealthPatchService.EXTRA_SECURE_SNAPSHOT, secureSnapshot)
             putExtra(StealthPatchService.EXTRA_REQUIRE_VPN, requireVpn)
             putExtra(StealthPatchService.EXTRA_VAULT, vaultCalc)
-            vaultPin?.let { putExtra(StealthPatchService.EXTRA_VAULT_PIN, it) }
             cloneNewPkg?.let { putExtra(StealthPatchService.EXTRA_CLONE_PKG, it) }
             cloneLabel?.let { putExtra(StealthPatchService.EXTRA_CLONE_LABEL, it) }
             if (trackerGroups.isNotEmpty()) {
@@ -610,7 +609,7 @@ class StealthFragment : Fragment() {
         if (res.success) {
             markStealth(!pendingRestore)
             root.findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = !pendingRestore
-            // Vault: Ziel-Component + PIN an VaultCalculator übergeben
+            // Vault: Ziel-Component + PIN im eingebauten Rechner merken, Rechner-Icon einschalten
             if (!pendingRestore && pendingVault) {
                 val original = originalApkFile
                 if (original != null && original.exists()) {
@@ -624,12 +623,8 @@ class StealthFragment : Fragment() {
                             if (oldPkg != null) launcher.replaceFirst(oldPkg, vaultPkg)
                             else launcher
                         } else launcher
-                        VaultIntegration.configureVaultCalculator(
-                            requireContext(),
-                            vaultPkg,
-                            vaultLauncher,
-                            pendingVaultPin
-                        )
+                        VaultStore.add(requireContext(), vaultPkg, vaultLauncher, pendingVaultPin)
+                        Toast.makeText(requireContext(), R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(
                             requireContext(),

@@ -28,6 +28,8 @@
 <resources>
 
     <!-- Primary (Petrol/Teal-Seed) -->
+    <!-- Hintergrund des neutralen Rechner-Icons (Vault-Tarnung) -->
+    <color name="calc_icon_background">#263238</color>
     <color name="md_primary_40">#036874</color>
     <color name="md_primary_80">#13DAF1</color>
     <color name="md_primary_90">#99F0FF</color>

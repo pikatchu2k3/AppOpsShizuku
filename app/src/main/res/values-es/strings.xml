@@ -343,7 +343,17 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="stealth_tracker_scanning">Bloques detectados en esta app: buscando …</string>
     <string name="stealth_tracker_title">Desactivar rastreadores (beta)</string>
     <string name="stealth_vault_calc">Ocultar como calculadora (caja fuerte)</string>
-    <string name="stealth_vault_companion_missing">La aplicación complementaria de la caja fuerte (%1$s) no está instalada. Instálala por separado: sin ella el disfraz de calculadora no funciona.</string>
+    <string name="calc_app_name">Calculadora</string>
+    <string name="calc_backspace">Borrar</string>
+    <string name="calc_negate">Cambiar signo</string>
+    <string name="calc_error">Error</string>
+    <string name="vault_title">Apps ocultas</string>
+    <string name="vault_not_installed">%1$s ya no está instalada. ¿Quitarla de la lista?</string>
+    <string name="vault_not_installed_label">%1$s (no instalada)</string>
+    <string name="vault_remove">Quitar</string>
+    <string name="vault_remove_warning">La app sigue oculta. Puedes recuperarla con Restaurar en la sección de ocultación de App Ops.</string>
+    <string name="vault_launch_failed">No se pudo abrir la app</string>
+    <string name="stealth_vault_added">Añadida a la calculadora integrada. Abre «Calculadora», escribe tu PIN y pulsa =</string>
     <string name="stealth_vault_no_launcher">Caja fuerte: no se encontró la actividad de lanzamiento de la app de destino</string>
     <string name="stealth_vault_pin_hint">PIN de la caja fuerte (dígitos, 4–10; vacío = 12345)</string>
     <string name="stealth_vault_pin_invalid">El PIN debe tener entre 4 y 10 dígitos</string>
