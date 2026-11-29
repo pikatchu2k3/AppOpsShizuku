@@ -216,17 +216,17 @@ Because the repository is public, the source that belongs to every released pack
 
 ## Languages
 
-The interface ships in English (base) plus 8 translations — 764 strings each, complete (every string translated, no gaps).
+The interface ships in English (base) plus 8 translations — 808 strings each, complete (every string translated, no gaps).
 
 | Language | Locale | Coverage |
 |---|---|---|
-| German/Deutsch | `values-de` | 764/764 (100%) |
-| Spanish/Español | `values-es` | 764/764 (100%) |
-| French/Français | `values-fr` | 764/764 (100%) |
-| Hindi/हिन्दी | `values-hi` | 764/764 (100%) |
-| Japanese/日本語 | `values-ja` | 764/764 (100%) |
-| Portuguese (Brazil) | `values-pt-rBR` | 764/764 (100%) |
-| Russian/Русский | `values-ru` | 764/764 (100%) |
-| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 764/764 (100%) |
+| German/Deutsch | `values-de` | 808/808 (100%) |
+| Spanish/Español | `values-es` | 808/808 (100%) |
+| French/Français | `values-fr` | 808/808 (100%) |
+| Hindi/हिन्दी | `values-hi` | 808/808 (100%) |
+| Japanese/日本語 | `values-ja` | 808/808 (100%) |
+| Portuguese (Brazil) | `values-pt-rBR` | 808/808 (100%) |
+| Russian/Русский | `values-ru` | 808/808 (100%) |
+| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 808/808 (100%) |
 
-All translations are checked by script (placeholders, plural forms, XML structure); `R.array.*` resources are left alone. English is the base, so any device with an unsupported language falls back to English instead of German.
+All translations are checked by script (placeholders, plural forms, XML structure); `R.array.*` resources are left alone. English is the base, so any device with an unsupported language falls back to English instead of German. On Android 13 and newer the language can be chosen per app (*Settings → Apps → App Ops Shizuku → Language*).

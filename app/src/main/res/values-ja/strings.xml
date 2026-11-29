@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="about_message">バージョン %1$s\nライセンス: GPL-3.0-only\n\nGitHub（ソース）:\n%2$s\n\nGitLab（ミラー）:\n%3$s\n\nF-Droid（掲載を申請中）:\n%4$s</string>
+    <string name="about_title">App Ops Shizuku について</string>
     <string name="app_disabled_label">%1$s（無効）</string>
     <string name="app_list_hint">ランチャーアイコンのあるアプリ（タップで AppOps）</string>
     <string name="app_name">App Ops Shizuku</string>
@@ -243,6 +245,17 @@
         <item>@string/sort_update</item>
     </string-array>
 <string name="sort_update">更新日</string>
+    <string name="source_fdroid">F-Droid（手続き中）</string>
+    <string name="source_fdroid_desc">ストアへの掲載を申請済み</string>
+    <string name="source_github">GitHub</string>
+    <string name="source_github_desc">ソースコードとリリース</string>
+    <string name="source_gitlab">GitLab</string>
+    <string name="source_gitlab_desc">リポジトリのミラー</string>
+    <string name="source_no_app">リンクを開けるアプリが見つかりません</string>
+    <string name="source_obtainium">Obtainium</string>
+    <string name="source_obtainium_desc">リリースから直接アップデート</string>
+    <string name="source_obtainium_missing">Obtainiumがインストールされていません。GitHubのリリースから直接アップデートを取得します。</string>
+    <string name="sources_title">入手先とアップデート</string>
     <string name="stat_allowed">許可</string>
     <string name="stat_blocked">ブロック</string>
     <string name="stat_default">既定</string>
