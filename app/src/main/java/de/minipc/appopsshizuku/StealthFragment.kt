@@ -35,7 +35,6 @@ import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.shizuku.ShellBackend
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
 import de.minipc.appopsshizuku.stealth.ApkModifier
-import de.minipc.appopsshizuku.stealth.CloneRewriter
 import de.minipc.appopsshizuku.stealth.DeviceProfiles
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StealthPhase
@@ -604,9 +603,10 @@ class StealthFragment : Fragment() {
                     .edit().putBoolean(clone, true).apply()
             }
         }
+        // Der Patch legt original.apk erst an: beim ersten Patch war das Feld noch null und der Vault-Schritt fiel still aus
+        originalApkFile = resolveOriginalApkFile()
         if (!res.success) {
             // Nach einem Fehler (auch Startprobe-Absturz) muss der Rueckweg offen bleiben
-            originalApkFile = resolveOriginalApkFile()
             root.findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = originalApkFile != null
         }
         if (res.success) {
@@ -616,17 +616,19 @@ class StealthFragment : Fragment() {
             if (!pendingRestore && pendingVault) {
                 val original = originalApkFile
                 if (original != null && original.exists()) {
-                    val target = CloneRewriter.launcherComponent(ApkModifier.extractManifest(original), pendingClonePkg)
-                    if (target != null && !VaultStore.launchable(requireContext().packageManager, target.first, target.second)) {
-                        // Kaputtes Ziel nicht speichern: Rechner-Icon bleibt aus, Tippen wuerde nur den Rechner schliessen
-                        showResultDialog(false, res.message + "\n\n" +
-                            getString(R.string.stealth_vault_not_launchable, "${target.first}/${target.second}"))
-                        return
-                    } else if (target != null) {
-                        VaultStore.add(requireContext(), target.first, target.second, pendingVaultPin)
-                        Toast.makeText(requireContext(), R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(
+                    val pm = requireContext().packageManager
+                    when (val t = VaultStore.resolveTarget(ApkModifier.extractManifest(original), pendingClonePkg) { p, c -> VaultStore.launchable(pm, p, c) }) {
+                        is VaultStore.Target.NotLaunchable -> {
+                            // Kaputtes Ziel nicht speichern: Rechner-Icon bleibt aus, Tippen wuerde nur den Rechner schliessen
+                            showResultDialog(false, res.message + "\n\n" +
+                                getString(R.string.stealth_vault_not_launchable, "${t.pkg}/${t.cls}"))
+                            return
+                        }
+                        is VaultStore.Target.Ok -> {
+                            VaultStore.add(requireContext(), t.pkg, t.cls, pendingVaultPin)
+                            Toast.makeText(requireContext(), R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
+                        }
+                        VaultStore.Target.NoLauncher -> Toast.makeText(
                             requireContext(),
                             R.string.stealth_vault_no_launcher,
                             Toast.LENGTH_LONG

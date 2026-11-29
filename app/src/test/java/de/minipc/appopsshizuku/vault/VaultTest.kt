@@ -1,5 +1,6 @@
 package de.minipc.appopsshizuku.vault
 
+import de.minipc.appopsshizuku.stealth.BinaryXmlTestData
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +54,37 @@ class VaultStoreTest {
         val a2 = a.copy(cls = "org.example.a.Other")
         assertEquals(listOf(b, a2), VaultStore.withEntry(listOf(a, b), a2))
         assertEquals(listOf(a, b), VaultStore.withEntry(listOf(a), b))
+    }
+
+    private fun manifest(launcher: Boolean) = BinaryXmlTestData.compile(
+        """
+        <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.app">
+            <application>
+                <activity android:name=".Main" android:exported="true">
+                    ${if (launcher) """<intent-filter>
+                        <action android:name="android.intent.action.MAIN"/>
+                        <category android:name="android.intent.category.LAUNCHER"/>
+                    </intent-filter>""" else ""}
+                </activity>
+            </application>
+        </manifest>
+        """.trimIndent()
+    )
+
+    @Test fun zielBeimKlonNeuesPaketOriginalKlasse() {
+        val asked = mutableListOf<Pair<String, String>>()
+        val t = VaultStore.resolveTarget(manifest(true), "com.example.app.stealth") { p, c -> asked += p to c; true }
+        assertEquals(VaultStore.Target.Ok("com.example.app.stealth", "com.example.app.Main"), t)
+        // Startbarkeit wird genau fuer das gespeicherte Ziel geprueft
+        assertEquals(listOf("com.example.app.stealth" to "com.example.app.Main"), asked)
+        assertEquals(VaultStore.Target.Ok("com.example.app", "com.example.app.Main"),
+            VaultStore.resolveTarget(manifest(true), null) { _, _ -> true })
+    }
+
+    @Test fun nichtStartbarOderOhneLauncherKeinEintrag() {
+        assertEquals(VaultStore.Target.NotLaunchable("com.example.app.stealth", "com.example.app.Main"),
+            VaultStore.resolveTarget(manifest(true), "com.example.app.stealth") { _, _ -> false })
+        assertEquals(VaultStore.Target.NoLauncher, VaultStore.resolveTarget(manifest(false), "com.example.app.stealth") { _, _ -> true })
     }
 }
 

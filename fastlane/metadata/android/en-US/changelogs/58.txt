@@ -1,0 +1,2 @@
+- Vault from the app detail screen (Stealth tab): the clone is stored with the right activity and the calculator icon appears
+- Both stealth screens now check the vault target the same way: not startable → error dialog, no entry
