@@ -207,17 +207,17 @@ Weil das Repository öffentlich ist, ist der Quellcode zu jedem veröffentlichte
 
 ## Sprachen
 
-Die Oberfläche gibt es auf Englisch (Basis) und in 8 Übersetzungen — je 764 Texte, vollständig (jeder Text übersetzt, keine Lücken).
+Die Oberfläche gibt es auf Englisch (Basis) und in 8 Übersetzungen — je 808 Texte, vollständig (jeder Text übersetzt, keine Lücken).
 
 | Sprache | Locale | Abdeckung |
 |---|---|---|
-| German/Deutsch | `values-de` | 764/764 (100%) |
-| Spanish/Español | `values-es` | 764/764 (100%) |
-| French/Français | `values-fr` | 764/764 (100%) |
-| Hindi/हिन्दी | `values-hi` | 764/764 (100%) |
-| Japanese/日本語 | `values-ja` | 764/764 (100%) |
-| Portuguese (Brazil) | `values-pt-rBR` | 764/764 (100%) |
-| Russian/Русский | `values-ru` | 764/764 (100%) |
-| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 764/764 (100%) |
+| German/Deutsch | `values-de` | 808/808 (100%) |
+| Spanish/Español | `values-es` | 808/808 (100%) |
+| French/Français | `values-fr` | 808/808 (100%) |
+| Hindi/हिन्दी | `values-hi` | 808/808 (100%) |
+| Japanese/日本語 | `values-ja` | 808/808 (100%) |
+| Portuguese (Brazil) | `values-pt-rBR` | 808/808 (100%) |
+| Russian/Русский | `values-ru` | 808/808 (100%) |
+| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 808/808 (100%) |
 
-Alle Übersetzungen sind maschinell geprüft (Platzhalter, Pluralformen, XML-Struktur); `R.array.*`-Ressourcen bleiben unberührt. Englisch ist die Basis: Ein Gerät mit nicht unterstützter Sprache zeigt Englisch, nicht Deutsch.
+Alle Übersetzungen sind maschinell geprüft (Platzhalter, Pluralformen, XML-Struktur); `R.array.*`-Ressourcen bleiben unberührt. Englisch ist die Basis: Ein Gerät mit nicht unterstützter Sprache zeigt Englisch, nicht Deutsch. Ab Android 13 lässt sich die Sprache pro App wählen (*Einstellungen → Apps → App Ops Shizuku → Sprache*).

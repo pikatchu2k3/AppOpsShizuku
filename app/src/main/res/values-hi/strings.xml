@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="about_message">संस्करण %1$s\nलाइसेंस: GPL-3.0-only\n\nGitHub (स्रोत):\n%2$s\n\nGitLab (मिरर):\n%3$s\n\nF-Droid (शामिल करने का अनुरोध किया गया):\n%4$s</string>
+    <string name="about_title">App Ops Shizuku के बारे में</string>
     <string name="app_disabled_label">%1$s (अक्षम)</string>
     <string name="app_list_hint">लॉन्चर आइकन वाले ऐप्स (AppOps के लिए टैप करें)</string>
     <string name="app_name">App Ops Shizuku</string>
@@ -243,6 +245,17 @@
         <item>@string/sort_update</item>
     </string-array>
 <string name="sort_update">अपडेट तिथि</string>
+    <string name="source_fdroid">F-Droid (प्रक्रिया जारी)</string>
+    <string name="source_fdroid_desc">स्टोर में शामिल करने का अनुरोध किया गया</string>
+    <string name="source_github">GitHub</string>
+    <string name="source_github_desc">स्रोत कोड और रिलीज़</string>
+    <string name="source_gitlab">GitLab</string>
+    <string name="source_gitlab_desc">रिपॉज़िटरी का मिरर</string>
+    <string name="source_no_app">लिंक खोलने के लिए कोई ऐप नहीं मिला</string>
+    <string name="source_obtainium">Obtainium</string>
+    <string name="source_obtainium_desc">सीधे रिलीज़ से अपडेट</string>
+    <string name="source_obtainium_missing">Obtainium इंस्टॉल नहीं है। यह अपडेट सीधे GitHub रिलीज़ से लेता है।</string>
+    <string name="sources_title">स्रोत और अपडेट</string>
     <string name="stat_allowed">अनुमति दी गई</string>
     <string name="stat_blocked">अवरुद्ध</string>
     <string name="stat_default">डिफ़ॉल्ट</string>

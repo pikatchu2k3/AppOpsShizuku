@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="about_message">Versão %1$s\nLicença: GPL-3.0-only\n\nGitHub (código-fonte):\n%2$s\n\nGitLab (espelho):\n%3$s\n\nF-Droid (inclusão solicitada):\n%4$s</string>
+    <string name="about_title">Sobre o App Ops Shizuku</string>
     <string name="app_disabled_label">%1$s (desativado)</string>
     <string name="app_list_hint">Apps com ícone no launcher (toque para AppOps)</string>
     <string name="app_name">App Ops Shizuku</string>
@@ -243,6 +245,17 @@
         <item>@string/sort_update</item>
     </string-array>
 <string name="sort_update">Data de atualização</string>
+    <string name="source_fdroid">F-Droid (em andamento)</string>
+    <string name="source_fdroid_desc">Inclusão na loja solicitada</string>
+    <string name="source_github">GitHub</string>
+    <string name="source_github_desc">Código-fonte e versões</string>
+    <string name="source_gitlab">GitLab</string>
+    <string name="source_gitlab_desc">Espelho do repositório</string>
+    <string name="source_no_app">Nenhum app encontrado para abrir o link</string>
+    <string name="source_obtainium">Obtainium</string>
+    <string name="source_obtainium_desc">Atualizações direto da versão publicada</string>
+    <string name="source_obtainium_missing">O Obtainium não está instalado. Ele obtém as atualizações direto da versão do GitHub.</string>
+    <string name="sources_title">Fontes e atualizações</string>
     <string name="stat_allowed">Permitido</string>
     <string name="stat_blocked">Bloqueado</string>
     <string name="stat_default">Padrão</string>

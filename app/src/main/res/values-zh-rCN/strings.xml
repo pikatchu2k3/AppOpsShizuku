@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="about_message">版本 %1$s\n许可证：GPL-3.0-only\n\nGitHub（源代码）：\n%2$s\n\nGitLab（镜像）：\n%3$s\n\nF-Droid（已申请收录）：\n%4$s</string>
+    <string name="about_title">关于 App Ops Shizuku</string>
     <string name="app_disabled_label">%1$s（已禁用）</string>
     <string name="app_list_hint">带桌面图标的应用（点击进入 AppOps）</string>
     <string name="app_name">App Ops Shizuku</string>
@@ -243,6 +245,17 @@
         <item>@string/sort_update</item>
     </string-array>
 <string name="sort_update">更新日期</string>
+    <string name="source_fdroid">F-Droid（进行中）</string>
+    <string name="source_fdroid_desc">已申请收录到应用商店</string>
+    <string name="source_github">GitHub</string>
+    <string name="source_github_desc">源代码与发布版本</string>
+    <string name="source_gitlab">GitLab</string>
+    <string name="source_gitlab_desc">仓库镜像</string>
+    <string name="source_no_app">未找到可打开该链接的应用</string>
+    <string name="source_obtainium">Obtainium</string>
+    <string name="source_obtainium_desc">直接从发布版本更新</string>
+    <string name="source_obtainium_missing">未安装 Obtainium。它会直接从 GitHub 发布版本获取更新。</string>
+    <string name="sources_title">来源与更新</string>
     <string name="stat_allowed">已允许</string>
     <string name="stat_blocked">已阻止</string>
     <string name="stat_default">默认</string>
