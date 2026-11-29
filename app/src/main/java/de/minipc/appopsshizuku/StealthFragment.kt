@@ -203,7 +203,10 @@ class StealthFragment : Fragment() {
         root.findViewById<com.google.android.material.button.MaterialButton>(R.id.spoofRandomButton)
             .setOnClickListener { fillRandomProfile() }
 
-        // Clone-Switch: Paketname-Feld nur zeigen, wenn Clone aktiv (Default: an)
+        // Alle Tarn-Optionen gehoeren zur gewaehlten App: jede App-Detailseite baut ein neues Fragment
+        // (Argument = Paket), alle Schalter starten AUS und werden nicht gespeichert. Der Klon-Schalter
+        // stand frueher im Layout auf AN und erzeugte so bei jeder App ungewollt einen Klon (11/2026).
+        // Clone-Switch: Paketname-Feld nur zeigen, wenn Clone aktiv
         val cloneSwitch = root.findViewById<SwitchMaterial>(R.id.stealthCloneSwitch)
         val clonePkgLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthClonePkgLayout)
         val cloneLabelLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthCloneLabelLayout)

@@ -143,12 +143,12 @@
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
+                <!-- Wie alle Tarn-Optionen standardmaessig AUS: gilt nur fuer die gerade gewaehlte App -->
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/stealthCloneSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:checked="true"
                     android:text="@string/stealth_clone_switch"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
