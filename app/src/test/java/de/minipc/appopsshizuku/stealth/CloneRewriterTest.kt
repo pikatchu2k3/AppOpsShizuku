@@ -7,8 +7,8 @@ import java.io.File
 
 /**
  * App-Cloning-Tests:
- * 1. CloneRewriter.rewriteSmaliText — Klassen-Referenzen, Strings, Idempotenz
- * 2. CloneRewriter.rewriteSmaliTree — Verzeichnis-Verschiebung
+ * 1. CloneRewriter.rewriteSmaliText — Klassen bleiben, nur Manifest-Werte/Paketstring wechseln, Idempotenz
+ * 2. CloneRewriter.rewriteSmaliTree — Dateien bleiben an ihrem Ort
  * 3. BinaryXml.renamePackage — Manifest-Roundtrip (package + Komponenten)
  */
 class CloneRewriterTest {
@@ -17,6 +17,7 @@ class CloneRewriterTest {
         .class public Lcom/example/app/MainActivity;
         .super Landroid/app/Activity;
 
+        .method public constructor <init>(IILcom/example/app/ThemeMode;)V
         .method public onCreate(Landroid/os/Bundle;)V
             .locals 2
 
@@ -25,6 +26,9 @@ class CloneRewriterTest {
             const-string v0, "com.example.app"
             const-string v1, "com.example.app_preferences"
             const-string v2, "com.example.app.provider"
+            const-string v0, "content://com.example.app.provider/items"
+            const-string v1, "com.example.app.MainActivity"
+            const-string v2, "com.example.app.ACTION_SYNC"
 
             new-instance v0, Lcom/example/app/Helper;
             invoke-direct {v0}, Lcom/example/app/Helper;-><init>()V
@@ -33,18 +37,24 @@ class CloneRewriterTest {
         .end method
     """.trimIndent()
 
+    private val renames = mapOf("com.example.app.provider" to "com.example.app.stealth.provider")
+
+    private fun rewrite(s: String) = CloneRewriter.rewriteSmaliText(s, "com.example.app", "com.example.app.stealth", renames)
+
+    /** Realer Absturz 11/2026: verschobene Klassen fehlten Layouts/Reflection (ClassNotFoundException). */
     @Test
-    fun rewriteSmaliTextErsetztKlassenUndStrings() {
-        val out = CloneRewriter.rewriteSmaliText(sampleSmali, "com.example.app", "com.example.app.stealth")
-        // Klassen-Referenzen
-        assertTrue("Klasse muss umbenannt werden", out.contains("Lcom/example/app/stealth/MainActivity;"))
-        assertTrue("Helper-Referenz muss umbenannt werden", out.contains("Lcom/example/app/stealth/Helper;"))
-        assertFalse("Alte Klasse darf nicht bleiben", out.contains("Lcom/example/app/MainActivity;"))
-        // String-Konstanten
-        assertTrue("Exakter Paketstring muss ersetzt werden", out.contains("\"com.example.app.stealth\""))
-        assertTrue("Prefs-Präfix muss ersetzt werden", out.contains("com.example.app.stealth_preferences"))
-        assertTrue("Authority-Präfix muss ersetzt werden", out.contains("com.example.app.stealth.provider"))
-        // Original-Code bleibt
+    fun rewriteSmaliTextLaesstKlassenUndTauschtWerte() {
+        val out = rewrite(sampleSmali)
+        assertTrue("Klasse bleibt", out.contains(".class public Lcom/example/app/MainActivity;"))
+        assertTrue("Typ hinter Primitiven bleibt", out.contains("(IILcom/example/app/ThemeMode;)V"))
+        assertTrue("Helper bleibt", out.contains("Lcom/example/app/Helper;-><init>"))
+        assertFalse("Kein Klassenpfad im neuen Paket", out.contains("Lcom/example/app/stealth/"))
+        assertTrue("Klassenname als String bleibt", out.contains("\"com.example.app.MainActivity\""))
+        assertTrue("Eigene Action bleibt (Manifest benennt sie auch nicht um)", out.contains("\"com.example.app.ACTION_SYNC\""))
+        assertTrue("Exakter Paketstring", out.contains("\"com.example.app.stealth\""))
+        assertTrue("Prefs-Präfix", out.contains("com.example.app.stealth_preferences"))
+        assertTrue("Autorität wie im Manifest", out.contains("\"com.example.app.stealth.provider\""))
+        assertTrue("Autorität in content-URI", out.contains("content://com.example.app.stealth.provider/items"))
         assertTrue("onCreate muss bleiben", out.contains("invoke-super"))
     }
 
@@ -54,7 +64,7 @@ class CloneRewriterTest {
             const-string v3, "com.example.appx"
             const-string v4, "de.other.app"
         """.trimIndent()
-        val out = CloneRewriter.rewriteSmaliText(withForeign, "com.example.app", "com.example.app.stealth")
+        val out = rewrite(withForeign)
         assertTrue("com.example.appx darf NICHT ersetzt werden", out.contains("com.example.appx"))
         assertTrue("de.other.app darf NICHT ersetzt werden", out.contains("de.other.app"))
         assertFalse("appx darf nicht zu app.stealthx werden", out.contains("com.example.app.stealthx"))
@@ -62,38 +72,52 @@ class CloneRewriterTest {
 
     @Test
     fun rewriteSmaliTextIstIdempotent() {
-        val once = CloneRewriter.rewriteSmaliText(sampleSmali, "com.example.app", "com.example.app.stealth")
-        val twice = CloneRewriter.rewriteSmaliText(once, "com.example.app", "com.example.app.stealth")
-        if (once != twice) {
-            val a = once.lineSequence().toList()
-            val b = twice.lineSequence().toList()
-            val diff = a.zip(b).filter { it.first != it.second }.map { "1: ${it.first}\n2: ${it.second}" }
-            println("DIFFS:\n${diff.joinToString("\n---\n")}")
-        }
+        val once = rewrite(sampleSmali)
+        val twice = rewrite(once)
         assertTrue("Zweiter Lauf darf nichts ändern", once == twice)
         assertFalse("Kein doppeltes .stealth.stealth", twice.contains(".stealth.stealth"))
     }
 
     @Test
-    fun rewriteSmaliTreeVerschiebtVerzeichnisse() {
+    fun rewriteSmaliTreeLaesstDateienAnIhremOrt() {
         val dir = createTempDir()
         try {
             val src = File(dir, "com/example/app")
             src.mkdirs()
             File(src, "MainActivity.smali").writeText(sampleSmali)
             File(src, "Helper.smali").writeText(".class public Lcom/example/app/Helper;\n.super Ljava/lang/Object;\n")
-            val changed = CloneRewriter.rewriteSmaliTree(dir, "com.example.app", "com.example.app.stealth")
-            assertTrue("2 Dateien müssen geändert sein, war: $changed", changed == 2)
-            val dst = File(dir, "com/example/app/stealth")
-            assertTrue("MainActivity muss verschoben sein", File(dst, "MainActivity.smali").exists())
-            assertTrue("Helper muss verschoben sein", File(dst, "Helper.smali").exists())
-            assertFalse("Altes Verzeichnis muss leer/weg sein", File(src, "MainActivity.smali").exists())
-            // Inhalt: Klassen-Referenz umbenannt
-            val content = File(dst, "MainActivity.smali").readText()
-            assertTrue(content.contains("Lcom/example/app/stealth/MainActivity;"))
+            val changed = CloneRewriter.rewriteSmaliTree(dir, "com.example.app", "com.example.app.stealth", renames)
+            assertTrue("Nur die Datei mit Paket-Strings ändert sich, war: $changed", changed == 1)
+            assertTrue(File(src, "MainActivity.smali").exists())
+            assertTrue(File(src, "Helper.smali").exists())
+            assertFalse(File(dir, "com/example/app/stealth").exists())
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun launcherKomponenteBeimKlon() {
+        val m = BinaryXmlTestData.compile(
+            """
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.app">
+                <application>
+                    <activity android:name=".Main" android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN"/>
+                            <category android:name="android.intent.category.LAUNCHER"/>
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+            """.trimIndent()
+        )
+        // Vault/Startprobe: neues Paket, Klasse im Originalpaket
+        assertTrue(CloneRewriter.launcherComponent(m, "com.example.app.stealth") == ("com.example.app.stealth" to "com.example.app.Main"))
+        assertTrue(CloneRewriter.launcherComponent(m, null) == ("com.example.app" to "com.example.app.Main"))
+        // Das umbenannte Manifest zeigt auf dieselbe (unverschobene) Klasse
+        val renamed = BinaryXml.renamePackage(m, "com.example.app", "com.example.app.stealth")
+        assertTrue(BinaryXml.launcherActivityClass(renamed), BinaryXml.launcherActivityClass(renamed) == "com.example.app.Main")
     }
 
     @Test

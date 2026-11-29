@@ -114,16 +114,16 @@ object DexPatcher {
                             }
                         }
                         if (cloneNewPkg != null) {
-                            // App-Cloning: Paketnamen in ALLEN Smali-Dateien tauschen
-                            // (Klassen-Referenzen + Strings) und Verzeichnisse verschieben.
-                            val oldPkg = try {
-                                val mf = ZipFile(apk).getEntry("AndroidManifest.xml")
-                                    ?.let { ZipFile(apk).getInputStream(it).use { i -> i.readBytes() } }
-                                if (mf != null) BinaryXml.packageName(mf) else null
-                            } catch (e: Exception) { null }
-                            if (oldPkg != null && oldPkg != cloneNewPkg) {
-                                val changed = CloneRewriter.rewriteSmaliTree(work, oldPkg, cloneNewPkg)
+                            // App-Cloning: nur String-Konstanten tauschen, die das Manifest ebenfalls umbenennt
+                            // (Klassen bleiben im Originalpaket, s. CloneRewriter).
+                            val mf = zf.getEntry("AndroidManifest.xml")?.let { e -> zf.getInputStream(e).use { it.readBytes() } }
+                            val oldPkg = mf?.let { BinaryXml.packageName(it) }
+                            if (mf != null && oldPkg != null && oldPkg != cloneNewPkg) {
+                                val renames = BinaryXml.cloneRenames(mf, oldPkg, cloneNewPkg)
+                                val changed = CloneRewriter.rewriteSmaliTree(work, oldPkg, cloneNewPkg, renames)
                                 debug("DexPatcher: Clone-Rewrite $oldPkg -> $cloneNewPkg ($changed Dateien)")
+                                // Unberuehrtes Dex nicht neu assemblieren (spart bei grossen Apps Minuten)
+                                if (changed == 0 && !secure && !vpn && !spoof.anyEnabled) continue
                             } else {
                                 debug("DexPatcher: Clone-Rewrite uebersprungen (oldPkg=$oldPkg)")
                             }

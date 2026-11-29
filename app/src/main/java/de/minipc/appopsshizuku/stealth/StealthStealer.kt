@@ -379,7 +379,9 @@ class StealthStealer(private val backend: ShellBackend, private val appContext: 
                         report(StealthPhase.DEX_PATCH, done * 100 / total)
                     }
                 )
-                if (patchedDex.isEmpty()) return null
+                // Klon allein darf ohne Dex-Aenderung bleiben (keine passenden String-Konstanten)
+                val onlyClone = !secureSnapshot && !requireVpn && !spoofOptions.anyEnabled
+                if (patchedDex.isEmpty() && !onlyClone) return null
                 replacements.putAll(patchedDex)
             }
             val repacked = File(workDir, "repacked.apk")

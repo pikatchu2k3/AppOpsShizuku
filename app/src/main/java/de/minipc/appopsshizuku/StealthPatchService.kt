@@ -20,7 +20,7 @@ import de.minipc.appopsshizuku.appops.TrackerGroup
 import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
 import de.minipc.appopsshizuku.stealth.ApkModifier
-import de.minipc.appopsshizuku.stealth.BinaryXml
+import de.minipc.appopsshizuku.stealth.CloneRewriter
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StartProbe
 import de.minipc.appopsshizuku.stealth.StealthPhase
@@ -306,14 +306,8 @@ class StealthPatchService : Service() {
                     var stripNote = ""
                     if (trackerGroups.isNotEmpty() || stripGroups.isNotEmpty()) {
                         val m = ApkModifier.extractManifest(base)
-                        val oldPkg = BinaryXml.packageName(m)
-                        // Klon: die Launcher-Klasse liegt nach dem Rename unter dem neuen Paket
-                        launcherForProbe = BinaryXml.launcherActivityClass(m)
-                            ?.let { BinaryXml.resolveClassName(it, oldPkg) }
-                            ?.let { cls ->
-                                if (cloneNewPkg != null && oldPkg != null && cls.startsWith("$oldPkg."))
-                                    cloneNewPkg + cls.removePrefix(oldPkg) else cls
-                            }
+                        // Klon: neues Paket, die Klasse bleibt im Originalpaket
+                        launcherForProbe = CloneRewriter.launcherComponent(m, cloneNewPkg)?.second
                         // Beta-Optionen ohne Wirkung: allein -> abbrechen statt sinnlos neu zu signieren
                         val trackerNoop = trackerGroups.isNotEmpty() &&
                             TrackerDisable.apply(m, trackerGroups).contentEquals(m)
