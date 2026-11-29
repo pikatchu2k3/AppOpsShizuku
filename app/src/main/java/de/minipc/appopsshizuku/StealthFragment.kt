@@ -35,7 +35,7 @@ import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.shizuku.ShellBackend
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
 import de.minipc.appopsshizuku.stealth.ApkModifier
-import de.minipc.appopsshizuku.stealth.BinaryXml
+import de.minipc.appopsshizuku.stealth.CloneRewriter
 import de.minipc.appopsshizuku.stealth.DeviceProfiles
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StealthPhase
@@ -203,7 +203,10 @@ class StealthFragment : Fragment() {
         root.findViewById<com.google.android.material.button.MaterialButton>(R.id.spoofRandomButton)
             .setOnClickListener { fillRandomProfile() }
 
-        // Clone-Switch: Paketname-Feld nur zeigen, wenn Clone aktiv (Default: an)
+        // Alle Tarn-Optionen gehoeren zur gewaehlten App: jede App-Detailseite baut ein neues Fragment
+        // (Argument = Paket), alle Schalter starten AUS und werden nicht gespeichert. Der Klon-Schalter
+        // stand frueher im Layout auf AN und erzeugte so bei jeder App ungewollt einen Klon (11/2026).
+        // Clone-Switch: Paketname-Feld nur zeigen, wenn Clone aktiv
         val cloneSwitch = root.findViewById<SwitchMaterial>(R.id.stealthCloneSwitch)
         val clonePkgLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthClonePkgLayout)
         val cloneLabelLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthCloneLabelLayout)
@@ -613,17 +616,14 @@ class StealthFragment : Fragment() {
             if (!pendingRestore && pendingVault) {
                 val original = originalApkFile
                 if (original != null && original.exists()) {
-                    val launcher = BinaryXml.launcherActivityClass(
-                        ApkModifier.extractManifest(original)
-                    )
-                    if (launcher != null) {
-                        val vaultPkg = pendingClonePkg ?: packageName
-                        val vaultLauncher = if (pendingClonePkg != null) {
-                            val oldPkg = BinaryXml.packageName(ApkModifier.extractManifest(original))
-                            if (oldPkg != null) launcher.replaceFirst(oldPkg, vaultPkg)
-                            else launcher
-                        } else launcher
-                        VaultStore.add(requireContext(), vaultPkg, vaultLauncher, pendingVaultPin)
+                    val target = CloneRewriter.launcherComponent(ApkModifier.extractManifest(original), pendingClonePkg)
+                    if (target != null && !VaultStore.launchable(requireContext().packageManager, target.first, target.second)) {
+                        // Kaputtes Ziel nicht speichern: Rechner-Icon bleibt aus, Tippen wuerde nur den Rechner schliessen
+                        showResultDialog(false, res.message + "\n\n" +
+                            getString(R.string.stealth_vault_not_launchable, "${target.first}/${target.second}"))
+                        return
+                    } else if (target != null) {
+                        VaultStore.add(requireContext(), target.first, target.second, pendingVaultPin)
                         Toast.makeText(requireContext(), R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(

@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">アプリを開けませんでした</string>
     <string name="stealth_vault_added">内蔵の電卓に追加しました。「電卓」を開き、PIN を入力して = を押してください</string>
     <string name="stealth_vault_no_launcher">ボールト: 対象アプリのランチャーアクティビティが見つかりません</string>
+    <string name="stealth_vault_not_launchable">ボールト: %1$s はこの端末で起動できないため、電卓に追加しませんでした。</string>
     <string name="stealth_vault_pin_hint">ボールトの PIN(数字、4〜10桁、空欄 = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN は 4〜10 桁の数字で入力してください</string>
     <string name="stealth_working">ステルスモードを適用中</string>

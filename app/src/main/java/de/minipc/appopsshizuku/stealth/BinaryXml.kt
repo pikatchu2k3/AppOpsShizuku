@@ -690,12 +690,65 @@ object BinaryXml {
         }
     }
 
+    private val CLASS_ATTRS = listOf("name", "targetActivity", "parentActivityName", "backupAgent", "manageSpaceActivity", "appComponentFactory")
+    private val CLASS_ELEMENTS = setOf("activity", "activity-alias", "service", "receiver", "provider", "application", "instrumentation")
+
     /**
-     * App-Cloning: Tauscht Paket-Strings im Binary-XML (package-Attribut + alle
-     * Komponenten-/Autority-Namen, die mit oldPkg beginnen). Da newPkg länger ist
-     * als oldPkg (Suffix .stealth), wird der StringPool KOMPLETT neu serialisiert.
-     * Element-Chunks bleiben unverändert, weil sie Strings NUR per Index
-     * referenzieren und alle Indizes erhalten bleiben.
+     * App-Cloning: welche Pool-Strings bekommen den neuen Namen? Die Klassen bleiben im Originalpaket
+     * (wie applicationId != namespace bei Gradle) - Layouts, Ressourcen, ServiceLoader und Reflection
+     * nennen sie unter dem alten Namen, ein Verschieben brach den Klon (ClassNotFoundException 11/2026).
+     * Umbenannt wird nur, was mit dem installierten Original kollidiert oder die Identitaet ist:
+     * `package`, `android:authorities` und eigene `<permission*>`-Namen. Relative Klassennamen
+     * (`.Main`) werden gegen das ALTE Paket ausgeschrieben, sonst loest das System sie gegen das neue auf.
+     * @return Pool-Index -> neuer String
+     */
+    private fun cloneReplacements(parsed: Parsed, oldPkg: String, newPkg: String): Map<Int, String> {
+        val pool = parsed.pool
+        // Idempotenz: schon umbenannte Strings bleiben, Teilstrings ("de.baumann.browserx") ebenso.
+        fun rename(part: String): String = when {
+            part == oldPkg -> newPkg
+            part.startsWith(newPkg) -> part
+            part.startsWith("$oldPkg.") -> newPkg + part.removePrefix(oldPkg)
+            // "<perm>." + getPackageName() (z.B. Baidu-Push): sonst INSTALL_FAILED_DUPLICATE_PERMISSION
+            part.endsWith(".$oldPkg") -> part.removeSuffix(oldPkg) + newPkg
+            else -> part
+        }
+        val out = HashMap<Int, String>()
+        for (c in parsed.chunks) {
+            if (c.type != TYPE_START_ELEMENT) continue
+            val el = elementName(pool, c)
+            fun raw(attr: String): Int? = attrBase(c.bytes, pool, attr).takeIf { it >= 0 }
+                ?.let { ByteBuffer.wrap(c.bytes).order(ByteOrder.LITTLE_ENDIAN).getInt(it + 8) }
+                ?.takeIf { it != NO_INDEX && pool.get(it).isNotEmpty() }
+            fun put(idx: Int?, f: (String) -> String) {
+                if (idx == null) return
+                val s = pool.get(idx)
+                val n = f(s)
+                if (n != s) out[idx] = n
+            }
+            if (el == "manifest") put(raw("package"), ::rename)
+            // Autoritaeten-Listen "a.x;a.y": jedes Element einzeln (sonst INSTALL_FAILED_CONFLICTING_PROVIDER)
+            put(raw("authorities")) { s -> s.split(';').joinToString(";") { rename(it) } }
+            if (el.startsWith("permission")) put(raw("name"), ::rename)
+            if (el in CLASS_ELEMENTS) for (a in CLASS_ATTRS) put(raw(a)) { resolveClassName(it, oldPkg) }
+        }
+        return out
+    }
+
+    /** Klon: alte -> neue Manifest-Werte (Autoritaeten, Berechtigungen, Paket), damit der Code dieselben Strings bekommt. */
+    fun cloneRenames(data: ByteArray, oldPkg: String, newPkg: String): Map<String, String> {
+        val parsed = parse(data) ?: return emptyMap()
+        if (parsed.pool.isEmpty || oldPkg == newPkg) return emptyMap()
+        return cloneReplacements(parsed, oldPkg, newPkg)
+            .flatMap { (i, n) -> parsed.pool.get(i).split(';').zip(n.split(';')) }
+            .filter { (a, b) -> a != b && newPkg in b } // ausgeschriebene Klassennamen gehoeren nicht dazu
+            .toMap()
+    }
+
+    /**
+     * App-Cloning: Paketidentitaet im Binary-XML tauschen ([cloneReplacements]). Da Strings laenger werden,
+     * wird der StringPool KOMPLETT neu serialisiert. Element-Chunks bleiben unveraendert, weil sie Strings
+     * NUR per Index referenzieren und alle Indizes erhalten bleiben.
      */
     fun renamePackage(data: ByteArray, oldPkg: String, newPkg: String): ByteArray {
         if (data.size < 28 || oldPkg == newPkg) return data
@@ -703,24 +756,7 @@ object BinaryXml {
             val parsed = parse(data) ?: return data
             val pool = parsed.pool
             if (pool.isEmpty) return data
-            // Welche Indizes müssen ersetzt werden? Nur exakte Paket-Präfixe,
-            // keine Teilstrings ("de.baumann.browserx" bleibt unangetastet).
-            // Idempotenz: Strings, die bereits mit newPkg beginnen, NICHT anfassen.
-            val replacements = HashMap<Int, String>()
-            // Autoritaeten-Listen "a.x;a.y" (android:authorities): jedes Element einzeln, sonst bleibt
-            // die zweite Autoritaet des Originals stehen (INSTALL_FAILED_CONFLICTING_PROVIDER).
-            fun rename(part: String): String = when {
-                part == oldPkg -> newPkg
-                part.startsWith(newPkg) || part.startsWith(newPkg.replace('.', '/') + "/") -> part // schon umbenannt
-                part.startsWith("$oldPkg.") -> part.replaceFirst(oldPkg, newPkg)
-                else -> part
-            }
-            for (i in 0 until pool.count) {
-                val s = pool.get(i)
-                if (s.isEmpty()) continue
-                val renamed = if (';' in s) s.split(';').joinToString(";") { rename(it) } else rename(s)
-                if (renamed != s) replacements[i] = renamed
-            }
+            val replacements = cloneReplacements(parsed, oldPkg, newPkg)
             if (replacements.isEmpty()) return data
 
             // Neuen Pool bauen: Header (28 Bytes) + Offset-Array + Strings + Styles

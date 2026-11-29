@@ -6,95 +6,56 @@ import java.io.File
  * App-Cloning: Ziel-App mit NEUEM Paketnamen patchen (parallele Installation,
  * Original bleibt unangetastet). Arbeitet auf dem baksmali-Smali-Text.
  *
- * Kernprinzip (Qwen-Konzept 08/2026):
- * - Klassen-Referenzen  L<oldPkg>/...  ->  L<newPkg>/...
- *   (nur exakte Paket-Grenzen — "de.baumann.browserx" bleibt unangetastet)
- * - String-Konstanten   "de.baumann.browser" / "de.baumann.browser."  ->  neue Form
- *   (SharedPreferences-Namen, Provider-Authorities, Intent-Packages)
- * - Smali-Dateien VERSCHIEBEN, weil smali die Klasse unter dem neuen Pfad sucht.
+ * Die Klassen bleiben im Originalpaket (Gradle-Prinzip applicationId != namespace): Layouts, Ressourcen,
+ * META-INF/services und Reflection nennen sie unter dem alten Namen. Das fruehere Verschieben aller Klassen
+ * nach `<pkg>.stealth` lieferte installierte, aber nicht startbare Klone (ClassNotFoundException 11/2026).
+ * Im Code werden nur String-Konstanten getauscht, die das Manifest ebenfalls umbenennt
+ * ([BinaryXml.cloneRenames]: Autoritaeten, Berechtigungen) plus der exakte Paketname und Prefs-Praefix.
  *
- * Idempotent: Wenn der Text bereits newPkg enthält, wird nichts doppelt ersetzt.
+ * Idempotent: Alle Muster verlangen eine Grenze hinter dem alten Wert, `<old>.stealth` passt nicht mehr.
  */
 object CloneRewriter {
 
-    /** Text-Rewrite auf einer Smali-Datei. Gibt neuen Text zurück (ggf. unverändert). */
-    fun rewriteSmaliText(text: String, oldPkg: String, newPkg: String): String {
+    /** Text-Rewrite auf einer Smali-Datei. [renames] = alte -> neue Manifest-Werte. Gibt neuen Text zurück. */
+    fun rewriteSmaliText(text: String, oldPkg: String, newPkg: String, renames: Map<String, String> = emptyMap()): String {
         if (oldPkg == newPkg) return text
-        val newSlash = newPkg.replace('.', '/')
-        val oldSlash = oldPkg.replace('.', '/')
-
-        // Idempotenz: Bereits vorhandene newPkg-Vorkommen (aus früherem Lauf)
-        // schützen, damit sie NICHT erneut ersetzt werden (kein .stealth.stealth).
-        // ZWEI Platzhalter: Punkt-Form (com.example.app.stealth) UND Slash-Form
-        // (com/example/app/stealth/) — am Ende werden sie getrennt wiederhergestellt.
-        val keepDot = "\u0000CLONE_KEEP_DOT\u0000"
-        val keepSlash = "\u0000CLONE_KEEP_SLASH\u0000"
         var out = text
-            .replace(newPkg, keepDot)
-            .replace("L$newSlash/", "L$keepSlash/")
-
-        // 1) Klassen-Referenzen: Lde/baumann/browser/... -> Lde/baumann/browser/stealth/...
-        //    Lookbehind verhindert Teilstring-Matches (browserx, $inner, ...)
-        val classRefRe = Regex("""(?<![A-Za-z0-9_\$/])L${Regex.escape(oldSlash)}/""")
-        out = classRefRe.replace(out) { "L${newSlash}/" }
-
-        // 2) Punktierte Paketform in Pfaden/Konstanten: de.baumann.browser. -> de.baumann.browser.stealth.
-        val dottedPrefixRe = Regex("""(?<![A-Za-z0-9_$.])${Regex.escape("$oldPkg.")}""")
-        out = dottedPrefixRe.replace(out) { "$newPkg." }
-
-        // 2b) Prefs-Präfix (Unterstrich): de.baumann.browser_preferences -> de.baumann.browser.stealth_preferences
+        // Prefs-Präfix (Unterstrich): de.baumann.browser_preferences -> de.baumann.browser.stealth_preferences
         val underscoreRe = Regex("""(?<![A-Za-z0-9_$.])${Regex.escape(oldPkg)}_""")
         out = underscoreRe.replace(out) { "${newPkg}_" }
-
-        // 3) Exakter Paketstring in const-string (z.B. "de.baumann.browser" als Prefs-Name)
-        val exactStrRe = Regex("""(?<![\w.])${Regex.escape(oldPkg)}(?![\w.])""")
-        out = exactStrRe.replace(out) { newPkg }
-
-        // Geschützte newPkg-Vorkommen wiederherstellen (getrennt!)
+        // Exakte Werte (Paketname, "content://<authority>/x", Berechtigung); Klassennamen ("<auth>.Foo") nicht
+        for ((old, new) in renames + (oldPkg to newPkg)) {
+            out = Regex("""(?<![\w.])${Regex.escape(old)}(?![\w.])""").replace(out) { new }
+        }
         return out
-            .replace(keepSlash, newSlash)
-            .replace(keepDot, newPkg)
     }
 
     /**
-     * Patchen des gesamten Smali-Baums + Verschieben der Verzeichnisse.
-     * @return Anzahl geänderter Dateien (für Debug-Log).
+     * String-Rewrite des gesamten Smali-Baums (Dateien bleiben, wo sie sind).
+     * @return Anzahl geänderter Dateien.
      */
-    fun rewriteSmaliTree(smaliDir: File, oldPkg: String, newPkg: String): Int {
+    fun rewriteSmaliTree(smaliDir: File, oldPkg: String, newPkg: String, renames: Map<String, String> = emptyMap()): Int {
         if (!smaliDir.isDirectory || oldPkg == newPkg) return 0
-        val oldSlash = oldPkg.replace('.', '/')
-        val newSlash = newPkg.replace('.', '/')
         var changed = 0
-
         smaliDir.walkTopDown().filter { it.isFile && it.extension == "smali" }.forEach { f ->
             val before = f.readText(Charsets.UTF_8)
-            val after = rewriteSmaliText(before, oldPkg, newPkg)
+            val after = rewriteSmaliText(before, oldPkg, newPkg, renames)
             if (after != before) {
                 f.writeText(after, Charsets.UTF_8)
                 changed++
             }
         }
-
-        // Verzeichnisse verschieben: smaliDir/de/baumann/browser/* -> smaliDir/de/baumann/browser/stealth/*
-        val src = File(smaliDir, oldSlash)
-        if (!src.isDirectory) return changed
-        val dst = File(smaliDir, newSlash)
-        if (!dst.exists()) dst.mkdirs()
-
-        val toMove = src.walkTopDown().filter { it.isFile && it.extension == "smali" }.toList()
-        for (f in toMove) {
-            val rel = f.relativeTo(src).path
-            val target = File(dst, rel)
-            target.parentFile?.mkdirs()
-            if (!f.renameTo(target)) {
-                f.copyTo(target, overwrite = true); f.delete()
-            }
-        }
-        // Leere Verzeichnisse in src rekursiv aufräumen
-        src.walkBottomUp().filter { it.isDirectory }.forEach { d ->
-            if (d.listFiles()?.isEmpty() == true) d.delete()
-        }
         return changed
+    }
+
+    /**
+     * Startbare Activity der installierten App (bei Klon: neues Paket, Klasse unveraendert im alten Paket).
+     * @return (Paket, voll qualifizierte Klasse) oder null ohne MAIN/LAUNCHER-Activity.
+     */
+    fun launcherComponent(originalManifest: ByteArray, clonePkg: String?): Pair<String, String>? {
+        val oldPkg = BinaryXml.packageName(originalManifest) ?: return null
+        val cls = BinaryXml.launcherActivityClass(originalManifest) ?: return null
+        return (clonePkg ?: oldPkg) to BinaryXml.resolveClassName(cls, oldPkg)
     }
 
     /**

@@ -1,0 +1,5 @@
+- Clones start again: classes stay in the original package, only package name, providers and own permissions change
+- Clones of split-APK apps (e.g. ASUS Router) install and start
+- "Install as parallel app" is off by default for every app
+- The vault only accepts apps that can actually be started
+- Calculator: no preview in recents anymore (Android 13+)

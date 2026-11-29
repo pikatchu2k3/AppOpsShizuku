@@ -166,6 +166,7 @@
     <string name="stealth_vault_pin_hint">Vault-PIN (Ziffern, 4–10; leer = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN muss 4–10 Ziffern enthalten</string>
     <string name="stealth_vault_no_launcher">Vault: Launcher-Activity der Ziel-App nicht gefunden</string>
+    <string name="stealth_vault_not_launchable">Vault: %1$s lässt sich auf diesem Gerät nicht starten und wurde deshalb nicht in den Rechner aufgenommen.</string>
     <string name="stealth_spoof_title">Device-Spoofing (app-spezifisch)</string>
     <string name="stealth_spoof_description">Spooft Geräte-Identitäts-Werte NUR in dieser App (Smali-Call-Site-Rewriting, kein Root nötig). Betrifft ausschließlich die gepatchte App, nicht das System.</string>
     <string name="stealth_spoof_build">Geräte-Fingerprint spoofen (Build)</string>

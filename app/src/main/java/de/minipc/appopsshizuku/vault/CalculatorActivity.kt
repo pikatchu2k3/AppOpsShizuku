@@ -2,6 +2,7 @@ package de.minipc.appopsshizuku.vault
 
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -30,6 +31,8 @@ class CalculatorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Keine Vorschau in "Zuletzt verwendet", keine Screenshots der App-Liste
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        // FLAG_SECURE allein haelt nicht jede Vorschau fern (am Geraet: screencap zeigte den Rechner)
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         setContentView(R.layout.activity_calculator)
         display = findViewById(R.id.calcDisplay)
         buildKeypad(findViewById(R.id.calcKeypad))

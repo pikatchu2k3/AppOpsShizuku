@@ -1,51 +1,61 @@
 ### English
 
-**App Ops Shizuku 1.23.0** — the calculator vault is built in.
+**App Ops Shizuku 1.23.1** — clones start again.
 
-**Calculator vault**
+**Clones**
 
-- "Hide as calculator (vault)" no longer needs the separate companion app (`de.minipc.calcyou`). One APK does everything.
-- After the first vault patch a **Calculator** icon appears in the launcher. It is a working calculator (+ − × ÷, %, ±, decimal, precedence). Your PIN followed by `=` lists the hidden apps; tap one to open it, long-press to remove it from the list.
-- Several hidden apps can live in the vault. The PIN (4–10 digits) applies to the whole vault. A PIN typed into the patch dialog replaces the current one; leaving it empty keeps it (the first patch uses `12345`).
-- The PIN is stored only as a salted PBKDF2 hash in app-private storage. The calculator window is `FLAG_SECURE`, so recents show no preview.
-- If a hidden app was uninstalled, the vault says so and offers to remove the entry. Removing an entry does not unhide the app; use *Restore* in the Stealth section for that.
+- A clone ("Install as parallel app") was installed but could not be started: classes were moved into the new package, but layouts, resources and reflection still named them under the old one (`ClassNotFoundException` at start; with split APKs this showed up as "Failed to open dex files … Entry not found").
+- Clones now work like `applicationId` vs. `namespace` in Gradle: the classes stay where they are, only the package name, content-provider authorities and the app's own permissions get the new name. The code gets only the matching string constants. Dex files without such strings are no longer rebuilt, so cloning big apps is faster.
+- Permissions that end in the package name (`<permission>.<package>`, e.g. Baidu Push) are renamed too; before, the clone failed with `INSTALL_FAILED_DUPLICATE_PERMISSION`.
+- Tested on a Redmi Note 4 (LineageOS 21 / Android 14) with a single-APK app and with a split-APK app (base + 2 config splits): both clones install, appear with a launcher entry and stay open.
 
-**Moving from the external vault**
+**Stealth options**
 
-- Setups made with the old external vault app are not taken over. To get such an app into the built-in vault: *Restore* it, then patch again with the calculator option. The old companion app can then be uninstalled.
+- "Install as parallel app" was on by default, so every app you opened looked as if the switch had carried over, and patching silently created a clone. All stealth options now start off for each app and are not remembered.
+
+**Vault**
+
+- The vault only stores an app if its activity can actually be started. Otherwise the result dialog says so, nothing is stored, and the calculator icon stays hidden. Before, a broken clone could be stored, and tapping it just closed the calculator.
+- For a clone the vault now stores the right activity (clone package, original class).
+- The calculator also disables its recents screenshot on Android 13+ (in addition to `FLAG_SECURE`).
 
 **Limits**
 
-- Not tested on a device. The calculator, PIN hashing and vault list were checked by unit tests and the release build only.
-- The calculator keeps no history and resets on screen rotation.
-- F-Droid builds use F-Droid's signing key; switching between the GitHub and F-Droid build needs a reinstall.
+- Clones made with 1.23.0 or earlier keep their broken code. Uninstall such a clone and clone again.
+- Apps with code in split APKs (dynamic features) still cannot be cloned.
+- Content-provider authorities that do not contain the package name (some SDKs) are not renamed; such a clone cannot be installed next to the original.
 
-Updatable over 1.22.1 (versionCode 55).
+Updatable over 1.23.0 (versionCode 56).
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest
 
 ### Deutsch
 
-**App Ops Shizuku 1.23.0** — der Taschenrechner-Vault ist eingebaut.
+**App Ops Shizuku 1.23.1** — Klone starten wieder.
 
-**Taschenrechner-Vault**
+**Klone**
 
-- „Als Taschenrechner tarnen (Vault)“ braucht die separate Begleit-App (`de.minipc.calcyou`) nicht mehr. Eine APK erledigt alles.
-- Nach dem ersten Vault-Patch erscheint im Launcher ein Icon **Rechner**. Er rechnet richtig (+ − × ÷, %, ±, Komma, Punkt vor Strich). Die PIN gefolgt von `=` zeigt die versteckten Apps; antippen öffnet, lange drücken entfernt sie aus der Liste.
-- Mehrere versteckte Apps passen in den Vault. Die PIN (4–10 Ziffern) gilt für den ganzen Vault. Eine im Patch-Dialog eingegebene PIN ersetzt die bisherige; bleibt das Feld leer, bleibt sie gleich (beim ersten Patch `12345`).
-- Die PIN liegt nur als gesalzener PBKDF2-Hash im privaten App-Speicher. Das Rechnerfenster ist `FLAG_SECURE`, die Verlaufsansicht zeigt also keine Vorschau.
-- Wurde eine versteckte App deinstalliert, sagt der Vault das und bietet an, den Eintrag zu entfernen. Entfernen holt die App nicht zurück; dafür gibt es *Wiederherstellen* im Bereich Tarnung.
+- Ein Klon („Als parallele App installieren“) wurde installiert, ließ sich aber nicht starten: Die Klassen wurden ins neue Paket verschoben, Layouts, Ressourcen und Reflection nannten sie aber weiter unter dem alten Namen (`ClassNotFoundException` beim Start; bei Split-APKs als „Failed to open dex files … Entry not found“ sichtbar).
+- Klone funktionieren jetzt wie `applicationId` und `namespace` bei Gradle: Die Klassen bleiben, wo sie sind; nur Paketname, Provider-Autoritäten und eigene Berechtigungen bekommen den neuen Namen. Im Code werden nur die passenden String-Konstanten getauscht. Dex-Dateien ohne solche Strings werden nicht mehr neu gebaut, das Klonen großer Apps geht schneller.
+- Berechtigungen, die auf den Paketnamen enden (`<Berechtigung>.<Paket>`, z. B. Baidu Push), werden mit umbenannt; vorher scheiterte der Klon mit `INSTALL_FAILED_DUPLICATE_PERMISSION`.
+- Getestet auf einem Redmi Note 4 (LineageOS 21 / Android 14) mit einer Ein-APK-App und einer Split-APK-App (base + 2 Config-Splits): Beide Klone installieren, haben einen Launcher-Eintrag und bleiben offen.
 
-**Umstieg vom externen Vault**
+**Tarn-Optionen**
 
-- Einrichtungen mit der alten externen Vault-App werden nicht übernommen. So kommt eine solche App in den eingebauten Vault: *Wiederherstellen*, dann erneut mit der Rechner-Option patchen. Danach kann die alte Begleit-App deinstalliert werden.
+- „Als parallele App installieren“ war standardmäßig an. Bei jeder geöffneten App sah es aus, als wäre der Schalter übernommen worden, und ein Patch legte ungewollt einen Klon an. Alle Tarn-Optionen starten jetzt für jede App aus und werden nicht gemerkt.
+
+**Vault**
+
+- Der Vault nimmt eine App nur auf, wenn sich ihre Activity wirklich starten lässt. Sonst sagt der Ergebnisdialog das, nichts wird gespeichert, das Rechner-Icon bleibt verborgen. Vorher konnte ein kaputter Klon im Vault landen, und Antippen schloss nur den Rechner.
+- Bei einem Klon merkt sich der Vault jetzt die richtige Activity (Klon-Paket, Original-Klasse).
+- Der Rechner schaltet unter Android 13+ zusätzlich das Vorschaubild in „Zuletzt verwendet“ ab (neben `FLAG_SECURE`).
 
 **Grenzen**
 
-- Nicht auf einem Gerät getestet. Rechner, PIN-Hash und Vault-Liste sind nur durch Unit-Tests und den Release-Build geprüft.
-- Der Rechner hat keinen Verlauf und beginnt nach dem Drehen des Bildschirms neu.
-- F-Droid-Builds nutzen den Schlüssel von F-Droid; ein Wechsel zwischen GitHub- und F-Droid-Build braucht eine Neuinstallation.
+- Klone aus 1.23.0 oder älter behalten ihren kaputten Code. Solchen Klon deinstallieren und neu klonen.
+- Apps mit Code in Split-APKs (Dynamic Features) lassen sich weiterhin nicht klonen.
+- Provider-Autoritäten, die den Paketnamen nicht enthalten (manche SDKs), werden nicht umbenannt; ein solcher Klon lässt sich nicht neben dem Original installieren.
 
-Updatefähig über 1.22.1 (versionCode 55).
+Updatefähig über 1.23.0 (versionCode 56).
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest

@@ -658,6 +658,7 @@
     <string name="vault_launch_failed">Could not open the app</string>
     <string name="stealth_vault_added">Added to the built-in calculator. Open \"Calculator\", type your PIN and press =</string>
     <string name="stealth_vault_no_launcher">Vault: launcher activity of target app not found</string>
+    <string name="stealth_vault_not_launchable">Vault: %1$s cannot be started on this device, so it was not added to the calculator.</string>
     <string name="stealth_vault_pin_hint">Vault PIN (digits, 4–10; empty = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN must contain 4–10 digits</string>
     <string name="stealth_working">Applying stealth mode</string>

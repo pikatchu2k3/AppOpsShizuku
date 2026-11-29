@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">Não foi possível abrir o app</string>
     <string name="stealth_vault_added">Adicionado à calculadora integrada. Abra \"Calculadora\", digite seu PIN e toque em =</string>
     <string name="stealth_vault_no_launcher">Cofre: atividade de entrada do app de destino não encontrada</string>
+    <string name="stealth_vault_not_launchable">Cofre: %1$s não pode ser iniciado neste aparelho e por isso não foi adicionado à calculadora.</string>
     <string name="stealth_vault_pin_hint">PIN do cofre (dígitos, 4–10; vazio = 12345)</string>
     <string name="stealth_vault_pin_invalid">O PIN deve conter de 4 a 10 dígitos</string>
     <string name="stealth_working">Aplicando modo furtivo</string>

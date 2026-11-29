@@ -14,6 +14,8 @@ class CloneHardeningTest {
 
     private val baseXml = """
         <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.test.clone">
+            <permission android:name="baidu.push.permission.WRITE.com.test.clone"/>
+            <uses-permission android:name="baidu.push.permission.WRITE.com.test.clone"/>
             <application android:label="Original">
                 <activity android:name=".MainActivity" android:exported="true"/>
                 <provider android:name="com.test.clone.Files" android:authorities="com.test.clone.provider"
@@ -45,15 +47,38 @@ class CloneHardeningTest {
         assertTrue(dump, dump.contains("com.other.lib.provider;com.test.clone.nxt.other"))
         // Liste, in der BEIDE Autoritaeten dem Paket gehoeren: keine bleibt auf dem Original-Namen
         assertTrue(dump, dump.contains("\"com.test.clone.nxt.a;com.test.clone.nxt.b\""))
-        // ... Fremdes bleibt, und auch ausgeschriebene Komponentennamen folgen dem Paket
+        // ... Fremdes bleibt, Komponenten-Klassen bleiben im Originalpaket (Klassen werden nicht verschoben)
         assertTrue(dump, dump.contains("com.other.lib.provider"))
-        assertTrue(dump, dump.contains("\"com.test.clone.nxt.Files\""))
+        assertTrue(dump, dump.contains("\"com.test.clone.Files\""))
+        assertFalse(dump, dump.contains("\"com.test.clone.nxt.Files\""))
         assertFalse(dump, dump.contains("\"com.test.clone.provider\""))
         assertTrue(dump, dump.contains("label(0x01010001)=\"Original (Kopie)\""))
-        // Relative Namen loest das System selbst gegen das neue Paket auf - nicht angefasst
+        // Paketname als SUFFIX (SDK-Muster "<perm>." + getPackageName(); real: com.asus.aihome,
+        // sonst INSTALL_FAILED_DUPLICATE_PERMISSION neben dem Original)
+        assertTrue(dump, dump.contains("\"baidu.push.permission.WRITE.com.test.clone.nxt\""))
+        assertFalse(dump, dump.contains("\"baidu.push.permission.WRITE.com.test.clone\""))
+        // Relative Namen (.MainActivity) werden gegen das ALTE Paket ausgeschrieben, sonst suchte das
+        // System sie im neuen Paket, wo es die Klassen nicht gibt
         assertEquals(
-            setOf("com.test.clone.nxt.MainActivity", "com.test.clone.nxt.Files", "com.test.clone.nxt.Other", "com.test.clone.nxt.Multi"),
+            setOf("com.test.clone.MainActivity", "com.test.clone.Files", "com.test.clone.Other", "com.test.clone.Multi"),
             BinaryXml.components(labeled).map { it.name }.toSet()
+        )
+        // Idempotent
+        assertArrayEquals(renamed, BinaryXml.renamePackage(renamed, "com.test.clone", "com.test.clone.nxt"))
+    }
+
+    @Test fun clone_renames_fuer_den_code() {
+        val r = BinaryXml.cloneRenames(BinaryXmlTestData.compile(baseXml), "com.test.clone", "com.test.clone.nxt")
+        assertEquals(
+            mapOf(
+                "com.test.clone" to "com.test.clone.nxt",
+                "com.test.clone.provider" to "com.test.clone.nxt.provider",
+                "com.test.clone.other" to "com.test.clone.nxt.other",
+                "com.test.clone.a" to "com.test.clone.nxt.a",
+                "com.test.clone.b" to "com.test.clone.nxt.b",
+                "baidu.push.permission.WRITE.com.test.clone" to "baidu.push.permission.WRITE.com.test.clone.nxt"
+            ),
+            r
         )
     }
 

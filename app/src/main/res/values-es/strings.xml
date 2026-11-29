@@ -355,6 +355,7 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="vault_launch_failed">No se pudo abrir la app</string>
     <string name="stealth_vault_added">Añadida a la calculadora integrada. Abre «Calculadora», escribe tu PIN y pulsa =</string>
     <string name="stealth_vault_no_launcher">Caja fuerte: no se encontró la actividad de lanzamiento de la app de destino</string>
+    <string name="stealth_vault_not_launchable">Caja fuerte: %1$s no se puede iniciar en este dispositivo y por eso no se añadió a la calculadora.</string>
     <string name="stealth_vault_pin_hint">PIN de la caja fuerte (dígitos, 4–10; vacío = 12345)</string>
     <string name="stealth_vault_pin_invalid">El PIN debe tener entre 4 y 10 dígitos</string>
     <string name="stealth_working">Aplicando modo sigilo</string>
