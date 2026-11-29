@@ -69,7 +69,6 @@ class StealthPatchService : Service() {
         const val EXTRA_SECURE_SNAPSHOT = "secureSnapshot"
         const val EXTRA_REQUIRE_VPN = "requireVpn"
         const val EXTRA_VAULT = "vaultCalc"
-        const val EXTRA_VAULT_PIN = "vaultPin"
         const val EXTRA_SPOOF_MODEL = "spoofModel"
         const val EXTRA_SPOOF_MANUFACTURER = "spoofManufacturer"
         const val EXTRA_SPOOF_BRAND = "spoofBrand"
@@ -81,9 +80,6 @@ class StealthPatchService : Service() {
         const val EXTRA_SPOOF_BUILD = "spoofBuild"
         const val EXTRA_SPOOF_ANDROID_ID_ON = "spoofAndroidIdOn"
         const val EXTRA_SPOOF_TELEPHONY = "spoofTelephony"
-
-        /** Begleit-App (CalcYou-Vault-Fork); wird nicht mehr mitgeliefert, nur noch auf Vorhandensein geprueft. */
-        const val VAULT_CALC_PACKAGE = "de.minipc.calcyou"
 
         const val CHANNEL_ID = "stealth_patch"
         const val NOTIF_ID = 42
@@ -390,12 +386,6 @@ class StealthPatchService : Service() {
                         signed, targetPkg,
                         allowAutoUninstall = cloneNewPkg == null
                     )
-                    // Vault: Die Begleit-App (CalcYou-Fork) ist KEIN Teil dieser APK mehr (F-Droid
-                    // erlaubt keine vorkompilierten Binaerdateien). Fehlt sie, bekommt der Nutzer
-                    // einen Hinweis im Ergebnis; das Patch-Ergebnis selbst aendert das nicht.
-                    val vaultCompanionMissing = res.success &&
-                        intent.getBooleanExtra(EXTRA_VAULT, false) &&
-                        !isVaultCompanionInstalled(backend)
                     if (res.success) {
                         // Originale dauerhaft sichern (filesDir) + Arbeitsordner
                         // aufräumen: repacked/signed-Kopien sind nach dem Install
@@ -410,9 +400,6 @@ class StealthPatchService : Service() {
                             getString(R.string.stealth_success)
                         }
                         msg += trackerNote + stripNote
-                        if (vaultCompanionMissing) {
-                            msg += "\n\n" + getString(R.string.stealth_vault_companion_missing, VAULT_CALC_PACKAGE)
-                        }
                         var ok = true
                         if (trackerGroups.isNotEmpty() || stripGroups.isNotEmpty()) {
                             val probe = startProbe(backend, stealer, targetPkg, launcherForProbe)
@@ -549,16 +536,6 @@ class StealthPatchService : Service() {
             ?: emptyList()
         return listOf(base) + splits
     }
-
-    /**
-     * Ist die Vault-Begleit-App (CalcYou-Fork, [VAULT_CALC_PACKAGE]) installiert? Die App liefert sie nicht
-     * mehr selbst mit; der Nutzer installiert sie bei Bedarf separat.
-     */
-    private fun isVaultCompanionInstalled(backend: de.minipc.appopsshizuku.shizuku.ShellBackend): Boolean =
-        runCatching {
-            val check = backend.exec("pm", "path", VAULT_CALC_PACKAGE)
-            check.exitCode == 0 && check.stdout.contains("package:")
-        }.getOrDefault(false)
 
     private fun finish(success: Boolean, message: String) {
         lastResult = PatchResult(success, message)

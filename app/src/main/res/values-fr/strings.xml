@@ -341,7 +341,17 @@
     <string name="stealth_tracker_scanning">Blocs détectés dans cette application : recherche…</string>
     <string name="stealth_tracker_title">Désactiver les traqueurs (bêta)</string>
     <string name="stealth_vault_calc">Masquer en calculatrice (coffre)</string>
-    <string name="stealth_vault_companion_missing">L\'application compagnon du coffre (%1$s) n\'est pas installée. Installez-la séparément - sans elle, le camouflage en calculatrice ne fonctionne pas.</string>
+    <string name="calc_app_name">Calculatrice</string>
+    <string name="calc_backspace">Effacer</string>
+    <string name="calc_negate">Changer le signe</string>
+    <string name="calc_error">Erreur</string>
+    <string name="vault_title">Apps masquées</string>
+    <string name="vault_not_installed">%1$s n\'est plus installée. La retirer de la liste ?</string>
+    <string name="vault_not_installed_label">%1$s (non installée)</string>
+    <string name="vault_remove">Retirer</string>
+    <string name="vault_remove_warning">L\'app reste masquée. Vous pouvez la rétablir avec Restaurer dans la section de masquage d\'App Ops.</string>
+    <string name="vault_launch_failed">Impossible d\'ouvrir l\'app</string>
+    <string name="stealth_vault_added">Ajoutée à la calculatrice intégrée. Ouvrez « Calculatrice », tapez votre PIN puis =</string>
     <string name="stealth_vault_no_launcher">Coffre : activité de lancement de l’application cible introuvable</string>
     <string name="stealth_vault_pin_hint">Code PIN du coffre (chiffres, 4–10 ; vide = 12345)</string>
     <string name="stealth_vault_pin_invalid">Le PIN doit contenir 4 à 10 chiffres</string>

@@ -100,7 +100,7 @@ Die App hat unten in einer schwebenden Leiste drei Bereiche: **Apps**, **Werkzeu
 - **Arbeitsprofil**: die App kann selbst ein verwaltetes Profil anlegen (eigener Profilbesitzer) und Apps hineinverschieben; in ein vorhandenes Profil (z. B. Shelter) verschiebt sie Apps auch allein mit Shell-Rechten. Verschobene Apps sehen weder die Kontakte noch die Dateien des Hauptprofils und starten mit eigenen Daten.
 
 ### Tarnung — Patch und Klon (Beta, Reiter *Tarnung*)
-- (Die Schalter liegen derzeit noch im Bildschirm *Komponenten*.) Patcht die APK einer App auf dem Gerät und signiert sie neu: aus dem Verlauf ausblenden, Launcher-Icon entfernen, Verlaufs-Vorschau schwärzen (`FLAG_SECURE`), VPN-Pflicht, als Taschenrechner tarnen (Vault), app-spezifisches Geräte-Spoofing (Build-Felder, Android-ID, IMEI/IMSI) oder als **parallelen Klon** installieren. Der Vault fragt nach einer PIN (4–10 Ziffern; **leer = `12345`** — eigene setzen). Beim Geräte-Spoofing gibt es *Zufälliges Geräteprofil*; Hersteller, Modell und Fingerprint lassen sich auch eintippen. *Wiederherstellen* installiert die gesicherte Original-APK erneut. Eine Fortschritts-Benachrichtigung zeigt die Phase (Entpacken, Code patchen, Packen, Signieren, Installieren, Nachweis, Starttest) und lässt sich abbrechen.
+- (Die Schalter liegen derzeit noch im Bildschirm *Komponenten*.) Patcht die APK einer App auf dem Gerät und signiert sie neu: aus dem Verlauf ausblenden, Launcher-Icon entfernen, Verlaufs-Vorschau schwärzen (`FLAG_SECURE`), VPN-Pflicht, als Taschenrechner tarnen (Vault), app-spezifisches Geräte-Spoofing (Build-Felder, Android-ID, IMEI/IMSI) oder als **parallelen Klon** installieren. Der Vault fragt nach einer PIN (4–10 Ziffern; **leer = `12345`** — eigene setzen). Der Rechner ist **eingebaut**: nach dem ersten Vault-Patch erscheint im Launcher ein Icon *Rechner*. Er rechnet ganz normal; die PIN gefolgt von `=` zeigt die versteckten Apps (antippen öffnet, lange drücken entfernt). Die PIN liegt nur als gesalzener PBKDF2-Hash vor; der letzte Vault-Patch setzt sie für alle Einträge. Beim Geräte-Spoofing gibt es *Zufälliges Geräteprofil*; Hersteller, Modell und Fingerprint lassen sich auch eintippen. *Wiederherstellen* installiert die gesicherte Original-APK erneut. Eine Fortschritts-Benachrichtigung zeigt die Phase (Entpacken, Code patchen, Packen, Signieren, Installieren, Nachweis, Starttest) und lässt sich abbrechen.
 - **Tracker abschalten**, **Berechtigungen entfernen** (Internet, Werbe-ID, App-Liste, Standort, Telefonstatus, Kontenliste) und **Platzhalter-Daten statt Sperre** (Null-Werbe-ID, fester Ort auf Stadtebene) — Details und Grenzen unter *In Entwicklung*.
 
 ### Einstellungen und Sicherung
@@ -187,7 +187,7 @@ export ANDROID_HOME=/pfad/zum/android-sdk     # oder sdk.dir in local.properties
 
 JDK 17 oder neuer genügt (das Projekt zielt auf Java 17); feste Rechnerpfade sind nicht nötig. Das APK liegt unter `app/build/outputs/apk/<ausgabe>/debug/`. Tests: `./gradlew :app:testFullDebugUnitTest :app:testLiteDebugUnitTest`, Lint: `:app:lintFullDebug :app:lintLiteDebug`. `./gradlew :app:assembleRelease` baut unsignierte Release-APKs (das baut F-Droid). Optionales R8-Verkleinern: `-Pminify=true` (auf dem Gerät nicht geprüft, standardmäßig aus). `scripts/release.sh` baut, testet, prüft die Signatur und veröffentlicht ein GitHub-Release (für den Maintainer; liest `ANDROID_HOME`, optional `ARTIFACT_DIR`).
 
-Das Repository enthält **keine vorkompilierten Binärdateien** (nur den Standard-Gradle-Wrapper). Die Begleit-App des Taschenrechner-Vaults (`de.minipc.calcyou`, ein eigenes GPL-3.0-Projekt) wird nicht mehr mitgeliefert; fehlt sie nach einem Vault-Patch, weist das Ergebnis darauf hin, sie separat zu installieren.
+Das Repository enthält **keine vorkompilierten Binärdateien** (nur den Standard-Gradle-Wrapper). Der Taschenrechner-Vault ist Teil der App selbst; eine Begleit-App wird weder gebraucht noch mitgeliefert. Apps, die mit der früheren externen Vault-App (`de.minipc.calcyou`) eingerichtet waren, müssen neu hinzugefügt werden: *Wiederherstellen*, dann erneut mit der Rechner-Option patchen.
 
 ## Design und Farben
 
@@ -201,23 +201,23 @@ GitHub-Releases sind Release-Builds (nicht debuggable), signiert mit dem Debug-Z
 
 Dieses Projekt steht unter der **GNU General Public License, Version 3.0** — vollständiger Text in [LICENSE](LICENSE).
 
-Der Taschenrechner-Vault arbeitet mit einem CalcYou-Fork (GPL-3.0) zusammen. Da die App ohnehin öffentlich verteilt wird, steht das ganze Projekt unter derselben Lizenz.
+Der Taschenrechner-Vault entstand nach dem Vorbild eines CalcYou-Forks (GPL-3.0) und ist jetzt eingebaut. Da die App ohnehin öffentlich verteilt wird, steht das ganze Projekt unter derselben Lizenz.
 
 Weil das Repository öffentlich ist, ist der Quellcode zu jedem veröffentlichten Paket an derselben Stelle verfügbar (Repository + Releases). Es gibt **keine Gewährleistung**: Das Patchen fremder Apps kann sie beschädigen, der Tarnungs-Reiter wird auf eigenes Risiko benutzt.
 
 ## Sprachen
 
-Die Oberfläche gibt es auf Englisch (Basis) und in 8 Übersetzungen — je 808 Texte, vollständig (jeder Text übersetzt, keine Lücken).
+Die Oberfläche gibt es auf Englisch (Basis) und in 8 Übersetzungen — je 818 Texte, vollständig (jeder Text übersetzt, keine Lücken).
 
 | Sprache | Locale | Abdeckung |
 |---|---|---|
-| German/Deutsch | `values-de` | 808/808 (100%) |
-| Spanish/Español | `values-es` | 808/808 (100%) |
-| French/Français | `values-fr` | 808/808 (100%) |
-| Hindi/हिन्दी | `values-hi` | 808/808 (100%) |
-| Japanese/日本語 | `values-ja` | 808/808 (100%) |
-| Portuguese (Brazil) | `values-pt-rBR` | 808/808 (100%) |
-| Russian/Русский | `values-ru` | 808/808 (100%) |
-| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 808/808 (100%) |
+| German/Deutsch | `values-de` | 818/818 (100%) |
+| Spanish/Español | `values-es` | 818/818 (100%) |
+| French/Français | `values-fr` | 818/818 (100%) |
+| Hindi/हिन्दी | `values-hi` | 818/818 (100%) |
+| Japanese/日本語 | `values-ja` | 818/818 (100%) |
+| Portuguese (Brazil) | `values-pt-rBR` | 818/818 (100%) |
+| Russian/Русский | `values-ru` | 818/818 (100%) |
+| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 818/818 (100%) |
 
 Alle Übersetzungen sind maschinell geprüft (Platzhalter, Pluralformen, XML-Struktur); `R.array.*`-Ressourcen bleiben unberührt. Englisch ist die Basis: Ein Gerät mit nicht unterstützter Sprache zeigt Englisch, nicht Deutsch. Ab Android 13 lässt sich die Sprache pro App wählen (*Einstellungen → Apps → App Ops Shizuku → Sprache*).

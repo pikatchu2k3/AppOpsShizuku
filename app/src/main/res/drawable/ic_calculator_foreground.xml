@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neutrales Rechner-Symbol fuer die Vault-Tarnung (108dp-Raster, sichere Zone 66dp in der Mitte) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,30h28a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-28a4,4 0,0 1,-4 -4v-40a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#455A64"
+        android:pathData="M41,35h26v10h-26z" />
+    <path
+        android:fillColor="#455A64"
+        android:pathData="M41,49h6v6h-6zM51,49h6v6h-6zM61,49h6v6h-6zM41,59h6v6h-6zM51,59h6v6h-6zM61,59h6v6h-6zM41,69h6v5h-6zM51,69h6v5h-6z" />
+    <path
+        android:fillColor="#FF8F00"
+        android:pathData="M61,69h6v5h-6z" />
+</vector>

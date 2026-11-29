@@ -515,7 +515,7 @@ sobald der User zu einer anderen App wechselte. CPU taktete auch im Vordergrund 
 - **VaultCalc (eigenes Mini-Projekt) entfernt** — Begleit-App ist jetzt der **CalcYou-Vault-Fork**
   (`de.minipc.calcyou`, GPL-3.0, privates Repo `pikatchu2k3/CalcYou-Vault`): vollwertiger
   Taschenrechner (Klammern, Verlauf, Unit Converter, Graphing) mit Vault-PIN — perfekte Tarnung.
-- **VaultCalc-Integration → `VaultIntegration`**: konfiguriert `de.minipc.calcyou` über dessen
+- **VaultCalc-Integration → Vault-Handoff** (bis 1.22.1; seit 1.23.0 ersetzt durch den eingebauten Rechner `vault/`): konfiguriert `de.minipc.calcyou` über dessen
   `VaultConfigProvider` (`content://de.minipc.calcyou.config`, gleiche Prefs-Struktur "vault").
 - **Auto-Install**: `app/src/main/res/raw/calcyou.apk` (CalcYou-Fork-Build, ~21 MB) wird bei
   Vault-Patches via `pm path`-Check + bestehender installApk-Session-Logik installiert

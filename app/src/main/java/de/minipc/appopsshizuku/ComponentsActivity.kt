@@ -45,7 +45,7 @@ import de.minipc.appopsshizuku.stealth.DeviceProfiles
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StealthPhase
 import de.minipc.appopsshizuku.stealth.StealthStealer
-import de.minipc.appopsshizuku.stealth.VaultIntegration
+import de.minipc.appopsshizuku.vault.VaultStore
 import de.minipc.appopsshizuku.ui.ComponentListItem
 import de.minipc.appopsshizuku.ui.ComponentsAdapter
 import de.minipc.appopsshizuku.ui.GuardedSwitch
@@ -848,7 +848,6 @@ class ComponentsActivity : AppCompatActivity() {
             putExtra(StealthPatchService.EXTRA_SECURE_SNAPSHOT, secureSnapshot)
             putExtra(StealthPatchService.EXTRA_REQUIRE_VPN, requireVpn)
             putExtra(StealthPatchService.EXTRA_VAULT, vaultCalc)
-            vaultPin?.let { putExtra(StealthPatchService.EXTRA_VAULT_PIN, it) }
             cloneNewPkg?.let { putExtra(StealthPatchService.EXTRA_CLONE_PKG, it) }
             cloneLabel?.let { putExtra(StealthPatchService.EXTRA_CLONE_LABEL, it) }
             spoofOptions.putInto(this)
@@ -927,7 +926,7 @@ class ComponentsActivity : AppCompatActivity() {
         if (res.success) {
             markStealth(!pendingRestore)
             findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = !pendingRestore
-            // Vault: Ziel-Component + PIN an VaultCalculator übergeben
+            // Vault: Ziel-Component + PIN im eingebauten Rechner merken, Rechner-Icon einschalten
             if (!pendingRestore && pendingVault) {
                 val original = originalApkFile
                 if (original != null && original.exists()) {
@@ -941,12 +940,8 @@ class ComponentsActivity : AppCompatActivity() {
                             if (oldPkg != null) launcher.replaceFirst(oldPkg, vaultPkg)
                             else launcher
                         } else launcher
-                        VaultIntegration.configureVaultCalculator(
-                            this@ComponentsActivity,
-                            vaultPkg,
-                            vaultLauncher,
-                            pendingVaultPin
-                        )
+                        VaultStore.add(this@ComponentsActivity, vaultPkg, vaultLauncher, pendingVaultPin)
+                        Toast.makeText(this@ComponentsActivity, R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(
                             this,

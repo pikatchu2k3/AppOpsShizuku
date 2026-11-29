@@ -109,7 +109,7 @@ GitHub is the source of truth; GitLab is kept in sync automatically, see [docs/s
 - **Work profile**: this app can create a managed profile itself (own profile owner) and move apps into it; it can also move apps into an existing profile (e.g. Shelter) using shell rights alone. Moved apps see neither the contacts nor the files of the main profile and start with their own data.
 
 ### Stealth — patch and clone (beta, tab *Stealth*)
-- (The controls currently live in the *Components* screen.) Patches an app's APK on the device and re-signs it: hide from recents, hide the launcher icon, blank the recents thumbnail (`FLAG_SECURE`), require an active VPN, hide behind a calculator (vault), app-specific device-ID spoofing (build fields, Android ID, IMEI/IMSI), or install as a **parallel clone**. The vault asks for a PIN (4–10 digits; **default `12345` if left empty** — set your own). Device spoofing has a *random device profile* button; manufacturer, model and fingerprint can also be typed in. *Restore* reinstalls the saved original APK(s). A progress notification shows the current phase (extract, patch code, repack, sign, install, proof, start test) and can be cancelled.
+- (The controls currently live in the *Components* screen.) Patches an app's APK on the device and re-signs it: hide from recents, hide the launcher icon, blank the recents thumbnail (`FLAG_SECURE`), require an active VPN, hide behind a calculator (vault), app-specific device-ID spoofing (build fields, Android ID, IMEI/IMSI), or install as a **parallel clone**. The vault asks for a PIN (4–10 digits; **default `12345` if left empty** — set your own). The calculator is **built in**: after the first vault patch a *Calculator* icon appears in the launcher. It works as a normal calculator; your PIN followed by `=` lists the hidden apps (tap to open, long-press to remove). The PIN is stored only as a salted PBKDF2 hash; the last vault patch sets it for all entries. Device spoofing has a *random device profile* button; manufacturer, model and fingerprint can also be typed in. *Restore* reinstalls the saved original APK(s). A progress notification shows the current phase (extract, patch code, repack, sign, install, proof, start test) and can be cancelled.
 - **Disable trackers**, **remove permissions** (internet, advertising ID, installed-app list, location, phone state, account list) and **placeholder data instead of blocking** (null advertising ID, fixed city-level location) — details and limits under *Work in progress*.
 
 ### Settings and backup
@@ -196,7 +196,7 @@ export ANDROID_HOME=/path/to/android-sdk     # or sdk.dir in local.properties
 
 JDK 17 or newer is enough (the project targets Java 17); no machine-specific paths are needed. The APK ends up in `app/build/outputs/apk/<edition>/debug/`. Tests: `./gradlew :app:testFullDebugUnitTest :app:testLiteDebugUnitTest`, lint: `:app:lintFullDebug :app:lintLiteDebug`. `./gradlew :app:assembleRelease` builds unsigned release APKs (what F-Droid builds). Optional R8 shrinking: `-Pminify=true` (not verified on a device, off by default). `scripts/release.sh` builds, tests, checks the signature and publishes a GitHub release (maintainer use; reads `ANDROID_HOME`, optional `ARTIFACT_DIR`).
 
-The repository contains **no prebuilt binaries** (only the standard Gradle wrapper). The calculator vault's companion app (`de.minipc.calcyou`, a separate GPL-3.0 project) is no longer bundled; if it is missing after a vault patch, the result tells you to install it separately.
+The repository contains **no prebuilt binaries** (only the standard Gradle wrapper). The calculator vault is part of the app itself; no companion app is needed or bundled. Apps that were set up with the former external vault app (`de.minipc.calcyou`) must be re-added: *Restore*, then patch again with the calculator option.
 
 ## Design and colours
 
@@ -210,23 +210,23 @@ GitHub releases are release builds (not debuggable) signed with the debug certif
 
 This project is under the **GNU General Public License, version 3.0** — full text in [LICENSE](LICENSE).
 
-The calculator vault works together with a CalcYou fork (GPL-3.0). Since the app is distributed publicly anyway, the whole project uses the same license.
+The calculator vault was originally modelled on a CalcYou fork (GPL-3.0) and is now built in. Since the app is distributed publicly anyway, the whole project uses the same license.
 
 Because the repository is public, the source that belongs to every released package is available in the same place (repository + releases). There is **no warranty**: patching other apps can damage them, and the Stealth tab is used at your own risk.
 
 ## Languages
 
-The interface ships in English (base) plus 8 translations — 808 strings each, complete (every string translated, no gaps).
+The interface ships in English (base) plus 8 translations — 818 strings each, complete (every string translated, no gaps).
 
 | Language | Locale | Coverage |
 |---|---|---|
-| German/Deutsch | `values-de` | 808/808 (100%) |
-| Spanish/Español | `values-es` | 808/808 (100%) |
-| French/Français | `values-fr` | 808/808 (100%) |
-| Hindi/हिन्दी | `values-hi` | 808/808 (100%) |
-| Japanese/日本語 | `values-ja` | 808/808 (100%) |
-| Portuguese (Brazil) | `values-pt-rBR` | 808/808 (100%) |
-| Russian/Русский | `values-ru` | 808/808 (100%) |
-| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 808/808 (100%) |
+| German/Deutsch | `values-de` | 818/818 (100%) |
+| Spanish/Español | `values-es` | 818/818 (100%) |
+| French/Français | `values-fr` | 818/818 (100%) |
+| Hindi/हिन्दी | `values-hi` | 818/818 (100%) |
+| Japanese/日本語 | `values-ja` | 818/818 (100%) |
+| Portuguese (Brazil) | `values-pt-rBR` | 818/818 (100%) |
+| Russian/Русский | `values-ru` | 818/818 (100%) |
+| Chinese (Simplified)/简体中文 | `values-zh-rCN` | 818/818 (100%) |
 
 All translations are checked by script (placeholders, plural forms, XML structure); `R.array.*` resources are left alone. English is the base, so any device with an unsupported language falls back to English instead of German. On Android 13 and newer the language can be chosen per app (*Settings → Apps → App Ops Shizuku → Language*).

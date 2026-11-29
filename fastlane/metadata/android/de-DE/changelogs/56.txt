@@ -1,0 +1,4 @@
+- Taschenrechner-Vault ist jetzt eingebaut: keine separate Begleit-App mehr nötig
+- Nach einem Vault-Patch erscheint ein „Rechner“-Icon; PIN + = zeigt die versteckten Apps
+- Die PIN wird nur als gesalzener Hash gespeichert
+- Apps aus dem alten externen Vault neu hinzufügen: Wiederherstellen, dann erneut mit Rechner-Option patchen

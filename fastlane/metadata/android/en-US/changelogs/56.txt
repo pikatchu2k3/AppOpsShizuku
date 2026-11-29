@@ -1,0 +1,4 @@
+- Calculator vault is now built in: no separate companion app needed
+- After a vault patch a "Calculator" icon appears; PIN + = shows your hidden apps
+- PIN is stored only as a salted hash
+- Apps set up with the old external vault must be re-added: Restore, then patch again with the calculator option

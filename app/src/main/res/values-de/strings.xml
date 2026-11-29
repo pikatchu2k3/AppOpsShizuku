@@ -152,7 +152,17 @@
     <string name="stealth_secure_snapshot">Inhalt im Verlauf schwärzen (Inkognito, wie Banking-Apps)</string>
     <string name="stealth_require_vpn">Nur mit aktivem VPN ausführbar (VPN-Pflicht)</string>
     <string name="stealth_vault_calc">Als Taschenrechner verstecken (Vault)</string>
-    <string name="stealth_vault_companion_missing">Die Vault-Begleit-App (%1$s) ist nicht installiert. Bitte separat installieren - ohne sie funktioniert die Taschenrechner-Tarnung nicht.</string>
+    <string name="calc_app_name">Rechner</string>
+    <string name="calc_backspace">Löschen</string>
+    <string name="calc_negate">Vorzeichen wechseln</string>
+    <string name="calc_error">Fehler</string>
+    <string name="vault_title">Versteckte Apps</string>
+    <string name="vault_not_installed">%1$s ist nicht mehr installiert. Aus der Liste entfernen?</string>
+    <string name="vault_not_installed_label">%1$s (nicht installiert)</string>
+    <string name="vault_remove">Entfernen</string>
+    <string name="vault_remove_warning">Die App bleibt versteckt. Zurückholen lässt sie sich mit Wiederherstellen im Bereich Tarnung von App Ops.</string>
+    <string name="vault_launch_failed">App ließ sich nicht öffnen</string>
+    <string name="stealth_vault_added">Zum eingebauten Rechner hinzugefügt. „Rechner“ öffnen, PIN eintippen und = drücken</string>
     <string name="stealth_vault_pin_hint">Vault-PIN (Ziffern, 4–10; leer = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN muss 4–10 Ziffern enthalten</string>
     <string name="stealth_vault_no_launcher">Vault: Launcher-Activity der Ziel-App nicht gefunden</string>
