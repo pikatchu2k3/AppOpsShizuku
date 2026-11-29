@@ -40,7 +40,6 @@ import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.shizuku.ShellBackend
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
 import de.minipc.appopsshizuku.stealth.ApkModifier
-import de.minipc.appopsshizuku.stealth.BinaryXml
 import de.minipc.appopsshizuku.stealth.DeviceProfiles
 import de.minipc.appopsshizuku.stealth.DeviceSpoofOptions
 import de.minipc.appopsshizuku.stealth.StealthPhase
@@ -928,22 +927,21 @@ class ComponentsActivity : AppCompatActivity() {
             findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = !pendingRestore
             // Vault: Ziel-Component + PIN im eingebauten Rechner merken, Rechner-Icon einschalten
             if (!pendingRestore && pendingVault) {
-                val original = originalApkFile
+                // Erst der Patch legt original.apk an; das Feld aus onCreate ist beim ersten Patch null
+                val original = resolveOriginalApkFile().also { originalApkFile = it }
                 if (original != null && original.exists()) {
-                    val launcher = BinaryXml.launcherActivityClass(
-                        ApkModifier.extractManifest(original)
-                    )
-                    if (launcher != null) {
-                        val vaultPkg = pendingClonePkg ?: packageName
-                        val vaultLauncher = if (pendingClonePkg != null) {
-                            val oldPkg = BinaryXml.packageName(ApkModifier.extractManifest(original))
-                            if (oldPkg != null) launcher.replaceFirst(oldPkg, vaultPkg)
-                            else launcher
-                        } else launcher
-                        VaultStore.add(this@ComponentsActivity, vaultPkg, vaultLauncher, pendingVaultPin)
-                        Toast.makeText(this@ComponentsActivity, R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(
+                    when (val t = VaultStore.resolveTarget(ApkModifier.extractManifest(original), pendingClonePkg) { p, c -> VaultStore.launchable(packageManager, p, c) }) {
+                        is VaultStore.Target.NotLaunchable -> {
+                            // Kaputtes Ziel nicht speichern: Rechner-Icon bleibt aus, Tippen wuerde nur den Rechner schliessen
+                            showResultDialog(false, res.message + "\n\n" +
+                                getString(R.string.stealth_vault_not_launchable, "${t.pkg}/${t.cls}"))
+                            return
+                        }
+                        is VaultStore.Target.Ok -> {
+                            VaultStore.add(this, t.pkg, t.cls, pendingVaultPin)
+                            Toast.makeText(this, R.string.stealth_vault_added, Toast.LENGTH_LONG).show()
+                        }
+                        VaultStore.Target.NoLauncher -> Toast.makeText(
                             this,
                             R.string.stealth_vault_no_launcher,
                             Toast.LENGTH_LONG

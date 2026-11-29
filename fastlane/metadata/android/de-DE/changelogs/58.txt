@@ -1,0 +1,2 @@
+- Vault aus der App-Detailansicht (Tab Tarnung): Klon wird mit richtiger Activity gespeichert, Rechner-Icon erscheint
+- Beide Tarn-Bildschirme prüfen das Vault-Ziel jetzt gleich: nicht startbar → Fehlerdialog, kein Eintrag

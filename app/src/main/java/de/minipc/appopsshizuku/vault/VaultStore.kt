@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import de.minipc.appopsshizuku.stealth.CloneRewriter
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -82,6 +83,19 @@ object VaultStore {
     /** Nur speichern, was der Rechner auch starten kann: Activity existiert und ist von aussen startbar. */
     fun launchable(pm: PackageManager, pkg: String, cls: String): Boolean =
         pm.resolveActivity(Intent().setComponent(ComponentName(pkg, cls)), 0)?.activityInfo?.exported == true
+
+    /** Ergebnis der Vault-Zielbestimmung, gemeinsam fuer Tarnung-Tab und App-Detail. */
+    sealed interface Target {
+        data class Ok(val pkg: String, val cls: String) : Target
+        data class NotLaunchable(val pkg: String, val cls: String) : Target
+        data object NoLauncher : Target
+    }
+
+    /** Ziel aus dem Original-Manifest: bei Klon neues Paket + Klasse im Originalpaket, vorher auf Startbarkeit geprueft. */
+    fun resolveTarget(originalManifest: ByteArray, clonePkg: String?, launchable: (String, String) -> Boolean): Target {
+        val (pkg, cls) = CloneRewriter.launcherComponent(originalManifest, clonePkg) ?: return Target.NoLauncher
+        return if (launchable(pkg, cls)) Target.Ok(pkg, cls) else Target.NotLaunchable(pkg, cls)
+    }
 
     fun remove(context: Context, pkg: String) {
         val left = entries(context).filter { it.pkg != pkg }
