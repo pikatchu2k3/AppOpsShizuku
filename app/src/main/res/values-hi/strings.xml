@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">ऐप नहीं खुल सका</string>
     <string name="stealth_vault_added">बिल्ट-इन कैलकुलेटर में जोड़ा गया। \"कैलकुलेटर\" खोलें, अपना PIN लिखें और = दबाएँ</string>
     <string name="stealth_vault_no_launcher">वॉल्ट: लक्ष्य ऐप का लॉन्चर activity नहीं मिली</string>
+    <string name="stealth_vault_not_launchable">वॉल्ट: %1$s इस डिवाइस पर शुरू नहीं हो सकता, इसलिए इसे कैलकुलेटर में नहीं जोड़ा गया।</string>
     <string name="stealth_vault_pin_hint">वॉल्ट PIN (अंक, 4–10; खाली = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN में 4–10 अंक होने चाहिए</string>
     <string name="stealth_working">स्टेल्थ मोड लागू हो रहा है</string>

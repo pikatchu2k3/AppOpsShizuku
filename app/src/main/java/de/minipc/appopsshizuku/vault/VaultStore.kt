@@ -2,6 +2,7 @@ package de.minipc.appopsshizuku.vault
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -77,6 +78,10 @@ object VaultStore {
         editor.commit()
         setAliasEnabled(context, true)
     }
+
+    /** Nur speichern, was der Rechner auch starten kann: Activity existiert und ist von aussen startbar. */
+    fun launchable(pm: PackageManager, pkg: String, cls: String): Boolean =
+        pm.resolveActivity(Intent().setComponent(ComponentName(pkg, cls)), 0)?.activityInfo?.exported == true
 
     fun remove(context: Context, pkg: String) {
         val left = entries(context).filter { it.pkg != pkg }

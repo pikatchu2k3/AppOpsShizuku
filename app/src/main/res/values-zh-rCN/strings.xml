@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">无法打开该应用</string>
     <string name="stealth_vault_added">已添加到内置计算器。打开“计算器”，输入 PIN 并按 =</string>
     <string name="stealth_vault_no_launcher">保险库：未找到目标应用的启动器 Activity</string>
+    <string name="stealth_vault_not_launchable">保险库：%1$s 无法在此设备上启动，因此未添加到计算器。</string>
     <string name="stealth_vault_pin_hint">保险库 PIN（数字，4–10 位；留空 = 12345）</string>
     <string name="stealth_vault_pin_invalid">PIN 必须为 4–10 位数字</string>
     <string name="stealth_working">正在应用隐身模式</string>

@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">Impossible d\'ouvrir l\'app</string>
     <string name="stealth_vault_added">Ajoutée à la calculatrice intégrée. Ouvrez « Calculatrice », tapez votre PIN puis =</string>
     <string name="stealth_vault_no_launcher">Coffre : activité de lancement de l’application cible introuvable</string>
+    <string name="stealth_vault_not_launchable">Coffre : %1$s ne peut pas être lancée sur cet appareil et n’a donc pas été ajoutée à la calculatrice.</string>
     <string name="stealth_vault_pin_hint">Code PIN du coffre (chiffres, 4–10 ; vide = 12345)</string>
     <string name="stealth_vault_pin_invalid">Le PIN doit contenir 4 à 10 chiffres</string>
     <string name="stealth_working">Application du mode furtif</string>

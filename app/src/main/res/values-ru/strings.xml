@@ -353,6 +353,7 @@
     <string name="vault_launch_failed">Не удалось открыть приложение</string>
     <string name="stealth_vault_added">Добавлено во встроенный калькулятор. Откройте «Калькулятор», введите PIN и нажмите =</string>
     <string name="stealth_vault_no_launcher">Хранилище: стартовая активность целевого приложения не найдена</string>
+    <string name="stealth_vault_not_launchable">Хранилище: %1$s нельзя запустить на этом устройстве, поэтому оно не добавлено в калькулятор.</string>
     <string name="stealth_vault_pin_hint">PIN хранилища (цифры, 4–10; пусто = 12345)</string>
     <string name="stealth_vault_pin_invalid">PIN должен содержать 4–10 цифр</string>
     <string name="stealth_working">Применение скрытого режима</string>
