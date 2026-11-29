@@ -1,0 +1,5 @@
+- Klone starten wieder: Klassen bleiben im Originalpaket, nur Paketname, Provider und eigene Berechtigungen wechseln
+- Klone von Apps mit Split-APKs (z. B. ASUS Router) installieren und starten
+- „Als parallele App installieren“ ist für jede App standardmäßig aus
+- Vault nimmt nur Apps auf, die sich wirklich starten lassen
+- Rechner: keine Vorschau mehr in „Zuletzt verwendet“ (Android 13+)
