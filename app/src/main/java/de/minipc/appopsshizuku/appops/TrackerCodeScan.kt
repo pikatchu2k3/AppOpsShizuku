@@ -90,7 +90,7 @@ object TrackerCodeScan {
     }
 
     /** Zaehlt gelesene (entpackte) Bytes ueber alle Dateien und kappt bei [limit] mit EOF. */
-    private class BudgetCounter(private val limit: Long) {
+    internal class BudgetCounter(private val limit: Long) {
         var used = 0L
             private set
         var hit = false

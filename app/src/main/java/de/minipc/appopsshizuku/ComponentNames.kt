@@ -24,3 +24,26 @@ fun PackageInfo.componentNames(): Set<String> {
     }
     return names
 }
+
+/** Wie [componentNames], aber ohne Activities: Tracker-SDKs haengen sich als Service/Receiver/Provider ein. */
+fun PackageInfo.backgroundComponentNames(): Set<String> {
+    val names = mutableSetOf<String>()
+    receivers?.mapTo(names) { it.name }
+    providers?.mapTo(names) { it.name }
+    services?.forEach { s ->
+        names.add(s.name)
+        s.metaData?.keySet()?.filter { it.startsWith(REGISTRAR_PREFIX) }?.mapTo(names) { it.removePrefix(REGISTRAR_PREFIX) }
+    }
+    return names
+}
+
+/** Schluessel aller Meta-Daten (App und Komponenten). */
+fun PackageInfo.metaDataKeys(): Set<String> {
+    val keys = mutableSetOf<String>()
+    applicationInfo?.metaData?.keySet()?.let { keys += it }
+    activities?.forEach { it.metaData?.keySet()?.let { k -> keys += k } }
+    services?.forEach { it.metaData?.keySet()?.let { k -> keys += k } }
+    receivers?.forEach { it.metaData?.keySet()?.let { k -> keys += k } }
+    providers?.forEach { it.metaData?.keySet()?.let { k -> keys += k } }
+    return keys.filterNot { it.startsWith(REGISTRAR_PREFIX) }.toSet()
+}

@@ -67,6 +67,12 @@ class NetFragment : Fragment() {
     private var manifestHits: Set<String>? = null
     private var database: TrackerDatabase? = null
 
+    /** Fuer die erweiterte Suche: Manifest-Angaben der App und das Ergebnis (null = noch nicht gestartet). */
+    private var discoveryFacts: DiscoveryFacts? = null
+    private var discovery: DiscoveryOutcome? = null
+    private var discoveryRunningMb: Long? = null
+    private var discoveryFailed = false
+
     /** Code-Scan: [codeResult] = Ergebnis (null = noch keins), [codeRunningMb] = APK-Groesse waehrend des Laufs. */
     private var codeResult: TrackerCodeScan.Result? = null
     private var codeRunningMb: Long? = null
@@ -102,7 +108,9 @@ class NetFragment : Fragment() {
         )
         addSwitchRow(list, NetSwitch.BG_RESTRICT, R.string.net_bg_restrict, R.string.net_bg_restrict_hint)
         view.findViewById<MaterialButton>(R.id.netResetButton).setOnClickListener { resetAll() }
+        view.findViewById<MaterialButton>(R.id.netDiscoverButton).setOnClickListener { startDiscovery() }
         if (manifestHits == null) loadTrackers() else renderTrackers()
+        renderDiscovery()
     }
 
     override fun onResume() {
@@ -222,14 +230,17 @@ class NetFragment : Fragment() {
     private fun loadTrackers() {
         executor.execute {
             val db = TrackerData.get(appContext)
+            var facts: DiscoveryFacts? = null
             val found = runCatching {
                 val info = appContext.packageManager.getPackageInfoCompat(packageName, COMPONENT_FLAGS)
                 val names = info.componentNames()
+                facts = DiscoveryFacts(packageName, info.backgroundComponentNames(), info.metaDataKeys())
                 db.matchComponents(names)
             }.getOrNull()
             handler.post {
                 if (!isAdded) return@post
                 database = db
+                discoveryFacts = facts
                 manifestHits = found
                 renderTrackers()
                 if (found != null) startCodeScan()
@@ -285,5 +296,42 @@ class NetFragment : Fragment() {
             requireContext(), layoutInflater, list, db, manifest, codeResult, codeRunningMb,
             isSelf = packageName == appContext.packageName
         )
+    }
+
+    /** Erweiterte Suche: Dex der APK(s) nach Paketen, Adressen und Bibliotheken durchsuchen. Nur auf Knopfdruck. */
+    private fun startDiscovery() {
+        val facts = discoveryFacts
+        val db = database
+        if (facts == null || db == null || discoveryRunningMb != null) return
+        discoveryRunningMb = 0
+        discoveryFailed = false
+        renderDiscovery()
+        executor.execute {
+            val files = runCatching {
+                val ai = appContext.packageManager.getApplicationInfo(packageName, 0)
+                listOfNotNull(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
+            }.getOrDefault(emptyList()).map { File(it) }
+            val mb = files.sumOf { it.length() } / (1024 * 1024)
+            handler.post {
+                discoveryRunningMb = mb
+                renderDiscovery()
+            }
+            val outcome = runCatching { DiscoveryRunner.run(db, files, facts) { Log.w(LOG_TAG, it) } }
+                .onFailure { Log.w(LOG_TAG, "erweiterte Suche: $it") }.getOrNull()
+            handler.post {
+                discovery = outcome
+                discoveryFailed = outcome == null
+                discoveryRunningMb = null
+                renderDiscovery()
+            }
+        }
+    }
+
+    private fun renderDiscovery() {
+        val v = root ?: return
+        val busy = discoveryRunningMb != null
+        v.findViewById<MaterialButton>(R.id.netDiscoverButton).isEnabled = !busy && discoveryFacts != null
+        val list = v.findViewById<ViewGroup>(R.id.netDiscovery)
+        DiscoveryView.render(requireContext(), layoutInflater, list, discovery, discoveryRunningMb, discoveryFailed)
     }
 }

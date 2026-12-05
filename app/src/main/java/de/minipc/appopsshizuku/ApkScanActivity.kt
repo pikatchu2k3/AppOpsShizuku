@@ -35,7 +35,8 @@ import java.io.IOException
  * APK pruefen: Welche Tracker stecken in einer APK-Datei (oder einem `.apks`/`.xapk`/`.apkm`-Bundle), BEVOR sie
  * installiert wird? Die Datei wird nur gelesen - Manifest ueber den PackageManager, Code ueber [TrackerCodeScan] -
  * und nichts wird installiert oder ausgefuehrt. Gleiche Tracker-Datenbank wie der Netz-Reiter. Die Kopie im
- * Cache-Ordner wird nach der Pruefung geloescht.
+ * Cache-Ordner bleibt nur so lange, wie die Seite offen ist (fuer die erweiterte Suche auf Knopfdruck), und wird
+ * beim Verlassen, bei einer neuen Datei und bei Fehlern geloescht.
  */
 class ApkScanActivity : AppCompatActivity() {
 
@@ -55,6 +56,9 @@ class ApkScanActivity : AppCompatActivity() {
     private lateinit var perms: TextView
     private lateinit var trackers: ViewGroup
     private lateinit var diagHint: View
+    private lateinit var discoverButton: MaterialButton
+    private lateinit var discoverHint: View
+    private lateinit var discoveryList: ViewGroup
 
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) start(uri)
@@ -73,6 +77,14 @@ class ApkScanActivity : AppCompatActivity() {
 
     private var report: Report? = null
     private var busy = false
+
+    /** Arbeitsordner der geprueften Datei und was die erweiterte Suche daraus braucht. */
+    private var workDir: File? = null
+    private var apks: List<File> = emptyList()
+    private var facts: DiscoveryFacts? = null
+    private var discovery: DiscoveryOutcome? = null
+    private var discoveryRunningMb: Long? = null
+    private var discoveryFailed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -94,6 +106,10 @@ class ApkScanActivity : AppCompatActivity() {
         perms = findViewById(R.id.apkPerms)
         trackers = findViewById(R.id.apkTrackers)
         diagHint = findViewById(R.id.apkDiagHint)
+        discoverButton = findViewById(R.id.apkDiscoverButton)
+        discoverHint = findViewById(R.id.apkDiscoverHint)
+        discoveryList = findViewById(R.id.apkDiscovery)
+        discoverButton.setOnClickListener { startDiscovery() }
         pickButton.setOnClickListener { if (!busy) picker.launch(arrayOf("*/*")) }
         cleanWorkDir()
         handleShare(intent)
@@ -134,6 +150,15 @@ class ApkScanActivity : AppCompatActivity() {
         executor.execute { runCatching { workRoot().deleteRecursively() } }
     }
 
+    override fun onDestroy() {
+        // Beim Drehen bleibt die Activity (configChanges); nur beim Verlassen wird die Kopie geloescht.
+        if (isFinishing) {
+            val dir = workDir
+            if (dir != null) Thread { runCatching { dir.deleteRecursively() } }.start()
+        }
+        super.onDestroy()
+    }
+
     private fun setBusy(on: Boolean, message: String? = null) {
         busy = on
         pickButton.isEnabled = !on
@@ -143,12 +168,16 @@ class ApkScanActivity : AppCompatActivity() {
     }
 
     private fun start(uri: Uri) {
-        if (busy) return
+        if (busy || discoveryRunningMb != null) return
         report = null
+        discovery = null
+        discoveryFailed = false
         render()
         setBusy(true, getString(R.string.apk_check_reading))
         executor.execute {
+            runCatching { workDir?.deleteRecursively() }
             val dir = File(workRoot(), System.nanoTime().toString())
+            workDir = dir
             try {
                 dir.mkdirs()
                 val src = File(dir, "input.bin")
@@ -176,7 +205,14 @@ class ApkScanActivity : AppCompatActivity() {
                 val infoText = buildInfo(archive, label ?: displayName, bytes, prepared)
                 val permsText = archive?.let { permsText(pm, it) }
                 val mb = prepared.apks.sumOf { it.length() } / (1024 * 1024)
-                handler.post { showReport(Report(db, manifest, infoText, permsText, null, mb, archive?.packageName == packageName)) }
+                val discoveryFacts = DiscoveryFacts(
+                    archive?.packageName.orEmpty(), archive?.backgroundComponentNames().orEmpty(), archive?.metaDataKeys().orEmpty()
+                )
+                handler.post {
+                    apks = prepared.apks
+                    facts = discoveryFacts
+                    showReport(Report(db, manifest, infoText, permsText, null, mb, archive?.packageName == packageName))
+                }
 
                 val t0 = System.nanoTime()
                 val result = TrackerCodeScan.scanWithInfo(prepared.apks, db.matcher) { Log.w(LOG_TAG, it) }
@@ -196,14 +232,37 @@ class ApkScanActivity : AppCompatActivity() {
             } catch (e: RuntimeException) { // kaputte Dateien duerfen die Pruefung nie haengen lassen
                 Log.w(LOG_TAG, "unerwartet: $e")
                 fail(getString(R.string.apk_check_error))
-            } finally {
-                runCatching { dir.deleteRecursively() }
+            }
+        }
+    }
+
+    /** Erweiterte Suche auf Knopfdruck; braucht die Arbeitskopie, die deshalb stehen bleibt. */
+    private fun startDiscovery() {
+        val r = report
+        val f = facts
+        if (r == null || f == null || busy || discoveryRunningMb != null) return
+        val files = apks
+        discoveryRunningMb = files.sumOf { it.length() } / (1024 * 1024)
+        discoveryFailed = false
+        render()
+        executor.execute {
+            val outcome = runCatching { DiscoveryRunner.run(r.db, files, f) { Log.w(LOG_TAG, it) } }
+                .onFailure { Log.w(LOG_TAG, "erweiterte Suche: $it") }.getOrNull()
+            handler.post {
+                discovery = outcome
+                discoveryFailed = outcome == null
+                discoveryRunningMb = null
+                render()
             }
         }
     }
 
     private fun fail(message: String) {
+        val dir = workDir
+        if (dir != null) runCatching { dir.deleteRecursively() }
         handler.post {
+            apks = emptyList()
+            facts = null
             report = null
             render()
             setBusy(false, message)
@@ -220,10 +279,17 @@ class ApkScanActivity : AppCompatActivity() {
         info.visibility = if (r != null) View.VISIBLE else View.GONE
         perms.visibility = if (r?.permsText != null) View.VISIBLE else View.GONE
         diagHint.visibility = if (r != null) View.VISIBLE else View.GONE
+        val canDiscover = r?.code != null
+        discoverButton.visibility = if (canDiscover) View.VISIBLE else View.GONE
+        discoverHint.visibility = if (canDiscover) View.VISIBLE else View.GONE
+        discoverButton.isEnabled = discoveryRunningMb == null
+        pickButton.isEnabled = !busy && discoveryRunningMb == null
         if (r == null) {
             trackers.removeAllViews()
+            discoveryList.removeAllViews()
             return
         }
+        DiscoveryView.render(this, layoutInflater, discoveryList, discovery, discoveryRunningMb, discoveryFailed)
         info.text = r.infoText
         perms.text = r.permsText
         TrackerReportView.render(this, layoutInflater, trackers, r.db, r.manifest, r.code, r.codeMb, r.isSelf)
