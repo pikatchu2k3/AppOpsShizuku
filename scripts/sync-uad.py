@@ -39,13 +39,17 @@ MIN_ENTRIES = 1000  # Schutz gegen eine leere oder falsche Antwort
 
 
 def resolve_sha(ref: str) -> str:
-    out = subprocess.run(
-        ["git", "ls-remote", f"https://github.com/{REPO}.git", ref],
+    # Annotierte Tags liefern zwei Zeilen: das Tag-Objekt und "<tag>^{}" = der Commit. Der Commit zaehlt.
+    lines = subprocess.run(
+        ["git", "ls-remote", f"https://github.com/{REPO}.git", ref, f"{ref}^{{}}"],
         check=True, capture_output=True, text=True,
-    ).stdout.split()
-    if not out or not SHA_RE.match(out[0]):
+    ).stdout.splitlines()
+    refs = [l.split("\t") for l in lines if "\t" in l]
+    peeled = [sha for sha, name in refs if name.endswith("^{}")]
+    sha = peeled[0] if peeled else (refs[0][0] if refs else "")
+    if not SHA_RE.match(sha):
         sys.exit(f"Konnte '{ref}' nicht zu einem Commit aufloesen.")
-    return out[0]
+    return sha
 
 
 def download(sha: str) -> str:
@@ -131,7 +135,7 @@ def main() -> None:
     doc = compact(raw, sha, datetime.date.today().isoformat())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{doc['count']} Eintraege -> {OUT.relative_to(OUT.parents[4])} ({OUT.stat().st_size // 1024} KiB)")
+    print(f"{doc['count']} Eintraege -> {OUT.relative_to(OUT.parents[5])} ({OUT.stat().st_size // 1024} KiB)")
 
 
 if __name__ == "__main__":

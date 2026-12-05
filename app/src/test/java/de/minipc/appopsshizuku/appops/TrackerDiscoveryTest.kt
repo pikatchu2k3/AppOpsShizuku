@@ -153,4 +153,23 @@ class TrackerDiscoveryTest {
         assertEquals(listOf("com.zorbo.sdk", "com.newvendor.tracking"), r.findings.map { it.root })
         assertTrue(r.findings[0].score > r.findings[1].score)
     }
+
+    @Test fun ohneEigenenPaketnamen_wirdNichtsAlsEigenAbgezogen() {
+        // APK, deren Manifest nicht lesbar war: ownPackage = ""
+        val r = run(input(own = "", keys = setOf("io.mystery.APP_TOKEN"), packages = mapOf("com/newvendor/analytics/core" to 5)))
+        assertEquals(listOf("com.newvendor.analytics"), r.findings.map { it.root })
+        assertEquals(listOf("io.mystery.APP_TOKEN"), r.sdkKeys)
+    }
+
+    @Test fun kurzerTeilDesEigenenNamens_nurAmSegmentAnfang() {
+        // App "com.example.tv": "tv" darf "tvsdk" abziehen (Anfang), aber nicht "nativetracking" o. ae.
+        val r = run(input(own = "com.acme.tv", packages = mapOf("com/tvsdk/analytics/x" to 5, "com/natvtracking/sdk/x" to 5)))
+        assertEquals(listOf("com.natvtracking.sdk"), r.findings.map { it.root })
+    }
+
+    @Test fun eigenerSchluessel_mitPunktGrenze() {
+        // "org.example.myappx.API_KEY" gehoert NICHT zu "org.example.myapp"
+        val r = run(input(own = "org.example.myapp", keys = setOf("org.example.myapp.API_KEY", "org.example.myappx.API_KEY")))
+        assertEquals(listOf("org.example.myappx.API_KEY"), r.sdkKeys)
+    }
 }

@@ -243,6 +243,7 @@ class NetFragment : Fragment() {
                 discoveryFacts = facts
                 manifestHits = found
                 renderTrackers()
+                renderDiscovery()
                 if (found != null) startCodeScan()
             }
         }

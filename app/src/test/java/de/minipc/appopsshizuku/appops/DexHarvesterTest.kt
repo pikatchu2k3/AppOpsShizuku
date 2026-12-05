@@ -100,4 +100,19 @@ class DexHarvesterTest {
         assertEquals(2, r.failedFiles.size)
         assertTrue(r.packages.isEmpty())
     }
+
+    @Test fun gescheiterteFolge_davorUndDahinterTrotzdemRichtig() {
+        val (p, _) = harvest(dex("Lab/cd Lcom/vendor/sdk/A; Lx", "(IJLcom/vendor/two/B;)V", "Lfoo/bar/baz/"))
+        assertEquals(mapOf("com/vendor/sdk" to 1, "com/vendor/two" to 1), p)
+    }
+
+    @Test fun langeFolgeOhneTypnamen_bleibtSchnell() {
+        val worst = "L".repeat(DexHarvester.MAX_TOKEN - 10)
+        val data = dex(*Array(2000) { worst })
+        val t0 = System.nanoTime()
+        val (p, _) = harvest(data)
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue(p.isEmpty())
+        assertTrue("$ms ms", ms < 2000)
+    }
 }

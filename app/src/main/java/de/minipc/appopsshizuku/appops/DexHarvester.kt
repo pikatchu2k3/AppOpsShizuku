@@ -134,6 +134,12 @@ object DexHarvester {
                     i = end
                     continue
                 }
+                // Scheitert die Folge am Ende (kein ';', zu wenige '/'), scheitert jedes 'L' darin genauso:
+                // weiter hinter der Folge statt quadratisch Zeichen fuer Zeichen.
+                if (end < -1) {
+                    i = -end
+                    continue
+                }
             } else if (c == 'h' && (startsWithAt(t, i, len, "https://") || startsWithAt(t, i, len, "http://"))) {
                 var j = i + (if (t[i + 4].toInt().toChar() == 's') 8 else 7)
                 val start = j
@@ -147,7 +153,10 @@ object DexHarvester {
         }
     }
 
-    /** Ende (Index des Abschlusszeichens) eines Typnamens ab [at] (`L...;`), oder -1. Mindestens zwei Slashes. */
+    /**
+     * Ende (Index des Abschlusszeichens) eines Typnamens ab [at] (`L...;`), mindestens zwei Slashes. Sonst -1, oder
+     * `-j` (j > 1), wenn die ganze Pfad-Folge bis j gelesen wurde und kein Typname darin beginnen kann.
+     */
     private fun descriptorEnd(t: ByteArray, at: Int, len: Int): Int {
         if (at + 1 >= len || t[at + 1] == '/'.code.toByte()) return -1
         var j = at + 1
@@ -156,10 +165,9 @@ object DexHarvester {
             if (t[j] == '/'.code.toByte()) slashes++
             j++
         }
-        if (j >= len || slashes < 2) return -1
+        if (j >= len) return -j
         val term = t[j].toInt().toChar()
-        if (term != ';' && term != '<') return -1
-        if (t[j - 1] == '/'.code.toByte()) return -1
+        if (slashes < 2 || (term != ';' && term != '<') || t[j - 1] == '/'.code.toByte()) return -j
         return j
     }
 }

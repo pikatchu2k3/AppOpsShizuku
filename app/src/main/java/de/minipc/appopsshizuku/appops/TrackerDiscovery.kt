@@ -120,16 +120,18 @@ object TrackerDiscovery {
     }
 
     fun analyze(input: Input, db: TrackerDatabase): Result {
+        // Leerer Paketname (Manifest nicht lesbar): dann gibt es keine "eigene App", die abzuziehen waere.
         val ownPath = input.ownPackage.replace('.', '/')
-        val ownSegs = ownPath.split('/')
+        val ownSegs = if (ownPath.isEmpty()) emptyList() else ownPath.split('/')
         val ownTokens = ownSegs.map { it.lowercase() }.filter { it.length >= 2 && it !in GENERIC_SEGMENTS }
         val markerPaths = db.entries.flatMap { it.markers }.map { it.trim('/') }.filter { it.isNotEmpty() }.distinct()
         val markerHeads = markerPaths.filter { it.contains('/') }.map { it.split('/').take(2).joinToString("/").lowercase() }.toSet()
 
         fun own(root: String): Boolean {
-            if (root.startsWith(ownPath)) return true
+            if (ownPath.isNotEmpty() && (root == ownPath || root.startsWith("$ownPath/") || ownPath.startsWith("$root/"))) return true
             val segs = root.split('/').map { it.lowercase() }
-            return ownTokens.any { t -> segs.any { it.contains(t) } }
+            // Kurze Teile ("k9", "tv") nur am Segmentanfang, sonst steckten sie in zu vielen fremden Namen
+            return ownTokens.any { t -> segs.any { if (t.length >= 4) it.contains(t) else it.startsWith(t) } }
         }
         fun known(root: String) = markerPaths.any { m ->
             m == root || m.startsWith("$root/") || root.startsWith("$m/") || "/$root/".contains("/$m/")
@@ -162,7 +164,8 @@ object TrackerDiscovery {
 
         val keyCandidates = input.metaKeys.filter { k ->
             val l = k.lowercase()
-            KEY_IGNORED_PREFIX.none { l.startsWith(it) } && !l.startsWith(input.ownPackage.lowercase()) &&
+            KEY_IGNORED_PREFIX.none { l.startsWith(it) } &&
+                (input.ownPackage.isEmpty() || !l.startsWith(input.ownPackage.lowercase() + ".")) &&
                 KEY_WORDS.any { l.contains(it) } &&
                 l.replace('.', '/').split('/').take(2).joinToString("/") !in markerHeads
         }

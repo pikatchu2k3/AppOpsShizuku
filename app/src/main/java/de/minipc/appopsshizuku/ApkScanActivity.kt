@@ -1,5 +1,6 @@
 package de.minipc.appopsshizuku
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -79,7 +80,7 @@ class ApkScanActivity : AppCompatActivity() {
     private var busy = false
 
     /** Arbeitsordner der geprueften Datei und was die erweiterte Suche daraus braucht. */
-    private var workDir: File? = null
+    @Volatile private var workDir: File? = null
     private var apks: List<File> = emptyList()
     private var facts: DiscoveryFacts? = null
     private var discovery: DiscoveryOutcome? = null
@@ -169,6 +170,12 @@ class ApkScanActivity : AppCompatActivity() {
 
     private fun start(uri: Uri) {
         if (busy || discoveryRunningMb != null) return
+        // Die Activity ist fuer "Teilen" exportiert: ein file://-Verweis wuerde mit den Rechten DIESER App
+        // gelesen (auch ihre privaten Dateien). Nur Inhalte ueber einen ContentProvider annehmen.
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            setBusy(false, getString(R.string.apk_check_error))
+            return
+        }
         report = null
         discovery = null
         discoveryFailed = false
