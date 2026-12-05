@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/debloatMenuFilter"
+        android:title="@string/debloat_menu_filter"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuShowUnsafe"
+        android:checkable="true"
+        android:title="@string/debloat_menu_show_unsafe"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuPresetRecommended"
+        android:title="@string/debloat_menu_preset_recommended"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuPresetAdvanced"
+        android:title="@string/debloat_menu_preset_advanced"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuPresetNone"
+        android:title="@string/debloat_menu_preset_none"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuTemplateSave"
+        android:title="@string/debloat_menu_template_save"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuTemplateLoad"
+        android:title="@string/debloat_menu_template_load"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/debloatMenuRestore"
+        android:title="@string/debloat_menu_restore"
+        app:showAsAction="never" />
+</menu>

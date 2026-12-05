@@ -126,6 +126,19 @@ object DisableChain {
         Step.DISABLE_USER, Step.DISABLE_UNTIL_USED, Step.REMOVE_FOR_USER, Step.HIDE_AS_OWNER, Step.NEUTRALIZE
     )
 
+    /**
+     * Letzter Schritt fuer Sammelaktionen (Debloat): nur Deaktivieren. Kein `uninstall --user 0`, kein
+     * Verstecken als Geraeteinhaber, kein Neutralisieren - das entscheidet der Nutzer je App selbst.
+     */
+    val BULK_LAST_STEP = Step.DISABLE_UNTIL_USED
+
+    /** Schritte von [from] bis einschliesslich [through] in Kettenreihenfolge (leer, wenn [from] nach [through] liegt). */
+    fun steps(from: Step = ORDER.first(), through: Step = ORDER.last()): List<Step> {
+        val a = ORDER.indexOf(from)
+        val b = ORDER.indexOf(through)
+        return ORDER.filterIndexed { i, _ -> i in a..b }
+    }
+
     /** Shell-Befehl je Schritt (NEUTRALIZE besteht aus mehreren, siehe Manager). */
     fun command(step: Step, pkg: String): List<String>? = when (step) {
         Step.DISABLE_USER -> listOf("pm", "disable-user", "--user", "0", pkg)

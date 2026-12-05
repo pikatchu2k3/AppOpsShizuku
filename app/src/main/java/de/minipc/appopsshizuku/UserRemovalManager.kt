@@ -83,11 +83,14 @@ object UserRemovalManager {
         context: Context,
         backend: ShellBackend,
         pkg: String,
-        from: DisableChain.Step = DisableChain.Step.DISABLE_USER
+        from: DisableChain.Step = DisableChain.Step.DISABLE_USER,
+        // Letzter erlaubter Schritt. Sammelaktionen (Debloat) bleiben bei den harmlosen Schritten und
+        // entfernen nichts ungefragt per `uninstall --user 0`.
+        through: DisableChain.Step = DisableChain.Step.NEUTRALIZE
     ): List<DisableChain.Attempt> {
         if (blockReason(context, backend, pkg) != null) return emptyList()
         val out = mutableListOf<DisableChain.Attempt>()
-        for (step in DisableChain.ORDER.dropWhile { it != from }) {
+        for (step in DisableChain.steps(from, through)) {
             val attempt = when (step) {
                 DisableChain.Step.NEUTRALIZE -> neutralize(context, backend, pkg)
                 DisableChain.Step.REMOVE_FOR_USER -> remove(context, backend, pkg).let {

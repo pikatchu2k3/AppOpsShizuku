@@ -46,7 +46,7 @@ Die App hat unten in einer schwebenden Leiste drei Bereiche: **Apps**, **Werkzeu
 | Hintergrunddaten, Offline, Sperrliste, Tracker-Erkennung | App → *Netz & Tracker* |
 | Patch, Klon, Ausblenden, Fälschen, Tracker abschalten, Berechtigungen entfernen | App → *Tarnung* |
 | Suchen, Sortieren, Filtern (*Alle / Blockiert / Geändert*) | Knöpfe in der Kopfzeile von *Apps* |
-| Nach Berechtigung · Netzverkehr · Aktivität · Automatische Regeln · Systemweit · Arbeitsprofil · Änderungsprotokoll · Diagnose | *Werkzeuge* |
+| Nach Berechtigung · Netzverkehr · Aktivität · Automatische Regeln · Systemweit · Debloat · Arbeitsprofil · Änderungsprotokoll · Diagnose | *Werkzeuge* |
 | Shizuku-Status, Quarantäne, Systemfarben, Sicherung, Dauerrecht | *Einstellungen* |
 | Lockdown | *Werkzeuge → Systemweit* und als Schnelleinstellungs-Kachel |
 
@@ -69,6 +69,7 @@ Die App hat unten in einer schwebenden Leiste drei Bereiche: **Apps**, **Werkzeu
 
 ### Über alle Apps (*Werkzeuge*)
 - **Nach Berechtigung**: eine Berechtigung wählen und sehen, welche Apps sie haben und wann sie sie zuletzt benutzt haben; je App umschalten oder allen Nutzer-Apps auf einmal entziehen (System-Apps werden nie angefasst).
+- **Debloat** (*Werkzeuge → Debloat*): schaltet **vorinstallierte System-Apps** gruppenweise ab. Die Liste kommt von [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0) und sortiert jede App in eine Stufe: *Empfohlen* (sicher zu entfernen), *Fortgeschritten* (bricht kleinere Funktionen), *Experte* (bricht wichtige Funktionen) und *Unsicher* (kann das System beschädigen). Angezeigt wird nur, was auf deinem Gerät wirklich vorhanden ist. Vorausgewählt ist nur *Empfohlen*; jede App lässt sich einzeln an- und abwählen, der Haken einer Gruppe wirkt nur auf das Sichtbare, und die Beschreibung (englisch, oft mit Tracker-Hinweis) steht an der App. *Unsicher* ist standardmäßig ausgeblendet, hat keinen Gruppen-Haken und braucht eine eigene Rückfrage. Ein Hinweis zeigt, wenn eine App laut Liste von einer anderen gebraucht wird, die aktiv bleibt. Über das Menü: nach Quelle filtern (Hersteller, Google, Android, Provider), Auswahl als **Vorlage** speichern und laden, und *Deaktivierte Apps wiederherstellen*. Es wird **nur deaktiviert** (`pm disable-user`, notfalls `disable-until-used`), nie deinstalliert; kritische Systemteile, Startbildschirm, Tastatur, Shizuku und diese App werden nie angeboten, und selbst installierte Apps fasst Debloat nicht an. Die Liste liegt als Asset in der APK (die App hat keine Internet-Berechtigung) und wird nur beim Entwickeln mit `scripts/sync-uad.py` auf einen festen UAD-ng-Commit aktualisiert; der Stand steht oben im Bildschirm.
 - **Lockdown**: entzieht allen Nutzer-Apps Kamera und Mikrofon (wahlweise Standort) und gibt sie *genau* diesen Apps zurück. Auch als **Schnelleinstellungs-Kachel**.
 - **Quarantäne für neue Apps** (*Einstellungen*, standardmäßig aus): nach dem Einschalten installierte Apps bekommen keine Hintergrunddaten, keine Zwischenablage und keinen Hintergrund-Lauf, bis du sie freigibst (Karte *Freigeben* im Reiter *Berechtigungen* der App). Apps in Quarantäne bleiben dort, auch wenn du die Quarantäne ausschaltest.
 - **Automatische Regeln**: nach **Zeit** (Wochentage + Fenster, auch über Nacht) oder **WLAN** (mit einem Netz verbunden / nicht verbunden). Aktion: Lockdown oder gewählte Apps offline nehmen. Der WLAN-Name wird erst gelesen, nachdem du dieser App bei der ersten Nutzung die Standortberechtigung erteilt hast (sie hat selbst keinen Netzzugriff). Verbirgt Android den Namen, solange die App im Hintergrund läuft, wird die Regel übersprungen — nicht abgeschaltet —, bis du die App öffnest. Regeln brauchen ein laufendes Shizuku.
@@ -200,6 +201,8 @@ GitHub-Releases sind Release-Builds (nicht debuggable), signiert mit dem Debug-Z
 ## Lizenz
 
 Dieses Projekt steht unter der **GNU General Public License, Version 3.0** — vollständiger Text in [LICENSE](LICENSE).
+
+Die Debloat-Liste (`app/src/main/assets/debloat/uad_lists.json`) ist ein aufbereiteter Auszug aus [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0, Universal Debloater Alliance); der verwendete Commit steht in der Datei. Die Rechte an der Liste liegen bei den UAD-ng-Mitwirkenden.
 
 Der Taschenrechner-Vault entstand nach dem Vorbild eines CalcYou-Forks (GPL-3.0) und ist jetzt eingebaut. Da die App ohnehin öffentlich verteilt wird, steht das ganze Projekt unter derselben Lizenz.
 

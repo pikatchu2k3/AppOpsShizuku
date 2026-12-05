@@ -121,6 +121,11 @@
         <activity
             android:name=".WorkProfileActivity"
             android:exported="false" />
+        <!-- Drehen darf eine laufende Sammelaktion nicht ueberleben: sonst waere der Fortschritt weg -->
+        <activity
+            android:name=".DebloatActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
         <activity
             android:name=".DiagnosticsActivity"
             android:exported="false" />

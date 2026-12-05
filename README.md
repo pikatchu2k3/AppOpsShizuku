@@ -46,7 +46,7 @@ The app has three areas in a floating bar at the bottom: **Apps**, **Tools** and
 | Background data, offline, restrict list, tracker detection | App → *Network & Trackers* |
 | Patch, clone, hide, spoof, disable trackers, remove permissions | App → *Stealth* |
 | Search, sort, filter (*All / Blocked / Changed*) | Header buttons of *Apps* |
-| By permission · Network usage · Activity · Automatic rules · System-wide · Work profile · Change log · Diagnostics | *Tools* |
+| By permission · Network usage · Activity · Automatic rules · System-wide · Debloat · Work profile · Change log · Diagnostics | *Tools* |
 | Shizuku status, quarantine, system colours, backup, standing access | *Settings* |
 | Lockdown | *Tools → System-wide*, and as Quick Settings tile |
 
@@ -78,6 +78,7 @@ GitHub is the source of truth; GitLab is kept in sync automatically, see [docs/s
 
 ### Across all apps (*Tools*)
 - **By permission**: pick one permission and see which apps hold it and when they last used it; switch per app, or revoke it for all user apps at once (system apps are never touched).
+- **Debloat** (*Tools → Debloat*): switches off **pre-installed system apps** in groups. The list comes from [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0) and puts every app into a level: *Recommended* (safe to remove), *Advanced* (breaks minor functions), *Expert* (breaks important functions) and *Unsafe* (can break the system). Only what actually exists on your device is shown. Only *Recommended* is preselected; every app can be ticked or unticked individually, a group's checkbox acts on what is visible only, and the description (English, often with a tracker note) is shown on the app. *Unsafe* is hidden by default, has no group checkbox and needs its own confirmation. A note appears when the list says another app that stays active needs this one. Via the menu: filter by source (manufacturer, Google, Android, carrier), save and load the selection as a **template**, and *Restore disabled apps*. It **only disables** (`pm disable-user`, falling back to `disable-until-used`), never uninstalls; critical system parts, the home screen, the keyboard, Shizuku and this app are never offered, and apps you installed yourself are left alone. The list ships as an asset in the APK (the app has no internet permission) and is only updated during development with `scripts/sync-uad.py`, pinned to a fixed UAD-ng commit; the version is shown at the top of the screen.
 - **Lockdown**: takes camera and microphone (optionally location) from all user apps and gives them back to *exactly* those apps. Also available as a **Quick Settings tile**.
 - **Quarantine for new apps** (*Settings*, off by default): apps installed while it is on get no background data, no clipboard and no background running until you release them (card *Release* in the app's *Permissions* tab). Apps already in quarantine stay there when you switch the quarantine off.
 - **Automatic rules**: by **time** (weekdays + window, also overnight) or **Wi-Fi** (connected / not connected to a network). Action: Lockdown, or take chosen apps offline. The Wi-Fi name is read only after you grant this app the location permission on first use (it has no network access of its own). If Android hides the name while the app runs in the background, the rule is skipped — not switched off — until you open the app. Rules need a running Shizuku.
@@ -209,6 +210,8 @@ GitHub releases are release builds (not debuggable) signed with the debug certif
 ## License
 
 This project is under the **GNU General Public License, version 3.0** — full text in [LICENSE](LICENSE).
+
+The debloat list (`app/src/main/assets/debloat/uad_lists.json`) is a condensed extract of [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0, Universal Debloater Alliance); the commit used is recorded in the file. The rights in the list belong to the UAD-ng contributors.
 
 The calculator vault was originally modelled on a CalcYou fork (GPL-3.0) and is now built in. Since the app is distributed publicly anyway, the whole project uses the same license.
 
