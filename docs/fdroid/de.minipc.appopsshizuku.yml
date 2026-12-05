@@ -17,14 +17,6 @@ RepoType: git
 Repo: https://github.com/pikatchu2k3/AppOpsShizuku.git
 
 Builds:
-  - versionName: 1.24.0
-    versionCode: 60
-    commit: v1.24.0
-    subdir: app
-    gradle:
-      - full
-    rm:
-      - spooftest
   - versionName: 1.23.3
     versionCode: 59
     commit: v1.23.3
@@ -32,6 +24,15 @@ Builds:
     gradle:
       - full
     # Test-Fixture mit Google Play Services (Werbe-ID) - gehoert nicht in den F-Droid-Quellbaum
+    rm:
+      - spooftest
+
+  - versionName: 1.24.0
+    versionCode: 60
+    commit: v1.24.0
+    subdir: app
+    gradle:
+      - full
     rm:
       - spooftest
 
