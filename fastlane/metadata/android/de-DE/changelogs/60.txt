@@ -1,0 +1,5 @@
+- Neu: „Werkzeuge → Debloat“ deaktiviert vorinstallierte Apps gruppenweise nach der UAD-ng-Liste – nur deaktivieren, nie deinstallieren
+- Neu: Trackererkennung mit der Exodus-Liste (~430 Tracker) im Reiter „Netz & Tracker“
+- Neu: „APK prüfen“ zeigt Tracker, Version und sensible Berechtigungen einer APK ohne Installation – auch als Teilen-Ziel
+- Neu: erweiterte Tracker-Suche findet Bausteine, die auf keiner Liste stehen (nur auf Knopfdruck)
+- Behoben: Suchknopf im Netz-Reiter blieb ausgegraut, Teilen-Ziel nimmt nur noch content:// an

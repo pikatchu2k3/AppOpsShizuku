@@ -1,0 +1,5 @@
+- New: "Tools → Debloat" disables preinstalled apps in groups, following the UAD-ng list – disable only, never uninstall
+- New: tracker detection with the Exodus list (~430 trackers) on the "Network & trackers" tab
+- New: "Check APK" shows trackers, version and sensitive permissions of an APK without installing it – also as a share target
+- New: extended tracker search finds components that are on no list (only on demand)
+- Fixed: search button on the network tab stayed greyed out; share target accepts content:// only
