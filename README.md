@@ -46,7 +46,7 @@ The app has three areas in a floating bar at the bottom: **Apps**, **Tools** and
 | Background data, offline, restrict list, tracker detection | App → *Network & Trackers* |
 | Patch, clone, hide, spoof, disable trackers, remove permissions | App → *Stealth* |
 | Search, sort, filter (*All / Blocked / Changed*) | Header buttons of *Apps* |
-| By permission · Network usage · Activity · Automatic rules · System-wide · Debloat · Work profile · Change log · Diagnostics | *Tools* |
+| By permission · Network usage · Activity · Automatic rules · System-wide · Debloat · Check APK · Work profile · Change log · Diagnostics | *Tools* |
 | Shizuku status, quarantine, system colours, backup, standing access | *Settings* |
 | Lockdown | *Tools → System-wide*, and as Quick Settings tile |
 
@@ -78,6 +78,7 @@ GitHub is the source of truth; GitLab is kept in sync automatically, see [docs/s
 
 ### Across all apps (*Tools*)
 - **By permission**: pick one permission and see which apps hold it and when they last used it; switch per app, or revoke it for all user apps at once (system apps are never touched).
+- **Check APK** (*Tools → Check APK*, or *Share → Check APK* from a file manager): shows which trackers an `.apk` (or an `.apks` / `.xapk` / `.apkm` bundle) contains **before you install it**. The file is only read — nothing is installed or run; the copy in the cache is deleted afterwards. The manifest is read through Android's package parser, the code is searched with the same tracker list as the *Network & Trackers* tab; app name, version, requested permissions (sensitive ones listed, advertising ID flagged) are shown too.
 - **Debloat** (*Tools → Debloat*): switches off **pre-installed system apps** in groups. The list comes from [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0) and puts every app into a level: *Recommended* (safe to remove), *Advanced* (breaks minor functions), *Expert* (breaks important functions) and *Unsafe* (can break the system). Only what actually exists on your device is shown. Only *Recommended* is preselected; every app can be ticked or unticked individually, a group's checkbox acts on what is visible only, and the description (English, often with a tracker note) is shown on the app. *Unsafe* is hidden by default, has no group checkbox and needs its own confirmation. A note appears when the list says another app that stays active needs this one. Via the menu: filter by source (manufacturer, Google, Android, carrier), save and load the selection as a **template**, and *Restore disabled apps*. It **only disables** (`pm disable-user`, falling back to `disable-until-used`), never uninstalls; critical system parts, the home screen, the keyboard, Shizuku and this app are never offered, and apps you installed yourself are left alone. The list ships as an asset in the APK (the app has no internet permission) and is only updated during development with `scripts/sync-uad.py`, pinned to a fixed UAD-ng commit; the version is shown at the top of the screen.
 - **Lockdown**: takes camera and microphone (optionally location) from all user apps and gives them back to *exactly* those apps. Also available as a **Quick Settings tile**.
 - **Quarantine for new apps** (*Settings*, off by default): apps installed while it is on get no background data, no clipboard and no background running until you release them (card *Release* in the app's *Permissions* tab). Apps already in quarantine stay there when you switch the quarantine off.
@@ -93,7 +94,7 @@ GitHub is the source of truth; GitLab is kept in sync automatically, see [docs/s
 - **Device owner (optional, Settings):** `dpm set-device-owner` from the shell lets this app hide apps via `DevicePolicyManager.setApplicationHidden` – a different code path that some manufacturers do not block. Android only allows it when there are **no accounts** and **no second user/work profile** on the device; the app removes nothing itself and shows the device's exact answer. *Give up* unhides every app first, then gives up device owner. The same can be done from a PC: `scripts/device-owner.sh check|set|remove` (adb).
 
 ### Network & trackers
-- **Per app** (tab *Network & Trackers*): block background data · take the app completely offline · put it on Android's background restrict list · **tracker detection** (reads the manifest and scans the code for known building blocks: Firebase Analytics / DataTransport / Crashlytics, Facebook SDK and Audience Network, AdMob, Google Analytics, Sentry, Mixpanel, Segment, Amplitude, Braze, AppsFlyer, Adjust, Kochava). Each switch is verified by reading the state back; "Reset all" only undoes what this app changed.
+- **Per app** (tab *Network & Trackers*): block background data · take the app completely offline · put it on Android's background restrict list · **tracker detection** (reads the manifest and scans the code against about **430 known trackers**: the [Exodus Privacy](https://exodus-privacy.eu.org) list plus a small own catalog; only what is found is shown, grouped by kind — ads, usage data, attribution, profiling, location, device identification, crash reports — and a tap shows the categories and website). Each switch is verified by reading the state back; "Reset all" only undoes what this app changed.
 - **Network usage** (*Tools*): traffic per app over 7 days, background shown separately. Apps with much background traffic that you rarely open are listed first, with a one-tap "block background".
 - **Private DNS** (*Tools → System-wide*): off / automatic / presets (AdGuard, Mullvad adblock, Quad9, Cloudflare) / your own host, with "back to previous".
 
@@ -131,7 +132,7 @@ Features marked *beta* or described as new in the release notes have not all bee
 
 - **Single components of other apps cannot be switched at runtime.** Android 15/16 refuses it to the shell (`SecurityException: Shell cannot change component state`), so there is deliberately no switch for it. The Stealth tab gets around this differently: it edits the manifest of a re-signed copy (see *Work in progress*).
 - The network switches stop **network traffic**, not the tracker code inside the app. Ads/analytics that the app starts itself keep running in its process. Only the APK patch in the Stealth tab can remove actual code.
-- Tracker detection only knows building blocks that declare manifest components. **"Not found" does not mean "not included."**
+- Tracker detection only finds what is on its list and what keeps its class names. Unknown or obfuscated trackers are not found. **"Not found" does not mean "not included."**
 - "Completely offline" is not possible for system apps (the switch is disabled).
 - *Clear data* is not offered for system apps or this app.
 - Some permissions can't be changed on some apps/devices (e.g. an app doesn't request the permission, or the device refuses the op); the app says so instead of pretending.
@@ -212,6 +213,8 @@ GitHub releases are release builds (not debuggable) signed with the debug certif
 This project is under the **GNU General Public License, version 3.0** — full text in [LICENSE](LICENSE).
 
 The debloat list (`app/src/main/assets/debloat/uad_lists.json`) is a condensed extract of [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (GPL-3.0, Universal Debloater Alliance); the commit used is recorded in the file. The rights in the list belong to the UAD-ng contributors.
+
+The tracker list (`app/src/main/assets/trackers/exodus_trackers.json`) is a condensed copy of the [Exodus Privacy](https://exodus-privacy.eu.org) tracker database, taken from the public copy in [universal-installer](https://github.com/pass-with-high-score/universal-installer) (GPL-3.0) at a pinned commit (`scripts/sync-exodus.py`). Exodus publishes it under ODbL 1.0 (database) and DbCL 1.0 (contents); see [NOTICE.md](NOTICE.md) for sources, licenses and what is changed.
 
 The calculator vault was originally modelled on a CalcYou fork (GPL-3.0) and is now built in. Since the app is distributed publicly anyway, the whole project uses the same license.
 

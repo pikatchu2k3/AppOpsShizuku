@@ -126,6 +126,17 @@
             android:name=".DebloatActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
+        <!-- Auch als Teilen-Ziel fuer APK-Dateien (Dateimanager -> "Teilen"); liest die Datei nur -->
+        <activity
+            android:name=".ApkScanActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".DiagnosticsActivity"
             android:exported="false" />

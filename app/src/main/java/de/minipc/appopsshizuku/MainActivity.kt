@@ -433,6 +433,7 @@ class MainActivity : AppCompatActivity() {
             Tool(R.string.menu_auto_rules, R.string.tool_desc_auto_rules, R.drawable.ic_rule, 0xFF7B5CD6.toInt(), AutoRulesActivity::class.java),
             Tool(R.string.menu_system, R.string.tool_desc_system, R.drawable.ic_shield, 0xFFC0392B.toInt(), SystemActivity::class.java),
             Tool(R.string.menu_debloat, R.string.tool_desc_debloat, R.drawable.ic_debloat, 0xFFB5651D.toInt(), DebloatActivity::class.java),
+            Tool(R.string.menu_apk_check, R.string.tool_desc_apk_check, R.drawable.ic_apk_check, 0xFF8E44AD.toInt(), ApkScanActivity::class.java),
             Tool(R.string.menu_work_profile, R.string.tool_desc_work_profile, R.drawable.ic_work, 0xFF3E8E41.toInt(), WorkProfileActivity::class.java),
             Tool(R.string.menu_change_log, R.string.tool_desc_change_log, R.drawable.ic_history, 0xFF2E6FA0.toInt(), ChangeLogActivity::class.java),
             Tool(R.string.diag_title, R.string.tool_desc_diag, R.drawable.ic_tune, 0xFF607D8B.toInt(), DiagnosticsActivity::class.java)

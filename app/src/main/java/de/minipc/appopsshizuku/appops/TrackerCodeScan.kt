@@ -42,14 +42,23 @@ object TrackerCodeScan {
         probes: List<TrackerProbe>,
         maxBytes: Long = DEFAULT_MAX_BYTES,
         log: (String) -> Unit = {}
+    ): Result = scanWithInfo(apks, MarkerMatcher(probes), maxBytes, log)
+
+    /** Wie oben, mit fertig gebautem [matcher] (der Aufbau lohnt sich zu teilen, wenn viele Apps folgen). */
+    fun scanWithInfo(
+        apks: List<File>,
+        matcher: MarkerMatcher,
+        maxBytes: Long = DEFAULT_MAX_BYTES,
+        log: (String) -> Unit = {}
     ): Result {
+        val total = matcher.ids.size
         val found = mutableSetOf<String>()
         val failed = mutableListOf<String>()
         var scanned = 0
         var truncated = false
         val budget = BudgetCounter(maxBytes)
         for (apk in apks) {
-            if (found.size == probes.size) break
+            if (found.size >= total) break
             if (budget.remaining <= 0) {
                 truncated = true
                 break
@@ -58,13 +67,12 @@ object TrackerCodeScan {
                 ZipFile(apk).use { zip ->
                     val dexes = zip.entries().asSequence().filter { !it.isDirectory && isDex(it.name) }
                     for (entry in dexes) {
-                        if (found.size == probes.size) break
+                        if (found.size >= total) break
                         if (budget.remaining <= 0) {
                             truncated = true
                             break
                         }
-                        val open = probes.filter { it.id !in found }
-                        zip.getInputStream(entry).use { found += findProbes(budget.wrap(it), open) }
+                        zip.getInputStream(entry).use { matcher.scan(budget.wrap(it), found) }
                     }
                 }
                 scanned++
@@ -114,61 +122,9 @@ object TrackerCodeScan {
         findProbes(input, listOf(TrackerProbe(marker, listOf(marker))), chunkSize).isNotEmpty()
 
     /**
-     * Ein Durchlauf fuer alle [probes] (die Dex-Datei wird nur einmal entpackt): streamt in Bloecken
-     * von [chunkSize] Bytes; zwischen zwei Bloecken bleiben die letzten `maxMarkerLen` Bytes
-     * stehen, damit kein Marker an der Blockgrenze verloren geht. Gefundene Sonden fallen aus der
-     * Suche, bei lauter Treffern endet das Lesen sofort. Rueckgabe: IDs der getroffenen Sonden.
-     *
-     * Namensgrenze: ein Marker, der nicht auf `/` endet, zaehlt nur, wenn danach KEIN Buchstabe,
-     * keine Ziffer und kein `_` folgt (`com/segment/analytics` trifft `.../analytics/X;`,
-     * nicht `.../analyticsx`). Davor wird nichts geprueft: umbenannte (relocated) Kopien
-     * `com/<app>/com/segment/analytics` sind weiterhin das SDK.
+     * Ein Durchlauf fuer alle [probes] (die Dex-Datei wird nur einmal entpackt), Rueckgabe: IDs der
+     * getroffenen Sonden. Trefferregeln (Namensgrenzen) und Aufbau: siehe [MarkerMatcher].
      */
-    fun findProbes(input: InputStream, probes: List<TrackerProbe>, chunkSize: Int = 64 * 1024): Set<String> {
-        require(chunkSize > 0)
-        // Leere Marker werden ignoriert, sonst traefe jeder Strom.
-        val all = probes.flatMap { p ->
-            p.markers.filter { it.isNotEmpty() }
-                .map { Marker(p.id, it.toByteArray(Charsets.ISO_8859_1), !it.endsWith("/")) }
-        }
-        val hits = mutableSetOf<String>()
-        if (all.isEmpty()) return hits
-        val idCount = all.mapTo(mutableSetOf()) { it.id }.size
-        val maxLen = all.maxOf { it.bytes.size }
-        val firstBytes = BooleanArray(256).also { t -> all.forEach { t[it.bytes[0].toInt() and 0xFF] = true } }
-        val buf = ByteArray(maxLen + chunkSize)
-        var len = 0
-        while (hits.size < idCount) {
-            val n = input.read(buf, len, buf.size - len)
-            val eof = n < 0
-            if (!eof) len += n
-            // Nicht-EOF: Startpositionen, deren Folgebyte (Namensgrenze) noch fehlen koennte, bleiben
-            // im behaltenen Rest und werden im naechsten Durchlauf geprueft. EOF: kein Folgebyte mehr.
-            val end = if (eof) len else len - maxLen
-            for (i in 0 until end) {
-                if (!firstBytes[buf[i].toInt() and 0xFF]) continue
-                for (m in all) if (m.id !in hits && m.matchesAt(buf, i, len)) hits += m.id
-            }
-            if (eof) break
-            val keep = minOf(len, maxLen)
-            System.arraycopy(buf, len - keep, buf, 0, keep)
-            len = keep
-        }
-        return hits
-    }
-
-    private class Marker(val id: String, val bytes: ByteArray, val needsBoundary: Boolean) {
-        /** [len] = gueltige Bytes im Puffer; liegt das Folgebyte hinter [len], ist der Strom zu Ende. */
-        fun matchesAt(buf: ByteArray, at: Int, len: Int): Boolean {
-            val stop = at + bytes.size
-            if (stop > len) return false
-            for (k in bytes.indices) if (buf[at + k] != bytes[k]) return false
-            return !needsBoundary || stop >= len || !isNameByte(buf[stop])
-        }
-    }
-
-    private fun isNameByte(b: Byte): Boolean {
-        val c = b.toInt().toChar()
-        return c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_'
-    }
+    fun findProbes(input: InputStream, probes: List<TrackerProbe>, chunkSize: Int = MarkerMatcher.DEFAULT_CHUNK): Set<String> =
+        MarkerMatcher(probes).find(input, chunkSize)
 }
