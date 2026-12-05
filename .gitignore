@@ -19,3 +19,7 @@ realesrgan-ncnn-vulkan
 README_ubuntu.md
 onepiece_demo.mp4
 input*.jpg
+
+# Python-Cache (Sync-Skripte)
+__pycache__/
+*.pyc
