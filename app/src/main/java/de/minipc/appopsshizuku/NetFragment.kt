@@ -2,7 +2,6 @@ package de.minipc.appopsshizuku
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -20,9 +19,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import de.minipc.appopsshizuku.appops.NetControl
 import de.minipc.appopsshizuku.appops.NetStore
 import de.minipc.appopsshizuku.appops.NetSwitch
-import de.minipc.appopsshizuku.appops.TrackerCatalog
 import de.minipc.appopsshizuku.appops.TrackerCodeScan
-import de.minipc.appopsshizuku.appops.TrackerGroup
+import de.minipc.appopsshizuku.appops.TrackerDatabase
 import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.shizuku.ShellBackend
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
@@ -40,7 +38,6 @@ class NetFragment : Fragment() {
 
     companion object {
         private const val ARG_PACKAGE = "pkg"
-        private const val REGISTRAR_PREFIX = "com.google.firebase.components:"
         private const val LOG_TAG = "TrackerCodeScan"
 
         fun newInstance(packageName: String) = NetFragment().apply {
@@ -66,8 +63,15 @@ class NetFragment : Fragment() {
      */
     private val locked = mutableSetOf<NetSwitch>()
 
-    /** Klassennamen der App (null = nicht lesbar), einmal pro Fragment geladen. */
-    private var foundClasses: Set<String>? = null
+    /** Manifest-Befund: Namen der Treffer in [database] (null = Komponenten nicht lesbar), einmal pro Fragment geladen. */
+    private var manifestHits: Set<String>? = null
+    private var database: TrackerDatabase? = null
+
+    /** Fuer die erweiterte Suche: Manifest-Angaben der App und das Ergebnis (null = noch nicht gestartet). */
+    private var discoveryFacts: DiscoveryFacts? = null
+    private var discovery: DiscoveryOutcome? = null
+    private var discoveryRunningMb: Long? = null
+    private var discoveryFailed = false
 
     /** Code-Scan: [codeResult] = Ergebnis (null = noch keins), [codeRunningMb] = APK-Groesse waehrend des Laufs. */
     private var codeResult: TrackerCodeScan.Result? = null
@@ -104,7 +108,9 @@ class NetFragment : Fragment() {
         )
         addSwitchRow(list, NetSwitch.BG_RESTRICT, R.string.net_bg_restrict, R.string.net_bg_restrict_hint)
         view.findViewById<MaterialButton>(R.id.netResetButton).setOnClickListener { resetAll() }
-        if (foundClasses == null) loadTrackers() else renderTrackers()
+        view.findViewById<MaterialButton>(R.id.netDiscoverButton).setOnClickListener { startDiscovery() }
+        if (manifestHits == null) loadTrackers() else renderTrackers()
+        renderDiscovery()
     }
 
     override fun onResume() {
@@ -223,29 +229,21 @@ class NetFragment : Fragment() {
 
     private fun loadTrackers() {
         executor.execute {
+            val db = TrackerData.get(appContext)
+            var facts: DiscoveryFacts? = null
             val found = runCatching {
-                val info = appContext.packageManager.getPackageInfoCompat(
-                    packageName,
-                    PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS or
-                        PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS or
-                        PackageManager.GET_META_DATA
-                )
-                val names = mutableSetOf<String>()
-                info.activities?.mapTo(names) { it.name }
-                info.receivers?.mapTo(names) { it.name }
-                info.providers?.mapTo(names) { it.name }
-                info.services?.forEach { s ->
-                    names.add(s.name)
-                    // Firebase-Bausteine stehen als Registrar in den Meta-Daten des Discovery-Dienstes
-                    s.metaData?.keySet()?.filter { it.startsWith(REGISTRAR_PREFIX) }
-                        ?.mapTo(names) { it.removePrefix(REGISTRAR_PREFIX) }
-                }
-                names.toSet()
+                val info = appContext.packageManager.getPackageInfoCompat(packageName, COMPONENT_FLAGS)
+                val names = info.componentNames()
+                facts = DiscoveryFacts(packageName, info.backgroundComponentNames(), info.metaDataKeys())
+                db.matchComponents(names)
             }.getOrNull()
             handler.post {
                 if (!isAdded) return@post
-                foundClasses = found
+                database = db
+                discoveryFacts = facts
+                manifestHits = found
                 renderTrackers()
+                renderDiscovery()
                 if (found != null) startCodeScan()
             }
         }
@@ -259,6 +257,7 @@ class NetFragment : Fragment() {
         if (codeResult != null || codeRunningMb != null) return
         codeRunningMb = 0
         executor.execute {
+            val db = TrackerData.get(appContext)
             val files = runCatching {
                 val ai = appContext.packageManager.getApplicationInfo(packageName, 0)
                 listOfNotNull(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
@@ -269,7 +268,7 @@ class NetFragment : Fragment() {
                 if (isAdded) renderTrackers()
             }
             val t0 = SystemClock.elapsedRealtime()
-            val result = TrackerCodeScan.scanWithInfo(files, TrackerCatalog.probes) { Log.w(LOG_TAG, it) }
+            val result = TrackerCodeScan.scanWithInfo(files, db.matcher) { Log.w(LOG_TAG, it) }
             Log.i(
                 LOG_TAG,
                 "$packageName: ${SystemClock.elapsedRealtime() - t0} ms, ${files.size} APK ($mb MB), " +
@@ -287,56 +286,53 @@ class NetFragment : Fragment() {
 
     private fun renderTrackers() {
         val list = root?.findViewById<ViewGroup>(R.id.netTrackers) ?: return
-        list.removeAllViews()
-        val found = foundClasses
-        if (found == null) {
+        val db = database
+        val manifest = manifestHits
+        if (db == null || manifest == null) {
+            list.removeAllViews()
             list.addView(TextView(requireContext()).apply { setText(R.string.net_diag_unreadable) })
             return
         }
-        val manifest = TrackerCatalog.scan(found)
-        val code = codeResult
-        val running = codeRunningMb != null
-        val codeFound = code?.found.orEmpty()
-        val status = layoutInflater.inflate(R.layout.item_net_tracker, list, false)
-        status.findViewById<TextView>(R.id.trackerName).text = when {
-            running -> getString(R.string.net_code_running, codeRunningMb)
-            code == null -> ""
-            else -> getString(
-                R.string.net_code_summary,
-                manifest.count { (sdk, hit) -> hit || sdk.name in codeFound },
-                manifest.count { (sdk, hit) -> !hit && sdk.name in codeFound }
-            ) + when {
-                code.truncated -> " " + getString(R.string.net_code_truncated)
-                !code.complete -> " " + getString(R.string.net_code_unreadable)
-                else -> ""
-            }
-        }
-        list.addView(status)
-        val groups = listOf(
-            TrackerGroup.ANALYTICS to R.string.net_group_analytics,
-            TrackerGroup.ADS to R.string.net_group_ads,
-            TrackerGroup.ATTRIBUTION to R.string.net_group_attribution
+        TrackerReportView.render(
+            requireContext(), layoutInflater, list, db, manifest, codeResult, codeRunningMb,
+            isSelf = packageName == appContext.packageName
         )
-        for ((group, title) in groups) {
-            val header = layoutInflater.inflate(R.layout.item_category_header, list, false) as TextView
-            header.setText(title)
-            list.addView(header)
-            for ((sdk, hit) in manifest.filter { it.first.group == group }) {
-                val row = layoutInflater.inflate(R.layout.item_net_tracker, list, false)
-                row.findViewById<TextView>(R.id.trackerName).text = sdk.name
-                val inCode = sdk.name in codeFound
-                row.findViewById<TextView>(R.id.trackerState).setText(
-                    when {
-                        hit && inCode -> R.string.net_found_both
-                        hit -> R.string.net_found_manifest
-                        inCode -> R.string.net_found_code
-                        running -> R.string.net_code_pending
-                        code?.complete == false -> R.string.net_not_found_partial
-                        else -> R.string.net_not_found
-                    }
-                )
-                list.addView(row)
+    }
+
+    /** Erweiterte Suche: Dex der APK(s) nach Paketen, Adressen und Bibliotheken durchsuchen. Nur auf Knopfdruck. */
+    private fun startDiscovery() {
+        val facts = discoveryFacts
+        val db = database
+        if (facts == null || db == null || discoveryRunningMb != null) return
+        discoveryRunningMb = 0
+        discoveryFailed = false
+        renderDiscovery()
+        executor.execute {
+            val files = runCatching {
+                val ai = appContext.packageManager.getApplicationInfo(packageName, 0)
+                listOfNotNull(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
+            }.getOrDefault(emptyList()).map { File(it) }
+            val mb = files.sumOf { it.length() } / (1024 * 1024)
+            handler.post {
+                discoveryRunningMb = mb
+                renderDiscovery()
+            }
+            val outcome = runCatching { DiscoveryRunner.run(db, files, facts) { Log.w(LOG_TAG, it) } }
+                .onFailure { Log.w(LOG_TAG, "erweiterte Suche: $it") }.getOrNull()
+            handler.post {
+                discovery = outcome
+                discoveryFailed = outcome == null
+                discoveryRunningMb = null
+                renderDiscovery()
             }
         }
+    }
+
+    private fun renderDiscovery() {
+        val v = root ?: return
+        val busy = discoveryRunningMb != null
+        v.findViewById<MaterialButton>(R.id.netDiscoverButton).isEnabled = !busy && discoveryFacts != null
+        val list = v.findViewById<ViewGroup>(R.id.netDiscovery)
+        DiscoveryView.render(requireContext(), layoutInflater, list, discovery, discoveryRunningMb, discoveryFailed)
     }
 }
