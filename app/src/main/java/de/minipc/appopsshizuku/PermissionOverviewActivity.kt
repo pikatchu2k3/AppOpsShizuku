@@ -13,7 +13,6 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.ImageView
 import android.widget.TextView
@@ -104,7 +103,9 @@ class PermissionOverviewActivity : AppCompatActivity() {
         selected = ops.firstOrNull { it.opName == saved } ?: ops.first()
 
         val picker = findViewById<AutoCompleteTextView>(R.id.opPicker)
-        picker.setAdapter(ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, ops.map { it.label }))
+        // Ohne Filter: sonst zeigt die Liste nach einem Neuaufbau (Zurueck, Drehen, Hell/Dunkel) nur noch
+        // die Eintraege, die zum eingetragenen Text passen - also nur "Kamera".
+        picker.setAdapter(de.minipc.appopsshizuku.ui.NoFilterAdapter(this, ops.map { it.label }))
         picker.setText(selected.label, false)
         picker.inputType = android.text.InputType.TYPE_NULL
         picker.keyListener = null
@@ -153,7 +154,14 @@ class PermissionOverviewActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
         updateSummary()
         executor.execute {
-            val result = readRows(op)
+            // Verlassen der Seite waehrend des Ladens unterbricht den Thread (onDestroy -> shutdownNow):
+            // dann gibt es nichts mehr anzuzeigen. Frueher war das ein Absturz (InterruptedException).
+            val result = try {
+                readRows(op)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return@execute
+            }
             handler.post {
                 if (gen != generation || isFinishing) return@post
                 rows = PermissionOverview.sort(result)
@@ -186,16 +194,24 @@ class PermissionOverviewActivity : AppCompatActivity() {
         // Zugriffszeiten (und bei reinen AppOps der Modus) mit je EINER Abfrage pro App, 4 parallel
         val pool = Executors.newFixedThreadPool(THREADS)
         try {
-            return pool.invokeAll(bases.map { b ->
+            val futures = pool.invokeAll(bases.map { b ->
                 Callable {
                     val res = backend.exec("cmd", "appops", "get", b.pkg, op.opName)
                     val ok = res.exitCode == 0
                     val mode = b.localMode ?: if (ok) controller.parseMode(res.stdout, op) else null
                     Row(b.pkg, b.label, b.system, mode, if (ok) AccessLog.parse(res.stdout)[op.opName] else null)
                 }
-            }).map { it.get() }
+            })
+            // Scheitert die Abfrage einer einzelnen App, bleibt sie trotzdem in der Liste (ohne Zugriffszeit)
+            return futures.mapIndexed { i, f ->
+                try {
+                    f.get()
+                } catch (e: java.util.concurrent.ExecutionException) {
+                    bases[i].let { Row(it.pkg, it.label, it.system, it.localMode) }
+                }
+            }
         } finally {
-            pool.shutdown()
+            pool.shutdownNow()
         }
     }
 

@@ -3,7 +3,6 @@ package de.minipc.appopsshizuku.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
@@ -100,7 +99,7 @@ class AppOpsAdapter(
                 // Exposed Dropdown (Material): Adapter + Text + Item-Listener,
                 // Tastatur unterdruecken (reines Auswahlfeld wie der alte Spinner)
                 h.spinner.setAdapter(
-                    ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, labels)
+                    NoFilterAdapter(ctx, labels)
                 )
                 h.spinner.inputType = android.text.InputType.TYPE_NULL
                 h.spinner.keyListener = null
