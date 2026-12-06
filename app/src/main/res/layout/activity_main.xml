@@ -348,6 +348,48 @@
                             android:textColor="@color/on_glass_dim"
                             android:textSize="13sp" />
 
+                        <!-- Hell / Dunkel: System folgen, immer hell, immer dunkel -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/settings_theme_title"
+                            android:textColor="@color/on_glass"
+                            android:textSize="16sp" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/settingThemeGroup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/settingThemeSystem"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/settings_theme_system" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/settingThemeLight"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/settings_theme_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/settingThemeDark"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/settings_theme_dark" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/settingDynamicColor"
                             android:layout_width="match_parent"

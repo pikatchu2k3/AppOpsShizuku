@@ -948,4 +948,16 @@
     <string name="debloat_restore_action">Restaurer</string>
     <string name="debloat_restore_done">Restaurées : %d</string>
     <string name="debloat_restore_failed">Non restaurées : %d</string>
+    <string name="settings_theme_title">Apparence</string>
+    <string name="settings_theme_system">Système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="hint_show">Afficher l’explication</string>
+    <string name="hint_hide">Masquer l’explication</string>
+    <string name="mode_label_allow">Autorisé</string>
+    <string name="mode_label_deny">Bloqué (deny)</string>
+    <string name="mode_label_ignore">Bloqué en silence (ignore)</string>
+    <string name="mode_label_default">Par défaut</string>
+    <string name="mode_label_reset">Réinitialiser (peut redemander)</string>
+    <string name="mode_label_foreground">Seulement au premier plan</string>
 </resources>

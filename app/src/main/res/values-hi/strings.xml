@@ -948,4 +948,16 @@
     <string name="debloat_restore_action">बहाल करें</string>
     <string name="debloat_restore_done">बहाल किए गए: %d</string>
     <string name="debloat_restore_failed">बहाल नहीं हुए: %d</string>
+    <string name="settings_theme_title">रूप-रंग</string>
+    <string name="settings_theme_system">सिस्टम</string>
+    <string name="settings_theme_light">हल्का</string>
+    <string name="settings_theme_dark">गहरा</string>
+    <string name="hint_show">विवरण दिखाएँ</string>
+    <string name="hint_hide">विवरण छिपाएँ</string>
+    <string name="mode_label_allow">अनुमति है</string>
+    <string name="mode_label_deny">अवरुद्ध (deny)</string>
+    <string name="mode_label_ignore">चुपचाप अवरुद्ध (ignore)</string>
+    <string name="mode_label_default">डिफ़ॉल्ट</string>
+    <string name="mode_label_reset">रीसेट (फिर से पूछ सकता है)</string>
+    <string name="mode_label_foreground">केवल फ़ोरग्राउंड में</string>
 </resources>

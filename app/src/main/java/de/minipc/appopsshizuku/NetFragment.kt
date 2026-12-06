@@ -98,6 +98,8 @@ class NetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Erklaertexte hinter Info-Kreise neben den Ueberschriften legen
+        de.minipc.appopsshizuku.ui.Hints.install(view)
         root = view
         val list = view.findViewById<ViewGroup>(R.id.netSwitches)
         switches.clear()

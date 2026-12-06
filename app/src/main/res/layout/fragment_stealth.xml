@@ -61,6 +61,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -136,6 +137,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -186,6 +188,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -194,6 +197,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -220,6 +224,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -267,6 +272,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -334,6 +340,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"

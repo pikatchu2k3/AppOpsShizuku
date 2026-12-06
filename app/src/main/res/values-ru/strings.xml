@@ -954,4 +954,16 @@
     <string name="debloat_restore_action">Восстановить</string>
     <string name="debloat_restore_done">Восстановлено: %d</string>
     <string name="debloat_restore_failed">Не удалось восстановить: %d</string>
+    <string name="settings_theme_title">Оформление</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="hint_show">Показать пояснение</string>
+    <string name="hint_hide">Скрыть пояснение</string>
+    <string name="mode_label_allow">Разрешено</string>
+    <string name="mode_label_deny">Заблокировано (deny)</string>
+    <string name="mode_label_ignore">Тихо заблокировано (ignore)</string>
+    <string name="mode_label_default">По умолчанию</string>
+    <string name="mode_label_reset">Сбросить (может спросить снова)</string>
+    <string name="mode_label_foreground">Только на переднем плане</string>
 </resources>

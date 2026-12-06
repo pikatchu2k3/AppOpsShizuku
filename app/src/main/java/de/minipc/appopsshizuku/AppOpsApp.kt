@@ -8,11 +8,13 @@ import android.app.Application
  * wuerde die Wahl des Nutzers ueberschreiben. Stattdessen ruft jede Activity
  * DesignSettings.applyDynamicColorsIfEnabled() auf (Einstellung "Systemfarben").
  *
- * Hier startet nur das lokale Fehlerprotokoll (Absturz-Handler).
+ * Hier startet das lokale Fehlerprotokoll (Absturz-Handler) und der Hell/Dunkel-Modus wird gesetzt.
  */
 class AppOpsApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ErrorLog.init(this)
+        // Hell/Dunkel nach Wahl des Nutzers (Standard: wie das System)
+        de.minipc.appopsshizuku.appops.DesignSettings.applyThemeMode(this)
     }
 }

@@ -945,4 +945,16 @@
     <string name="debloat_restore_action">恢复</string>
     <string name="debloat_restore_done">已恢复：%d</string>
     <string name="debloat_restore_failed">未能恢复：%d</string>
+    <string name="settings_theme_title">外观</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="hint_show">显示说明</string>
+    <string name="hint_hide">隐藏说明</string>
+    <string name="mode_label_allow">允许</string>
+    <string name="mode_label_deny">已阻止 (deny)</string>
+    <string name="mode_label_ignore">静默阻止 (ignore)</string>
+    <string name="mode_label_default">默认</string>
+    <string name="mode_label_reset">重置 (可再次请求)</string>
+    <string name="mode_label_foreground">仅前台</string>
 </resources>

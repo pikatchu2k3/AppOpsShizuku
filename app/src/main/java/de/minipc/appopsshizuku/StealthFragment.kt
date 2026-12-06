@@ -87,6 +87,8 @@ class StealthFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Erklaertexte hinter Info-Kreise neben den Ueberschriften legen
+        de.minipc.appopsshizuku.ui.Hints.install(view)
         root = view
         packageName = requireArguments().getString(ARG_PACKAGE).orEmpty()
 
