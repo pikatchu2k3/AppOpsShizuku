@@ -949,4 +949,16 @@
     <string name="debloat_restore_action">Restore</string>
     <string name="debloat_restore_done">Restored: %d</string>
     <string name="debloat_restore_failed">Could not restore: %d</string>
+    <string name="settings_theme_title">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="hint_show">Show explanation</string>
+    <string name="hint_hide">Hide explanation</string>
+    <string name="mode_label_allow">Allowed</string>
+    <string name="mode_label_deny">Blocked (deny)</string>
+    <string name="mode_label_ignore">Silently blocked (ignore)</string>
+    <string name="mode_label_default">Default</string>
+    <string name="mode_label_reset">Reset (may ask again)</string>
+    <string name="mode_label_foreground">Only in foreground</string>
 </resources>

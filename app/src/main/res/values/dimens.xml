@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rahmen der Berechtigungszeilen: kraeftiger, wenn die Berechtigung blockiert oder erlaubt ist -->
+    <dimen name="op_stroke_normal">1dp</dimen>
+    <dimen name="op_stroke_strong">2dp</dimen>
+</resources>

@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         private const val PANEL_APPS = 0
         private const val PANEL_TOOLS = 1
         private const val PANEL_SETTINGS = 2
+        private const val STATE_PANEL = "panel"
 
         /** Gleichzeitige Shell-Aufrufe beim Blockiert-Scan. */
     }
@@ -147,7 +148,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         setupHeader()
-        setupNavigation()
+        setupNavigation(savedInstanceState?.getInt(STATE_PANEL, PANEL_APPS) ?: PANEL_APPS)
         setupTools()
         setupSettings()
 
@@ -387,11 +388,17 @@ class MainActivity : AppCompatActivity() {
 
     private var currentPanel = PANEL_APPS
 
-    private fun setupNavigation() {
+    // Gewaehlten Bereich ueber ein Neuerzeugen (z.B. Wechsel Hell/Dunkel, Systemfarben) behalten
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_PANEL, currentPanel)
+    }
+
+    private fun setupNavigation(startPanel: Int) {
         findViewById<View>(R.id.navApps).setOnClickListener { showPanel(PANEL_APPS) }
         findViewById<View>(R.id.navTools).setOnClickListener { showPanel(PANEL_TOOLS) }
         findViewById<View>(R.id.navSettings).setOnClickListener { showPanel(PANEL_SETTINGS) }
-        showPanel(PANEL_APPS)
+        showPanel(startPanel)
     }
 
     private fun showPanel(panel: Int) {
@@ -507,6 +514,20 @@ class MainActivity : AppCompatActivity() {
         val quarantine = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.settingQuarantine)
         quarantine.isChecked = de.minipc.appopsshizuku.appops.QuarantineStore(this).enabled
         quarantine.setOnClickListener { toggleQuarantine(quarantine) }
+
+        // Hell/Dunkel: AppCompat erzeugt die offenen Activities bei einer Aenderung selbst neu
+        val themeGroup = findViewById<com.google.android.material.button.MaterialButtonToggleGroup>(R.id.settingThemeGroup)
+        val themeButtons = mapOf(
+            DesignSettings.ThemeMode.SYSTEM to R.id.settingThemeSystem,
+            DesignSettings.ThemeMode.LIGHT to R.id.settingThemeLight,
+            DesignSettings.ThemeMode.DARK to R.id.settingThemeDark
+        )
+        themeGroup.check(themeButtons.getValue(DesignSettings.getThemeMode(this)))
+        themeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val mode = themeButtons.entries.first { it.value == checkedId }.key
+            if (mode != DesignSettings.getThemeMode(this)) DesignSettings.setThemeMode(this, mode)
+        }
 
         val dynamic = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.settingDynamicColor)
         if (DynamicColors.isDynamicColorAvailable()) {

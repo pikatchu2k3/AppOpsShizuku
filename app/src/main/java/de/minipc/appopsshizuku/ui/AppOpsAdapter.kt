@@ -44,6 +44,7 @@ class AppOpsAdapter(
         val label: TextView = view.findViewById(R.id.opLabel)
         val access: TextView = view.findViewById(R.id.opAccess)
         val spinner: AutoCompleteTextView = view.findViewById(R.id.opModeSpinner)
+        val card: com.google.android.material.card.MaterialCardView = view as com.google.android.material.card.MaterialCardView
     }
 
     override fun getItemViewType(position: Int): Int =
@@ -92,22 +93,34 @@ class AppOpsAdapter(
                 val current = item.currentMode
                 val modes = if (current != null && current !in baseModes) baseModes + current else baseModes
 
+                // Lesbare Namen statt allow/deny/ignore; die Auswahl bleibt ueber den Index beim technischen Wert
+                val ctx = h.spinner.context
+                val labels = modes.map { m -> ModeLabels.labelRes(m)?.let { ctx.getString(it) } ?: m }
+
                 // Exposed Dropdown (Material): Adapter + Text + Item-Listener,
                 // Tastatur unterdruecken (reines Auswahlfeld wie der alte Spinner)
                 h.spinner.setAdapter(
-                    ArrayAdapter(
-                        h.spinner.context,
-                        android.R.layout.simple_spinner_dropdown_item,
-                        modes
-                    )
+                    ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, labels)
                 )
                 h.spinner.inputType = android.text.InputType.TYPE_NULL
                 h.spinner.keyListener = null
-                h.spinner.setText(current ?: modes[0], false)
+                val shown = current ?: modes[0]
+                h.spinner.setText(labels[modes.indexOf(shown).coerceAtLeast(0)], false)
                 h.spinner.setOnItemClickListener { _, _, pos, _ ->
                     val mode = modes[pos]
                     if (mode != current) onModeSelected(item.op, mode)
                 }
+
+                // Zustand auf einen Blick: Rahmenfarbe nach blockiert / erlaubt / Standard
+                val toneAttr = when (ModeLabels.tone(current)) {
+                    ModeLabels.Tone.BLOCKED -> com.google.android.material.R.attr.colorPrimary
+                    ModeLabels.Tone.ALLOWED -> R.attr.colorWarning
+                    ModeLabels.Tone.NEUTRAL -> com.google.android.material.R.attr.colorOutlineVariant
+                }
+                h.card.strokeColor = com.google.android.material.color.MaterialColors.getColor(h.card, toneAttr)
+                h.card.strokeWidth = ctx.resources.getDimensionPixelSize(
+                    if (ModeLabels.tone(current) == ModeLabels.Tone.NEUTRAL) R.dimen.op_stroke_normal else R.dimen.op_stroke_strong
+                )
             }
         }
     }

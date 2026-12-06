@@ -2,6 +2,7 @@ package de.minipc.appopsshizuku.appops
 
 import android.app.Activity
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.color.DynamicColors
 
 /**
@@ -25,6 +26,34 @@ object DesignSettings {
 
     fun setStarAnimationEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_STAR_ANIMATION, enabled).apply()
+    }
+
+    const val KEY_THEME_MODE = "theme_mode"
+
+    /** Hell/Dunkel: System folgen (Standard), immer hell oder immer dunkel. */
+    enum class ThemeMode(val nightMode: Int) {
+        SYSTEM(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
+        LIGHT(AppCompatDelegate.MODE_NIGHT_NO),
+        DARK(AppCompatDelegate.MODE_NIGHT_YES);
+
+        companion object {
+            /** Unbekannte/alte Werte fallen sicher auf SYSTEM zurueck. */
+            fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.name == key } ?: SYSTEM
+        }
+    }
+
+    fun getThemeMode(context: Context): ThemeMode =
+        ThemeMode.fromKey(prefs(context).getString(KEY_THEME_MODE, null))
+
+    /** Speichert die Wahl und wendet sie sofort an (AppCompat erzeugt offene Activities neu). */
+    fun setThemeMode(context: Context, mode: ThemeMode) {
+        prefs(context).edit().putString(KEY_THEME_MODE, mode.name).apply()
+        applyThemeMode(context)
+    }
+
+    /** Einmal beim App-Start (Application.onCreate) aufrufen. */
+    fun applyThemeMode(context: Context) {
+        AppCompatDelegate.setDefaultNightMode(getThemeMode(context).nightMode)
     }
 
     fun isDynamicColorEnabled(context: Context): Boolean =

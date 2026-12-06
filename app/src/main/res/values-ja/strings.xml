@@ -945,4 +945,16 @@
     <string name="debloat_restore_action">復元</string>
     <string name="debloat_restore_done">復元: %d</string>
     <string name="debloat_restore_failed">復元できませんでした: %d</string>
+    <string name="settings_theme_title">外観</string>
+    <string name="settings_theme_system">システム</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="hint_show">説明を表示</string>
+    <string name="hint_hide">説明を隠す</string>
+    <string name="mode_label_allow">許可</string>
+    <string name="mode_label_deny">ブロック (deny)</string>
+    <string name="mode_label_ignore">サイレントブロック (ignore)</string>
+    <string name="mode_label_default">デフォルト</string>
+    <string name="mode_label_reset">リセット (再度確認可)</string>
+    <string name="mode_label_foreground">フォアグラウンドのみ</string>
 </resources>

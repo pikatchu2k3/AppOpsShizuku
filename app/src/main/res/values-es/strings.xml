@@ -950,4 +950,16 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="debloat_restore_action">Restaurar</string>
     <string name="debloat_restore_done">Restauradas: %d</string>
     <string name="debloat_restore_failed">No restauradas: %d</string>
+    <string name="settings_theme_title">Apariencia</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="hint_show">Mostrar explicación</string>
+    <string name="hint_hide">Ocultar explicación</string>
+    <string name="mode_label_allow">Permitido</string>
+    <string name="mode_label_deny">Bloqueado (deny)</string>
+    <string name="mode_label_ignore">Bloqueado en silencio (ignore)</string>
+    <string name="mode_label_default">Predeterminado</string>
+    <string name="mode_label_reset">Restablecer (puede volver a pedir)</string>
+    <string name="mode_label_foreground">Solo en primer plano</string>
 </resources>

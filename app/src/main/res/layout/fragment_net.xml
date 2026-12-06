@@ -51,6 +51,7 @@
             android:textAppearance="?attr/textAppearanceTitleMedium" />
 
         <TextView
+            android:tag="hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/net_diag_hint"
