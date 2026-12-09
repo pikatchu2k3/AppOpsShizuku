@@ -1,0 +1,3 @@
+- "Restore" now asks first: it uninstalls the patched app and its data is lost
+- The signing key is no longer deleted after a read error; it is set aside instead
+- Saved original APKs are only replaced as a complete set and never by the installed (patched) app; if their count does not match, patching stops with a message

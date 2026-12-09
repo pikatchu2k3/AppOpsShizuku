@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">错误</string>
     <string name="stealth_dialog_success_title">✓ 成功</string>
     <string name="stealth_error_extract">解压 APK 出错</string>
+    <string name="stealth_error_originals_incomplete">已保存的原始文件不完整（数量与已安装的应用不一致）。已中止，以免已保存的原始文件被已安装的（可能已修补的）应用替换。</string>
     <string name="stealth_error_install">安装 APK 出错</string>
     <string name="stealth_error_patch">修补清单出错</string>
     <string name="stealth_error_restore">恢复出错</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">隐藏启动器图标</string>
     <string name="stealth_require_vpn">仅可在 VPN 启用时运行（需要 VPN）</string>
     <string name="stealth_restore">恢复</string>
+    <string name="restore_confirm_title">恢复原始应用？</string>
+    <string name="restore_confirm_message">将重新安装原始应用。由于其签名与已修补的应用不同，会先卸载已修补的应用，其应用数据将会丢失。如需保留数据，请先备份。</string>
     <string name="stealth_restore_success">已恢复原应用</string>
     <string name="stealth_secure_snapshot">在历史记录中遮挡内容（无痕模式，与银行类应用相同）</string>
     <string name="stealth_signature_hint">重要：应用将被重新签名。如果应用已安装，必须先卸载原应用，应用数据会丢失。</string>

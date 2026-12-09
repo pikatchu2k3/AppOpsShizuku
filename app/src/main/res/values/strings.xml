@@ -623,6 +623,7 @@
     <string name="stealth_dialog_error_title">Error</string>
     <string name="stealth_dialog_success_title">✓ Success</string>
     <string name="stealth_error_extract">Error extracting APK</string>
+    <string name="stealth_error_originals_incomplete">Saved originals are incomplete (count does not match the installed app). Aborted so that the saved originals are not replaced by the installed – possibly already patched – app.</string>
     <string name="stealth_error_install">Error installing APK</string>
     <string name="stealth_error_patch">Error patching manifest</string>
     <string name="stealth_error_restore">Error restoring</string>
@@ -650,6 +651,8 @@
     <string name="stealth_remove_launcher_icon">Hide launcher icon</string>
     <string name="stealth_require_vpn">Only runnable with an active VPN (VPN required)</string>
     <string name="stealth_restore">Restore</string>
+    <string name="restore_confirm_title">Restore original app?</string>
+    <string name="restore_confirm_message">The original app will be reinstalled. Because its signature differs from the patched app, the patched app is uninstalled first — its app data will be lost. Back up the data first if you need it.</string>
     <string name="stealth_restore_success">Original app restored</string>
     <string name="stealth_secure_snapshot">Blank out content in history (incognito, like banking apps)</string>
     <string name="stealth_signature_hint">Important: The app will be re-signed. If the app is already installed, the original must be uninstalled first (app data will be lost).</string>

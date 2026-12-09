@@ -50,16 +50,18 @@ object ApkSigner {
         // mehr updaten ("INSTALL_UPDATE_INCOMPATIBLE / signatures do not match").
         val keyFile = File(context.filesDir, KEY_FILE)
         val certFile = File(context.filesDir, CERT_FILE)
-        if (keyFile.isFile && certFile.isFile) {
-            try {
-                val kp = loadKeyPair(keyFile, certFile, KeystoreKeyWrapper())
+        // Auch wenn nur eine der Dateien da ist: nicht durch ein neues Paar ueberschreiben
+        if (keyFile.isFile || certFile.isFile) {
+            // Nie loeschen: unlesbare Dateien werden nur umbenannt (wirft, falls selbst das scheitert)
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(Date())
+            SignerKeyStorage.loadOrSetAside(listOf(keyFile, certFile), stamp) {
+                loadKeyPair(keyFile, certFile, KeystoreKeyWrapper())
+            }.onSuccess { kp ->
                 cachedKeyPair = kp.first
                 cachedCert = kp.second
                 return kp
-            } catch (e: Exception) {
-                ErrorLog.e(TAG, "Persistenter Signaturschlüssel unlesbar ($KEY_FILE/$CERT_FILE), generiere neu", e)
-                keyFile.delete()
-                certFile.delete()
+            }.onFailure { e ->
+                ErrorLog.e(TAG, "Signaturschlüssel unlesbar, beiseitegelegt als *.unlesbar-$stamp - generiere neu", e)
             }
         }
 

@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">Ошибка</string>
     <string name="stealth_dialog_success_title">✓ Успешно</string>
     <string name="stealth_error_extract">Ошибка извлечения APK</string>
+    <string name="stealth_error_originals_incomplete">Сохранённые оригиналы неполные (количество не совпадает с установленным приложением). Отменено, чтобы сохранённые оригиналы не были заменены установленным — возможно, уже изменённым — приложением.</string>
     <string name="stealth_error_install">Ошибка установки APK</string>
     <string name="stealth_error_patch">Ошибка патчинга манифеста</string>
     <string name="stealth_error_restore">Ошибка восстановления</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">Скрыть значок лаунчера</string>
     <string name="stealth_require_vpn">Запускается только при активном VPN (нужен VPN)</string>
     <string name="stealth_restore">Восстановить</string>
+    <string name="restore_confirm_title">Восстановить исходное приложение?</string>
+    <string name="restore_confirm_message">Исходное приложение будет установлено заново. Так как его подпись отличается от изменённого приложения, изменённое приложение сначала удаляется — его данные будут потеряны. Сделайте резервную копию данных, если они нужны.</string>
     <string name="stealth_restore_success">Оригинальное приложение восстановлено</string>
     <string name="stealth_secure_snapshot">Скрывать содержимое в истории (инкогнито, как банковские приложения)</string>
     <string name="stealth_signature_hint">Важно: приложение будет переподписано. Если оно уже установлено, сначала нужно удалить оригинал (данные приложения будут потеряны).</string>

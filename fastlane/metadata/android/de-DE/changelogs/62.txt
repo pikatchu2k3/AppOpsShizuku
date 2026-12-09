@@ -1,0 +1,3 @@
+- „Wiederherstellen“ fragt jetzt nach: dabei wird die gepatchte App deinstalliert und ihre Daten gehen verloren
+- Der Signaturschlüssel wird bei einem Lesefehler nicht mehr gelöscht, sondern beiseitegelegt
+- Gesicherte Original-APKs werden nur noch vollständig ersetzt und nie durch die installierte (gepatchte) App überschrieben; passt ihre Anzahl nicht, bricht der Patch mit Hinweis ab

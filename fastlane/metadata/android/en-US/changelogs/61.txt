@@ -1,0 +1,4 @@
+- Clearer app pages: explanations sit behind a small info circle next to the setting
+- Permission list shows readable modes instead of allow/deny/ignore and a coloured frame per state
+- New: Settings → Appearance: System / Light / Dark
+- Fixed: tabs on the detail page no longer wrap onto two lines

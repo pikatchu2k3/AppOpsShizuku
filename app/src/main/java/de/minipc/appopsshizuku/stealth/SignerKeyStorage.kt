@@ -47,6 +47,26 @@ object SignerKeyStorage {
         return raw
     }
 
+    /**
+     * Laedt per [load] (zwei Versuche, z. B. gegen einen kurz klemmenden Keystore). Scheitern beide,
+     * werden [files] nach `<name>.unlesbar-<stamp>` umbenannt statt geloescht - die alte Identitaet
+     * bleibt rettbar, und der Aufrufer darf ein neues Paar anlegen.
+     * @throws java.io.IOException wenn das Beiseitelegen scheitert; dann darf KEIN neues Paar entstehen,
+     *   sonst wuerde es die alten Dateien ueberschreiben.
+     */
+    fun <T> loadOrSetAside(files: List<File>, stamp: String, load: () -> T): Result<T> {
+        var last: Exception? = null
+        repeat(2) {
+            try { return Result.success(load()) } catch (e: Exception) { last = e }
+        }
+        for (f in files) {
+            if (f.exists() && !f.renameTo(File(f.parentFile, "${f.name}.unlesbar-$stamp"))) {
+                throw java.io.IOException("Unlesbarer Schluessel ${f.name} konnte nicht beiseitegelegt werden", last)
+            }
+        }
+        return Result.failure(last!!)
+    }
+
     /** Schluessel umhuellt und atomar (Temp-Datei + Umbenennen) schreiben. */
     fun write(file: File, plain: ByteArray, wrapper: KeyWrapper) {
         val tmp = File(file.parentFile, file.name + ".tmp")
@@ -61,9 +81,11 @@ object SignerKeyStorage {
 /** AES-256-GCM mit einem nicht exportierbaren Schluessel im Android-Keystore. */
 class KeystoreKeyWrapper(private val alias: String = "aos_signer_wrap") : KeyWrapper {
 
-    private fun key(): SecretKey {
+    private fun key(create: Boolean): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(alias, null) as? SecretKey)?.let { return it }
+        // Beim Entpacken nie still einen neuen Schluessel anlegen: der kann die alte Huelle nie oeffnen
+        if (!create) throw java.security.KeyStoreException("Keystore-Alias $alias fehlt")
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
             KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -77,13 +99,13 @@ class KeystoreKeyWrapper(private val alias: String = "aos_signer_wrap") : KeyWra
 
     override fun wrap(plain: ByteArray): ByteArray {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.ENCRYPT_MODE, key())
+        c.init(Cipher.ENCRYPT_MODE, key(create = true))
         return c.iv + c.doFinal(plain)          // IV ist 12 Byte lang
     }
 
     override fun unwrap(wrapped: ByteArray): ByteArray {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, wrapped, 0, IV_LEN))
+        c.init(Cipher.DECRYPT_MODE, key(create = false), GCMParameterSpec(128, wrapped, 0, IV_LEN))
         return c.doFinal(wrapped, IV_LEN, wrapped.size - IV_LEN)
     }
 

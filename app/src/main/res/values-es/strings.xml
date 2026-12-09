@@ -322,6 +322,7 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="stealth_dialog_error_title">Error</string>
     <string name="stealth_dialog_success_title">✓ Correcto</string>
     <string name="stealth_error_extract">Error al extraer el APK</string>
+    <string name="stealth_error_originals_incomplete">Los originales guardados están incompletos (el número no coincide con la app instalada). Se canceló para que los originales guardados no se sustituyan por la app instalada, que quizá ya esté parcheada.</string>
     <string name="stealth_error_install">Error al instalar el APK</string>
     <string name="stealth_error_patch">Error al parchear el manifiesto</string>
     <string name="stealth_error_restore">Error al restaurar</string>
@@ -349,6 +350,8 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="stealth_remove_launcher_icon">Ocultar icono del lanzador</string>
     <string name="stealth_require_vpn">Solo se puede ejecutar con una VPN activa (VPN necesaria)</string>
     <string name="stealth_restore">Restaurar</string>
+    <string name="restore_confirm_title">¿Restaurar la app original?</string>
+    <string name="restore_confirm_message">Se reinstalará la app original. Como su firma es distinta de la app parcheada, la app parcheada se desinstala primero y se perderán sus datos. Haz una copia de seguridad de los datos si los necesitas.</string>
     <string name="stealth_restore_success">App original restaurada</string>
     <string name="stealth_secure_snapshot">Ocultar el contenido en el historial (incógnito, como las apps bancarias)</string>
     <string name="stealth_signature_hint">Importante: la app se volverá a firmar. Si ya está instalada, primero hay que desinstalar el original (se perderán sus datos).</string>

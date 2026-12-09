@@ -268,26 +268,28 @@ class StealthPatchService : Service() {
                 }
                 else -> {
                     val workDir = StealthStealer.workDir(this, pkg)
-                    // Bereits extrahierte Originale (base + Splits) NUR wiederverwenden,
-                    // wenn die Anzahl zur aktuellen pm-path-Anzahl passt — sonst ist die
-                    // Extraktion veraltet (z.B. vorher ohne Splits extrahiert, App ist
-                    // jetzt ein Bundle; realer Fall 08/2026: Klon kam ohne Splits an).
-                    // Auflösung: dauerhafter Ort (filesDir) zuerst, sonst Legacy-Cache.
-                    val expectedCount = pmPathCount(pkg, backend)
+                    // Bereits gesicherte Originale (base + Splits) nur nutzen, wenn die Anzahl
+                    // zur aktuellen pm-path-Anzahl passt (realer Fall 08/2026: Klon kam ohne
+                    // Splits an). Passt sie nicht, wird abgebrochen - NICHT neu extrahiert: die
+                    // installierte App kann schon die gepatchte sein und wuerde sonst die echten
+                    // Originale ersetzen. Auflösung: dauerhafter Ort (filesDir) zuerst, sonst Legacy-Cache.
                     var originals = stealer.resolveOriginals(pkg, workDir)
-                    val ok = if (originals != null && originals.size == expectedCount) {
-                        stealer.progressListener?.invoke(StealthPhase.EXTRACT, 100)
-                        workDir.mkdirs() // fehlt, wenn Originale aus filesDir kommen
-                        true
-                    } else {
-                        stealer.extractApk(pkg, workDir) != null
-                    }
-                    if (!ok) {
-                        finish(false, getString(R.string.stealth_error_extract))
-                        return
-                    }
-                    if (originals == null || originals.size != expectedCount) {
-                        originals = originalApks(workDir)
+                    when (StealthStealer.planOriginals(originals, backend, pkg)) {
+                        StealthStealer.OriginalsPlan.USE -> {
+                            stealer.progressListener?.invoke(StealthPhase.EXTRACT, 100)
+                            workDir.mkdirs() // fehlt, wenn Originale aus filesDir kommen
+                        }
+                        StealthStealer.OriginalsPlan.EXTRACT -> {
+                            if (stealer.extractApk(pkg, workDir) == null) {
+                                finish(false, getString(R.string.stealth_error_extract))
+                                return
+                            }
+                            originals = originalApks(workDir)
+                        }
+                        StealthStealer.OriginalsPlan.INCOMPLETE -> {
+                            finish(false, getString(R.string.stealth_error_originals_incomplete) + backupNote(stealer, pkg, workDir))
+                            return
+                        }
                     }
                     if (originals == null) {
                         finish(false, getString(R.string.stealth_error_extract))
@@ -504,17 +506,6 @@ class StealthPatchService : Service() {
             !r.started -> true to getString(R.string.probe_no_process)
             else -> true to getString(R.string.probe_ok, PROBE_MILLIS / 1000)
         }
-    }
-
-    /**
-     * Anzahl der installierten APK-Dateien der Ziel-App (`pm path`-Zeilen).
-     * 1 = normale App, >1 = App-Bundle mit Splits. -1 bei Fehler.
-     */
-    private fun pmPathCount(pkg: String, backend: de.minipc.appopsshizuku.shizuku.ShellBackend): Int {
-        val r = runCatching { backend.exec("pm", "path", pkg) }.getOrNull()
-            ?: return -1
-        if (r.exitCode != 0) return -1
-        return r.stdout.lines().count { it.trim().startsWith("package:") }
     }
 
     /**

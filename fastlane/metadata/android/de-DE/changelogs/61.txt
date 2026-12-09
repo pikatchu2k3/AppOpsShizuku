@@ -1,0 +1,4 @@
+- Übersichtlichere App-Seiten: Erklärtexte stecken hinter einem kleinen Info-Kreis neben der Einstellung
+- Berechtigungsliste zeigt lesbare Modi statt allow/deny/ignore und einen farbigen Rahmen je Zustand
+- Neu: Einstellungen → Erscheinungsbild: System / Hell / Dunkel
+- Behoben: Reiter der Detailseite brechen nicht mehr in zwei Zeilen um

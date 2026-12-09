@@ -196,7 +196,7 @@ export ANDROID_HOME=/path/to/android-sdk     # or sdk.dir in local.properties
 ./gradlew :app:assembleFullDebug             # or :app:assembleLiteDebug
 ```
 
-JDK 17 or newer is enough (the project targets Java 17); no machine-specific paths are needed. The APK ends up in `app/build/outputs/apk/<edition>/debug/`. Tests: `./gradlew :app:testFullDebugUnitTest :app:testLiteDebugUnitTest`, lint: `:app:lintFullDebug :app:lintLiteDebug`. `./gradlew :app:assembleRelease` builds unsigned release APKs (what F-Droid builds). Optional R8 shrinking: `-Pminify=true` (not verified on a device, off by default). `scripts/release.sh` builds, tests, checks the signature and publishes a GitHub release (maintainer use; reads `ANDROID_HOME`, optional `ARTIFACT_DIR`).
+JDK 17 or newer is enough (the project targets Java 17); no machine-specific paths are needed (the unit tests also find `aapt2` and `android.jar` through `ANDROID_HOME` or `sdk.dir`). The APK ends up in `app/build/outputs/apk/<edition>/debug/`. Tests: `./gradlew :app:testFullDebugUnitTest :app:testLiteDebugUnitTest`, lint: `:app:lintFullDebug :app:lintLiteDebug`. `./gradlew :app:assembleRelease` builds unsigned release APKs (what F-Droid builds). Optional R8 shrinking: `-Pminify=true` (not verified on a device, off by default). `scripts/release.sh` builds, tests, checks the signature and publishes a GitHub release (maintainer use; reads `ANDROID_HOME`, optional `ARTIFACT_DIR`).
 
 The repository contains **no prebuilt binaries** (only the standard Gradle wrapper). The calculator vault is part of the app itself; no companion app is needed or bundled. Apps that were set up with the former external vault app (`de.minipc.calcyou`) must be re-added: *Restore*, then patch again with the calculator option.
 
