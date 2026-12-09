@@ -65,6 +65,8 @@ class MainActivity : AppCompatActivity() {
         private const val PREFS_BACKUP = "backup_status"
         private const val KEY_BACKUP_TEXT = "text"
         private const val KEY_BACKUP_ERROR = "error"
+        private const val PREFS_UI = "ui"
+        private const val KEY_SHOW_ALL_APPS = "show_all_apps"
 
         const val SORT_NAME = 0
         const val SORT_INSTALL = 1
@@ -107,6 +109,9 @@ class MainActivity : AppCompatActivity() {
     private var query = ""
     private var filterMode = FILTER_ALL
 
+    /** Auch Pakete ohne Launcher-Icon (Systemdienste, Provider) in der Liste zeigen. */
+    private var showAllApps = false
+
     /** Cache: Paketname -> hat mind. eine blockierte Op (ignore/deny auf UID-Ebene) */
 
     /** Cache: Paketname -> Kartenfarbe (Icon-Analyse nur einmal je App). */
@@ -128,6 +133,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         DesignSettings.applyDynamicColorsIfEnabled(this)
         setContentView(R.layout.activity_main)
+        showAllApps = getSharedPreferences(PREFS_UI, MODE_PRIVATE).getBoolean(KEY_SHOW_ALL_APPS, false)
 
         // Edge-to-Edge: der Sternenhimmel laeuft hinter die Systemleisten; Inhalt und die
         // schwebende Navigation bekommen die Abstaende, damit nichts verdeckt wird.
@@ -359,11 +365,21 @@ class MainActivity : AppCompatActivity() {
         }
         m.setGroupCheckable(filterGroup, true, true)
         m.add(3, 300, 20, R.string.btn_refresh)
+        m.add(4, 400, 30, R.string.menu_show_all_apps).apply {
+            isCheckable = true
+            isChecked = showAllApps
+        }
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 in 100..199 -> { sortMode = item.itemId - 100; applyFilterAndSort() }
                 in 200..299 -> setFilter(item.itemId - 200)
                 300 -> loadApps(force = true)
+                400 -> {
+                    showAllApps = !showAllApps
+                    getSharedPreferences(PREFS_UI, MODE_PRIVATE).edit()
+                        .putBoolean(KEY_SHOW_ALL_APPS, showAllApps).apply()
+                    loadApps(force = true)
+                }
             }
             true
         }
@@ -710,6 +726,7 @@ class MainActivity : AppCompatActivity() {
         UserRemovalManager.removedApps(this).map { it.packageName }.sorted(),
         de.minipc.appopsshizuku.appops.HiddenStore(this).all().sorted(),
         getSharedPreferences("stealth", MODE_PRIVATE).all.filterValues { it == true }.keys.sorted(),
+        showAllApps,
         manager.isConnected && manager.hasPermission
     ).hashCode()
 
@@ -774,6 +791,24 @@ class MainActivity : AppCompatActivity() {
                     // Zeiten nicht verfuegbar -> 0
                 }
                 loaded.add(AppItem(pkg, label, icon, firstInstall, lastUpdate))
+            }
+
+            // optional: alle installierten Pakete, auch ohne Launcher-Icon (Systemdienste, Provider)
+            if (showAllApps) {
+                val installed = runCatching {
+                    pm.getInstalledPackages(PackageManager.MATCH_DISABLED_COMPONENTS)
+                }.getOrDefault(emptyList())
+                for (pi in installed) {
+                    val pkg = pi.packageName
+                    val ai = pi.applicationInfo ?: continue
+                    if (!ai.enabled) continue // deaktivierte Apps kommen unten mit eigenem Label
+                    if (ai.isResourceOverlay) continue // Theme-Overlays sind keine Apps
+                    if (pkg == packageName || !seen.add(pkg)) continue
+                    val label = runCatching { ai.loadLabel(pm).toString() }.getOrDefault(pkg)
+                    val icon = cachedIcon(pm, pkg)
+                        ?: resources.getDrawable(android.R.drawable.sym_def_app_icon, null)
+                    loaded.add(AppItem(pkg, label, icon, pi.firstInstallTime, pi.lastUpdateTime))
+                }
             }
 
             // Deaktivierte Apps nachladen (re-aktivierbar) — via Shell pm list packages -d

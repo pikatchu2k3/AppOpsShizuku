@@ -1,37 +1,37 @@
 ### English
 
-**App Ops Shizuku 1.24.2** — safety first.
+**App Ops Shizuku 1.24.3** — every package, if you want it.
 
-**Restoring can no longer surprise you**
+**Show all apps**
 
-- "Restore" now asks before it starts. The dialog says plainly that the patched app is uninstalled when the signature differs — and that its app data goes with it.
-- The signing key is no longer thrown away when it cannot be read. Unreadable files are set aside as `*.unlesbar-<timestamp>` and read a second time, so a short keystore hiccup no longer costs the identity that all patched apps and clones depend on.
-- Saved original APKs are swapped in atomically. If the saved set no longer matches the installed app, patching stops with a clear message instead of overwriting the originals with an app that may already be patched.
+- The app list used to come from launcher icons only, so system services and packages without an icon never appeared.
+- The sort/filter menu now has "Show all apps (incl. system)" with a checkmark. The choice is remembered across restarts.
+- Deactivated apps are still added through Shizuku and keep their own label; theme overlays (e.g. cutout emulation) are skipped because they are not apps you can control.
 
-**Verification you can check**
+**Notes**
 
-- The unit tests no longer depend on one machine: `aapt2` and `android.jar` are resolved through `ANDROID_HOME`. Five tests that used to exit silently now run with real assertions.
-- 546 tests per edition, 0 failures, 0 skipped. The CI is green for the first time — including lint, the unsigned release build, the "no prebuilt binaries" check and the "location permission only in full" check.
+- Shizuku still has to be connected for anything that changes state; the list itself works without it.
+- No new permissions, no network access.
 
-Updatable over 1.24.1 (versionCode 61).
+Updatable over 1.24.2 (versionCode 62).
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest
 
 ### Deutsch
 
-**App Ops Shizuku 1.24.2** — Sicherheit vor Bequemlichkeit.
+**App Ops Shizuku 1.24.3** — alle Pakete, wenn du sie sehen willst.
 
-**Wiederherstellen überrascht nicht mehr**
+**Alle Apps anzeigen**
 
-- „Wiederherstellen" fragt jetzt vorher nach. Der Dialog sagt klar, dass die gepatchte App bei abweichender Signatur deinstalliert wird — samt ihrer App-Daten.
-- Der Signaturschlüssel wird nicht mehr weggeworfen, wenn er nicht lesbar ist. Unlesbare Dateien werden als `*.unlesbar-<Zeitstempel>` beiseitegelegt und ein zweites Mal gelesen; ein kurzer Aussetzer des Schlüsselspeichers kostet damit nicht mehr die Identität, an der alle gepatchten Apps und Klone hängen.
-- Gesicherte Original-APKs werden atomar getauscht. Passt der gesicherte Satz nicht mehr zur installierten App, bricht das Patchen mit klarer Meldung ab, statt die Originale durch eine womöglich schon gepatchte App zu ersetzen.
+- Die App-Liste kam bisher nur aus Launcher-Symbolen. Systemdienste und Pakete ohne Symbol fehlten deshalb grundsätzlich.
+- Im Menü „Sortieren und filtern" gibt es jetzt „Alle Apps anzeigen (inkl. System)" mit Haken. Die Auswahl bleibt über Neustarts erhalten.
+- Deaktivierte Apps kommen weiterhin über Shizuku dazu und tragen ihr eigenes Label; Theme-Overlays (z. B. Cutout-Emulation) werden übersprungen, weil sie keine steuerbaren Apps sind.
 
-**Prüfbar statt behauptet**
+**Hinweise**
 
-- Die Tests hängen nicht mehr an einem Rechner: `aapt2` und `android.jar` werden über `ANDROID_HOME` gefunden. Fünf Tests, die vorher still ausgestiegen sind, prüfen jetzt wirklich etwas.
-- 546 Tests je Variante, 0 Fehler, 0 übersprungen. Die CI ist zum ersten Mal grün — inklusive Lint, unsigniertem Release-Build, Binärdatei-Prüfung und der Prüfung „Standort nur in full".
+- Für alles, was Zustand ändert, muss Shizuku verbunden sein; die Liste selbst funktioniert auch ohne.
+- Keine neuen Berechtigungen, kein Netzzugriff.
 
-Aktualisierbar über 1.24.1 (versionCode 61).
+Update über 1.24.2 (versionCode 62) möglich.
 
 Download: https://github.com/pikatchu2k3/AppOpsShizuku/releases/latest

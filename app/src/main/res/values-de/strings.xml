@@ -7,6 +7,7 @@
     <string name="btn_check">Prüfen</string>
     <string name="btn_restore_all">Alle auf Standard</string>
     <string name="btn_refresh">Aktualisieren</string>
+    <string name="menu_show_all_apps">Alle Apps anzeigen (inkl. System)</string>
     <string name="category_special">Spezialzugriff</string>
     <string name="import_preview_apply">Importieren</string>
     <string name="import_preview_dropped">%1$d ungültige oder geschützte Einträge wurden verworfen.</string>

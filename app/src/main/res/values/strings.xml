@@ -83,6 +83,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_open_components">Open components &amp; camouflage</string>
     <string name="btn_refresh">Refresh</string>
+    <string name="menu_show_all_apps">Show all apps (incl. system)</string>
     <string name="btn_restore_all">All to default</string>
     <string name="btn_retry">Check again</string>
     <string name="category_account_activity">Account &amp; activity</string>
