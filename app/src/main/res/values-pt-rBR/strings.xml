@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">Erro</string>
     <string name="stealth_dialog_success_title">✓ Sucesso</string>
     <string name="stealth_error_extract">Erro ao extrair o APK</string>
+    <string name="stealth_error_originals_incomplete">Os originais salvos estão incompletos (a quantidade não corresponde ao app instalado). Cancelado para que os originais salvos não sejam substituídos pelo app instalado, possivelmente já modificado.</string>
     <string name="stealth_error_install">Erro ao instalar o APK</string>
     <string name="stealth_error_patch">Erro ao aplicar patch no manifesto</string>
     <string name="stealth_error_restore">Erro ao restaurar</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">Ocultar ícone do launcher</string>
     <string name="stealth_require_vpn">Só executável com VPN ativa (VPN necessária)</string>
     <string name="stealth_restore">Restaurar</string>
+    <string name="restore_confirm_title">Restaurar o app original?</string>
+    <string name="restore_confirm_message">O app original será reinstalado. Como a assinatura dele é diferente da do app modificado, o app modificado é desinstalado antes — os dados dele serão perdidos. Faça backup dos dados antes, se precisar deles.</string>
     <string name="stealth_restore_success">App original restaurado</string>
     <string name="stealth_secure_snapshot">Ocultar conteúdo no histórico (modo anônimo, como apps bancários)</string>
     <string name="stealth_signature_hint">Importante: o app será reassinado. Se ele já estiver instalado, o original precisa ser desinstalado antes (os dados do app serão perdidos).</string>

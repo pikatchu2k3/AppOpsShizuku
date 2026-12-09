@@ -59,6 +59,9 @@ enum class StealthPhase {
  */
 class StealthStealer(private val backend: ShellBackend, private val appContext: Context) {
 
+    /** Was vor dem Patch mit den Originalen passiert. */
+    enum class OriginalsPlan { USE, EXTRACT, INCOMPLETE }
+
     companion object {
         private const val TAG = "StealthStealer"
         private const val TMP_PREFIX = "/data/local/tmp/stealth_"
@@ -90,6 +93,57 @@ class StealthStealer(private val backend: ShellBackend, private val appContext: 
          */
         fun preservedDir(context: android.content.Context, packageName: String): File =
             File(context.filesDir, "stealth_$packageName")
+
+        /**
+         * Vorhandene Originale (filesDir oder Legacy-Cache) werden NIE durch eine Extraktion ersetzt:
+         * beim In-place-Patch ist die installierte App schon die gepatchte, ihre Extraktion waere kein
+         * Original mehr. Passt ihre Anzahl nicht zu `pm path`, wird abgebrochen statt neu extrahiert.
+         */
+        fun planOriginals(existing: List<File>?, backend: ShellBackend, pkg: String): OriginalsPlan = when {
+            existing == null -> OriginalsPlan.EXTRACT
+            existing.size == pmPathCount(backend, pkg) -> OriginalsPlan.USE
+            else -> OriginalsPlan.INCOMPLETE
+        }
+
+        /** Anzahl APKs laut `pm path` (base + Splits), -1 wenn nicht ermittelbar. */
+        fun pmPathCount(backend: ShellBackend, pkg: String): Int {
+            val r = runCatching { backend.exec("pm", "path", pkg) }.getOrNull() ?: return -1
+            if (r.exitCode != 0) return -1
+            return r.stdout.lines().count { it.trim().startsWith("package:") }
+        }
+
+        /**
+         * Originale atomar nach [targetDir] sichern: erst vollstaendig in `<target>.neu` kopieren, dann
+         * tauschen. Scheitert das Kopieren, bleibt der alte Satz in [targetDir] unangetastet.
+         */
+        fun replaceOriginals(originals: List<File>, targetDir: File): Result<Unit> = runCatching {
+            val parent = targetDir.absoluteFile.parentFile
+            val neu = File(parent, targetDir.name + ".neu")
+            val alt = File(parent, targetDir.name + ".alt")
+            recoverInterrupted(targetDir)
+            neu.deleteRecursively()
+            try {
+                check(neu.mkdirs()) { "Temp-Ordner ${neu.name} nicht anlegbar" }
+                originals.forEach { it.copyTo(File(neu, it.name)) }
+            } catch (e: Exception) {
+                neu.deleteRecursively()
+                throw e
+            }
+            alt.deleteRecursively()
+            if (targetDir.exists()) check(targetDir.renameTo(alt)) { "Alter Satz nicht beiseitezulegen" }
+            if (!neu.renameTo(targetDir)) {
+                alt.renameTo(targetDir)
+                neu.deleteRecursively()
+                error("Neuer Satz nicht einzusetzen")
+            }
+            alt.deleteRecursively()
+        }
+
+        /** Abbruch genau zwischen den zwei Umbenennungen: alten Satz zurueckholen. */
+        fun recoverInterrupted(targetDir: File) {
+            val alt = File(targetDir.absoluteFile.parentFile, targetDir.name + ".alt")
+            if (!targetDir.exists() && alt.isDirectory) alt.renameTo(targetDir)
+        }
     }
 
     /**
@@ -243,7 +297,7 @@ class StealthStealer(private val backend: ShellBackend, private val appContext: 
      * Wird nach erfolgreichem Patch per [relocateOriginals] dorthin verschoben.
      */
     fun preservedOriginals(pkg: String): List<File>? =
-        collectOriginals(preservedDir(appContext, pkg))
+        preservedDir(appContext, pkg).let { recoverInterrupted(it); collectOriginals(it) }
 
     /**
      * Originale auflösen: bevorzugt dauerhafter Ort (filesDir, neuer Speicherort),
@@ -263,35 +317,15 @@ class StealthStealer(private val backend: ShellBackend, private val appContext: 
      */
     fun relocateOriginals(workDir: File, pkg: String): Boolean {
         val originals = collectOriginals(workDir) ?: return false
-        return try {
-            val targetDir = preservedDir(appContext, pkg)
-            targetDir.mkdirs()
-            // Veraltete Ziel-Dateien (z.B. ältere Splits) ersetzen
-            targetDir.listFiles()?.forEach { it.delete() }
-            var moved = true
-            for (f in originals) {
-                val dest = File(targetDir, f.name)
-                if (!f.renameTo(dest)) {
-                    moved = try {
-                        f.copyTo(dest, overwrite = true)
-                        f.delete()
-                        true
-                    } catch (e: Exception) {
-                        ErrorLog.e(TAG, "relocateOriginals: Kopie von ${f.name} fehlgeschlagen", e)
-                        false
-                    }
-                }
-                if (!moved) break
-            }
-            if (!moved) return false
-            // Rest im Arbeitsordner sind Einweg-Artefakte (repacked/signed/Splits)
-            workDir.listFiles()?.forEach { it.delete() }
-            workDir.delete()
-            true
-        } catch (e: Exception) {
-            ErrorLog.e(TAG, "relocateOriginals fehlgeschlagen", e)
-            false
+        // Veraltete Ziel-Dateien (z.B. ältere Splits) werden erst nach vollständiger Kopie ersetzt
+        replaceOriginals(originals, preservedDir(appContext, pkg)).onFailure {
+            ErrorLog.e(TAG, "relocateOriginals fehlgeschlagen (alter Satz bleibt)", it)
+            return false
         }
+        // Rest im Arbeitsordner sind Einweg-Artefakte (repacked/signed/Splits)
+        workDir.listFiles()?.forEach { it.delete() }
+        workDir.delete()
+        return true
     }
 
     /**

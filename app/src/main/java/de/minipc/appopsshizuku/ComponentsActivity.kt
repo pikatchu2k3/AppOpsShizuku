@@ -649,7 +649,15 @@ class ComponentsActivity : AppCompatActivity() {
                 findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch).isChecked
             stealthApply(removeIcon, vaultCalc)
         }
-        restoreBtn.setOnClickListener { stealthRestore() }
+        restoreBtn.setOnClickListener {
+            // Gleiche Rueckfrage wie StealthFragment: Restore kann die gepatchte App samt Daten deinstallieren
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.restore_confirm_title)
+                .setMessage(R.string.restore_confirm_message)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton(R.string.stealth_restore) { _, _ -> stealthRestore() }
+                .show()
+        }
 
         // Vault-Switch: PIN-Feld nur zeigen, wenn Vault aktiv
         val vaultSwitch = findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch)

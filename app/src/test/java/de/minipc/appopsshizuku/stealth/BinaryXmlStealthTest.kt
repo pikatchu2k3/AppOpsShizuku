@@ -3,92 +3,56 @@ package de.minipc.appopsshizuku.stealth
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
 
 /**
  * Verifiziert die Stealth-AXML-Surgery mit aapt2 (echter Android-Toolchain-Parser):
- * Das FOSS-Browser-Manifest wird gepatcht und per `aapt2 dump xmltree` geprueft,
- * ob excludeFromRecents=true in der Launcher-Activity steht bzw. die
- * LAUNCHER-Kategorie entfernt wurde.
+ * Das Manifest der Fixture-APK ([BinaryXmlTestData.fixtureApk]) wird gepatcht und per
+ * `aapt2 dump xmltree` geprueft, ob excludeFromRecents=true in der Launcher-Activity steht
+ * bzw. die LAUNCHER-Kategorie entfernt wurde.
  */
 class BinaryXmlStealthTest {
 
-    private val fossApk = File("/tmp/foss_original.apk")
-    private val aapt2 = "/opt/android-sdk/build-tools/35.0.0/aapt2"
-
-    private fun manifestFromApk(apk: File): ByteArray =
-        ZipFile(apk).use { zf ->
-            zf.getInputStream(zf.getEntry("AndroidManifest.xml")).use { it.readBytes() }
+    private val original: ByteArray by lazy {
+        val apk = BinaryXmlTestData.fixtureApk()
+        try {
+            java.util.zip.ZipFile(apk).use { zf -> zf.getInputStream(zf.getEntry("AndroidManifest.xml")).readBytes() }
+        } finally {
+            apk.delete()
         }
-
-    private fun aapt2Dump(manifest: ByteArray): String {
-        val tmpZip = File.createTempFile("manifest_test", ".apk")
-        ZipOutputStream(tmpZip.outputStream()).use { zos ->
-            zos.putNextEntry(ZipEntry("AndroidManifest.xml"))
-            zos.write(manifest)
-            zos.closeEntry()
-        }
-        val proc = ProcessBuilder(
-            aapt2, "dump", "xmltree", tmpZip.absolutePath, "--file", "AndroidManifest.xml"
-        ).redirectErrorStream(true).start()
-        val out = proc.inputStream.bufferedReader().readText()
-        proc.waitFor()
-        tmpZip.delete()
-        return out
     }
 
+    private fun isExcludeTrue(dump: String) =
+        dump.contains("excludeFromRecents(0x01010017)=(Boolean) true") ||
+            dump.contains("excludeFromRecents(0x01010017)=(Boolean) 0x1") ||
+            dump.contains("excludeFromRecents(0x01010017)=true")
+
     @Test
-    fun setExcludeFromRecents_patziertFossManifestKorrekt() {
-        if (!fossApk.exists()) { println("SKIP: /tmp/foss_original.apk fehlt"); return }
-        val original = manifestFromApk(fossApk)
+    fun setExcludeFromRecents_patchtManifestKorrekt() {
+        val vorher = BinaryXmlTestData.xmltree(original)
+        assertFalse("ungepatcht ohne excludeFromRecents", vorher.contains("excludeFromRecents"))
+
         val patched = BinaryXml.setExcludeFromRecents(original)
         assertFalse("Manifest muss sich aendern", patched.contentEquals(original))
-        File("/tmp/original_manifest.axml").writeBytes(original)
-        File("/tmp/patched_manifest.axml").writeBytes(patched)
-        println("original=${original.size} patched=${patched.size}")
-
-        val dump = aapt2Dump(patched)
-        println("--- aapt2 dump (activity/excludeFromRecents-Zeilen) ---")
-        println(dump.lines().filter {
-            it.contains("activity") || it.contains("excludeFromRecents") ||
-                it.contains("MAIN") || it.contains("LAUNCHER")
-        }.joinToString("\n"))
-
-        assertTrue("excludeFromRecents muss im Manifest stehen", dump.contains("excludeFromRecents"))
-        assertTrue(
-            "excludeFromRecents muss true sein (Boolean, echte ID 0x01010017)",
-            dump.contains("excludeFromRecents(0x01010017)=(Boolean) true") ||
-                dump.contains("excludeFromRecents(0x01010017)=(Boolean) 0x1") ||
-                dump.contains("excludeFromRecents(0x01010017)=true")
-        )
-        // Launcher-Kategorie muss noch da sein (nur excludeFromRecents gepatcht)
+        val dump = BinaryXmlTestData.xmltree(patched)
+        assertTrue("excludeFromRecents muss true sein (Boolean, echte ID 0x01010017):\n$dump", isExcludeTrue(dump))
+        // Nur excludeFromRecents gepatcht: Launcher-Kategorie und Permissions bleiben
         assertTrue("LAUNCHER-Kategorie bleibt erhalten", dump.contains("android.intent.category.LAUNCHER"))
+        assertTrue("Permissions bleiben", dump.contains("android.permission.CAMERA"))
     }
 
     @Test
     fun removeCategoryLauncher_entferntLauncherKategorie() {
-        if (!fossApk.exists()) { println("SKIP: /tmp/foss_original.apk fehlt"); return }
-        val original = manifestFromApk(fossApk)
-        val patched = BinaryXml.removeCategoryLauncher(original)
-        val dump = aapt2Dump(patched)
-        assertFalse(
-            "LAUNCHER-Kategorie muss entfernt sein",
-            dump.contains("android.intent.category.LAUNCHER")
-        )
+        assertTrue(BinaryXmlTestData.xmltree(original).contains("android.intent.category.LAUNCHER"))
+        val dump = BinaryXmlTestData.xmltree(BinaryXml.removeCategoryLauncher(original))
+        assertFalse("LAUNCHER-Kategorie muss entfernt sein", dump.contains("android.intent.category.LAUNCHER"))
+        assertTrue("MAIN-Action bleibt", dump.contains("android.intent.action.MAIN"))
     }
 
     @Test
     fun beidePatches_kombinierbar() {
-        if (!fossApk.exists()) { println("SKIP: /tmp/foss_original.apk fehlt"); return }
-        val original = manifestFromApk(fossApk)
-        var patched = BinaryXml.setExcludeFromRecents(original)
-        patched = BinaryXml.removeCategoryLauncher(patched)
-        val dump = aapt2Dump(patched)
-        assertTrue("excludeFromRecents gesetzt", dump.contains("excludeFromRecents"))
+        val patched = BinaryXml.removeCategoryLauncher(BinaryXml.setExcludeFromRecents(original))
+        val dump = BinaryXmlTestData.xmltree(patched)
+        assertTrue("excludeFromRecents gesetzt", isExcludeTrue(dump))
         assertFalse("LAUNCHER-Kategorie entfernt", dump.contains("android.intent.category.LAUNCHER"))
-        println("--- kombiniertes Manifest ok ---")
     }
 }

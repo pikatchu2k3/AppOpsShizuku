@@ -218,11 +218,7 @@ class CloneRewriterTest {
         // in eine Mini-APK und parst sie — wirft bei korruptem XML.
         // Auf dem Emulator real getroffen: "Corrupt XML binary file" trotz
         // grünem apksig-JVM-Test — der native Parser ist strenger!
-        val aapt2 = listOf(
-            "/opt/android-sdk/build-tools/35.0.0/aapt2",
-            "/opt/android-sdk/build-tools/34.0.0/aapt2"
-        ).firstOrNull { File(it).exists() }
-        assertTrue("aapt2 muss vorhanden sein", aapt2 != null)
+        val aapt2 = BinaryXmlTestData.aapt2
         val manifest = javaClass.classLoader
             ?.getResourceAsStream("manifests/spooftest_manifest.xml")
             ?.use { it.readBytes() }
@@ -259,11 +255,7 @@ class CloneRewriterTest {
     fun setApplicationLabelEchtesManifest() {
         // User-Fall 08/2026: Klon mit eigenem Namen ("test.stealth") — das Label
         // muss auf "test" gesetzt werden, sonst heißen Original + Klon gleich.
-        val aapt2 = listOf(
-            "/opt/android-sdk/build-tools/35.0.0/aapt2",
-            "/opt/android-sdk/build-tools/34.0.0/aapt2"
-        ).firstOrNull { File(it).exists() }
-        assertTrue("aapt2 muss vorhanden sein", aapt2 != null)
+        val aapt2 = BinaryXmlTestData.aapt2
         val manifest = javaClass.classLoader
             ?.getResourceAsStream("manifests/foss_manifest.xml")
             ?.use { it.readBytes() }

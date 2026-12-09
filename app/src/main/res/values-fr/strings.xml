@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">Erreur</string>
     <string name="stealth_dialog_success_title">✓ Réussi</string>
     <string name="stealth_error_extract">Erreur lors de l’extraction de l’APK</string>
+    <string name="stealth_error_originals_incomplete">Les originaux sauvegardés sont incomplets (le nombre ne correspond pas à l\'app installée). Opération annulée pour que les originaux sauvegardés ne soient pas remplacés par l\'app installée, peut-être déjà modifiée.</string>
     <string name="stealth_error_install">Erreur lors de l’installation de l’APK</string>
     <string name="stealth_error_patch">Erreur lors du patch du manifeste</string>
     <string name="stealth_error_restore">Erreur lors de la restauration</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">Masquer l’icône du lanceur</string>
     <string name="stealth_require_vpn">Exécutable uniquement avec un VPN actif (VPN requis)</string>
     <string name="stealth_restore">Restaurer</string>
+    <string name="restore_confirm_title">Restaurer l\'app d\'origine ?</string>
+    <string name="restore_confirm_message">L\'app d\'origine va être réinstallée. Sa signature étant différente de celle de l\'app modifiée, celle-ci est d\'abord désinstallée — ses données seront perdues. Sauvegardez les données au préalable si vous en avez besoin.</string>
     <string name="stealth_restore_success">Application d’origine restaurée</string>
     <string name="stealth_secure_snapshot">Masquer le contenu dans l’historique (mode incognito, comme les applications bancaires)</string>
     <string name="stealth_signature_hint">Important : l’application sera resignée. Si elle est déjà installée, l’original doit d’abord être désinstallé (les données de l’application seront perdues).</string>

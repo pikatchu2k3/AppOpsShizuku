@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">त्रुटि</string>
     <string name="stealth_dialog_success_title">✓ सफल</string>
     <string name="stealth_error_extract">APK निकालने में त्रुटि</string>
+    <string name="stealth_error_originals_incomplete">सहेजी गई मूल फ़ाइलें अधूरी हैं (संख्या इंस्टॉल ऐप से मेल नहीं खाती)। रोक दिया गया ताकि सहेजी गई मूल फ़ाइलें इंस्टॉल — शायद पहले से पैच किए गए — ऐप से न बदलें।</string>
     <string name="stealth_error_install">APK इंस्टॉल करने में त्रुटि</string>
     <string name="stealth_error_patch">मैनिफ़ेस्ट पैच करने में त्रुटि</string>
     <string name="stealth_error_restore">पुनर्स्थापित करने में त्रुटि</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">लॉन्चर आइकन छिपाएँ</string>
     <string name="stealth_require_vpn">केवल सक्रिय VPN के साथ चलने योग्य (VPN आवश्यक)</string>
     <string name="stealth_restore">पुनर्स्थापित करें</string>
+    <string name="restore_confirm_title">मूल ऐप पुनर्स्थापित करें?</string>
+    <string name="restore_confirm_message">मूल ऐप फिर से इंस्टॉल किया जाएगा। इसका हस्ताक्षर पैच किए गए ऐप से अलग है, इसलिए पैच किया गया ऐप पहले अनइंस्टॉल होगा — उसका ऐप डेटा खो जाएगा। ज़रूरत हो तो पहले डेटा का बैकअप लें।</string>
     <string name="stealth_restore_success">मूल ऐप पुनर्स्थापित हुआ</string>
     <string name="stealth_secure_snapshot">इतिहास में सामग्री धुंधली करें (incognito, बैंकिंग ऐप्स की तरह)</string>
     <string name="stealth_signature_hint">महत्वपूर्ण: ऐप फिर से साइन किया जाएगा। यदि ऐप पहले से इंस्टॉल है, तो पहले मूल को हटाना होगा (ऐप डेटा खो जाएगा)।</string>

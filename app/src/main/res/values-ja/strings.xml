@@ -320,6 +320,7 @@
     <string name="stealth_dialog_error_title">エラー</string>
     <string name="stealth_dialog_success_title">✓ 成功</string>
     <string name="stealth_error_extract">APK の展開エラー</string>
+    <string name="stealth_error_originals_incomplete">保存済みの元ファイルが不完全です（インストール済みアプリと数が一致しません）。保存済みの元ファイルがインストール済み（パッチ済みの可能性あり）のアプリで置き換えられないよう中止しました。</string>
     <string name="stealth_error_install">APK のインストールエラー</string>
     <string name="stealth_error_patch">マニフェストのパッチ適用エラー</string>
     <string name="stealth_error_restore">復元エラー</string>
@@ -347,6 +348,8 @@
     <string name="stealth_remove_launcher_icon">ランチャーアイコンを非表示</string>
     <string name="stealth_require_vpn">有効な VPN がある場合にのみ実行できます(VPN 必須)</string>
     <string name="stealth_restore">復元</string>
+    <string name="restore_confirm_title">元のアプリを復元しますか？</string>
+    <string name="restore_confirm_message">元のアプリを再インストールします。署名がパッチ済みアプリと異なるため、先にパッチ済みアプリがアンインストールされ、そのアプリデータは失われます。必要なデータは事前にバックアップしてください。</string>
     <string name="stealth_restore_success">元のアプリを復元しました</string>
     <string name="stealth_secure_snapshot">履歴でコンテンツを隠す(シークレットモード、銀行アプリと同様)</string>
     <string name="stealth_signature_hint">重要: アプリは再署名されます。すでにインストールされている場合は、先に元のアプリをアンインストールする必要があります(アプリのデータは失われます)。</string>

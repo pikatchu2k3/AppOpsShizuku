@@ -215,10 +215,13 @@
     <string name="stealth_label">%1$s (Stealth)</string>
     <string name="stealth_apply">Anwenden</string>
     <string name="stealth_restore">Wiederherstellen</string>
+    <string name="restore_confirm_title">Original-App wiederherstellen?</string>
+    <string name="restore_confirm_message">Die Original-App wird neu installiert. Weil ihre Signatur von der gepatchten App abweicht, wird die gepatchte App vorher deinstalliert — dabei gehen ihre App-Daten verloren. Sichere die Daten vorher, falls du sie brauchst.</string>
     <string name="stealth_signature_hint">Wichtig: Die App wird neu signiert. Bei bereits installierter App muss das Original zuerst deinstalliert werden (App-Daten gehen dabei verloren).</string>
     <string name="stealth_success">Stealth-Modus erfolgreich angewendet — Icon entfernt</string>
     <string name="stealth_restore_success">Original-App wiederhergestellt</string>
     <string name="stealth_error_extract">Fehler beim Extrahieren der APK</string>
+    <string name="stealth_error_originals_incomplete">Gesicherte Originale unvollständig (Anzahl passt nicht zur installierten App). Abgebrochen, damit die gesicherten Originale nicht durch die installierte – womöglich schon gepatchte – App ersetzt werden.</string>
     <string name="stealth_error_patch">Fehler beim Patchen des Manifests</string>
     <string name="stealth_error_sign">Fehler beim Signieren der APK</string>
     <string name="stealth_error_install">Fehler beim Installieren der APK</string>

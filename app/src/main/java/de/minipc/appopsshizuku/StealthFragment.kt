@@ -182,7 +182,7 @@ class StealthFragment : Fragment() {
                 root.findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch).isChecked
             stealthApply(removeIcon, vaultCalc)
         }
-        restoreBtn.setOnClickListener { stealthRestore() }
+        restoreBtn.setOnClickListener { confirmRestore() }
 
         // Vault-Switch: PIN-Feld nur zeigen, wenn Vault aktiv
         val vaultSwitch = root.findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch)
@@ -648,6 +648,16 @@ class StealthFragment : Fragment() {
     private fun markStealth(stealthy: Boolean) {
         requireContext().getSharedPreferences("stealth", android.content.Context.MODE_PRIVATE)
             .edit().putBoolean(packageName, stealthy).apply()
+    }
+
+    /** Restore deinstalliert bei Signaturkonflikt die gepatchte App (pm uninstall ohne -k) -> erst nachfragen. */
+    private fun confirmRestore() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.restore_confirm_title)
+            .setMessage(R.string.restore_confirm_message)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.stealth_restore) { _, _ -> stealthRestore() }
+            .show()
     }
 
     private fun stealthRestore() {

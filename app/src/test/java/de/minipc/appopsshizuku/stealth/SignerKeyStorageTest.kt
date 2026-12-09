@@ -76,6 +76,44 @@ class SignerKeyStorageTest {
         try { SignerKeyStorage.read(f, wrapper); fail() } catch (_: GeneralSecurityException) { }
     }
 
+    /** Keystore klemmt beim Entpacken: Dateien werden umbenannt, nicht geloescht - die Identitaet bleibt rettbar. */
+    @Test fun unlesbarerSchluesselWirdBeiseitegelegtNichtGeloescht() {
+        val key = tmp.newFile("apk_signer_key.der")
+        val cert = tmp.newFile("apk_signer_cert.der").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        SignerKeyStorage.write(key, secret, wrapper)
+        val kaputt = object : KeyWrapper {
+            override fun wrap(plain: ByteArray) = wrapper.wrap(plain)
+            override fun unwrap(wrapped: ByteArray): ByteArray = throw java.security.KeyStoreException("Alias fehlt")
+        }
+        var versuche = 0
+        val r = SignerKeyStorage.loadOrSetAside(listOf(key, cert), "20261209-120000") {
+            versuche++
+            SignerKeyStorage.read(key, kaputt)
+        }
+        assertTrue(r.isFailure)
+        assertTrue("zwei Leseversuche", versuche == 2)
+        assertFalse(key.exists()); assertFalse(cert.exists())
+        val keyAlt = java.io.File(tmp.root, "apk_signer_key.der.unlesbar-20261209-120000")
+        val certAlt = java.io.File(tmp.root, "apk_signer_cert.der.unlesbar-20261209-120000")
+        assertTrue(keyAlt.isFile); assertTrue(certAlt.isFile)
+        // Zweiter Aufruf mit funktionierendem Keystore: derselbe Schluessel wie vorher
+        val wieder = SignerKeyStorage.loadOrSetAside(listOf(keyAlt), "x") { SignerKeyStorage.read(keyAlt, wrapper) }
+        assertArrayEquals(secret, wieder.getOrThrow())
+        assertArrayEquals(byteArrayOf(1, 2, 3), certAlt.readBytes())
+    }
+
+    @Test fun zweiterVersuchRettetKurzenAussetzer() {
+        val key = tmp.newFile("key.der")
+        SignerKeyStorage.write(key, secret, wrapper)
+        var n = 0
+        val r = SignerKeyStorage.loadOrSetAside(listOf(key), "s") {
+            if (n++ == 0) throw java.security.KeyStoreException("kurz weg")
+            SignerKeyStorage.read(key, wrapper)
+        }
+        assertArrayEquals(secret, r.getOrThrow())
+        assertTrue(key.isFile)
+    }
+
     @Test fun schreibenLaesstKeineTempDateiZurueck() {
         val f = tmp.newFile("key.der")
         SignerKeyStorage.write(f, secret, wrapper)

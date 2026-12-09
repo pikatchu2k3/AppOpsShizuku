@@ -1,13 +1,29 @@
 ---
-Status: funktionsfähig (v1.12.5 — CLIPBOARD-CRASH GEFIXT + deny-WARNUNG, E2E-verifiziert Emulator)
-Datum: 2026-08-22
+Status: funktionsfähig (v1.24.2 / versionCode 62 — Restore-Rückfrage, Signaturschlüssel wird gerettet statt gelöscht, Originale atomar, Tests rechnerunabhängig)
+Datum: 2026-12-09
 Projekt: AppOpsShizuku — Privacy-AppOps/Shizuku-Verwaltung für beliebige Apps (on-device, kein Root)
 Pfade:
   Quellcode: ~/AppOpsShizuku/app/src/main/java/de/minipc/appopsshizuku/
-  Test: ~/AppOpsShizuku/app/src/test/java/de/minipc/appopsshizuku/AppOpsControllerTest.kt
-  Build: ~/AppOpsShizuku/app/build/outputs/apk/debug/app-debug.apk
-Abhängigkeiten: dev.rikka.shizuku:api:13.1.5, dev.rikka.shizuku:provider:13.1.5, AGP 8.3.2, Kotlin 1.9.23
+  Tests: ~/AppOpsShizuku/app/src/test/java/de/minipc/appopsshizuku/ (beide Flavors: :app:testFullDebugUnitTest :app:testLiteDebugUnitTest)
+  Build: ~/AppOpsShizuku/app/build/outputs/apk/<full|lite>/<debug|release>/
+Abhängigkeiten: dev.rikka.shizuku:api:13.1.5, dev.rikka.shizuku:provider:13.1.5, AGP 8.7.3, Kotlin 2.0.21
 ---
+
+# v1.24.2 (12/2026) — Sicherheit: Restore-Rückfrage, Schlüssel retten, Originale atomar, Tests portabel
+
+Umsetzung des Prüfberichts vom 09.12.2026 (`~/.hermes/logs/appops-audit-20261209.md`).
+- **Restore fragt nach:** „Wiederherstellen“ deinstalliert bei Signaturkonflikt die gepatchte App
+  (`pm uninstall` ohne `-k`) → jetzt Dialog mit Datenverlust-Warnung vor dem Service-Start
+  (StealthFragment und ComponentsActivity gleich).
+- **Signaturschlüssel nie mehr gelöscht:** Lesefehler → zweiter Versuch, dann Dateien nach
+  `*.unlesbar-<Zeitstempel>` umbenennen, erst danach neues Paar. Fehlender Keystore-Alias legt beim
+  Entpacken keinen neuen AES-Schlüssel mehr an. Rettung der alten Identität ist manuell (Datei zurückbenennen).
+- **Originale atomar:** gesicherte Originale werden erst in `<ordner>.neu` kopiert und dann getauscht;
+  bei Kopierfehler bleibt der alte Satz. Zähl-Mismatch zu `pm path` → Abbruch statt Neu-Extraktion
+  der (evtl. schon gepatchten) installierten App.
+- **Tests portabel:** aapt2/android.jar aus ANDROID_HOME/ANDROID_SDK_ROOT/`sdk.dir`; die Tests gegen
+  `/tmp/foss_original.apk` laufen jetzt gegen eine zur Laufzeit gebaute Fixture-APK (kein Skip mehr).
+- Geräte-Test der drei Sicherheitsänderungen steht aus (nur JVM-Tests).
 
 # TL;DR
 
@@ -481,8 +497,8 @@ sobald der User zu einer anderen App wechselte. CPU taktete auch im Vordergrund 
     feuert Listener → Toast), Komponenten (Sektionen + Alle-Buttons), 0 Crashes.
     ⚠️ Moduswechsel schlägt auf Emulator an Shell-Rechten fehl (cmd appops set auch
     direkt — identisch zum alten Spinner, kein Design-Regress).
-- [ ] Auf OnePlus (Android 16/OxygenOS) testen — erwartet gleiches Verhalten, Shizuku via Wireless-Debugging; ⚠️ Emulator-verifiziert ≠ OnePlus-verifiziert (OxygenOS-Recents-Quirks, siehe v1.4.0-Hinweis)
-- [ ] Feature 3 (geplant): Lifecycle-Profile (RUN_ANY_IN_BACKGROUND, Standby-Bucket, Screen-Off-Exit)
+- ~~Auf OnePlus (Android 16/OxygenOS) testen~~ — entfällt (Entscheidung des Nutzers, 12/2026); Emulator-verifiziert ≠ OnePlus-verifiziert bleibt als Hinweis bestehen
+- [x] Feature 3: Lifecycle-Profile (RUN_ANY_IN_BACKGROUND, Standby-Bucket, Screen-Off-Exit) — gebaut: `appops/LifecycleProfile.kt`, Tests `LifecycleProfileTest`
 
 # v1.14.1 (08/2026) — Cache-Fix: Originale nach filesDir, Cleanup nach Patch
 
