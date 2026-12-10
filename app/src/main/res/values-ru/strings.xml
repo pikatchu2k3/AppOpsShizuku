@@ -50,7 +50,6 @@
     <string name="btn_cancel">Отмена</string>
     <string name="btn_check">Проверить</string>
     <string name="btn_connect">Подключить</string>
-    <string name="btn_disable">Отключить</string>
     <string name="btn_disconnect">Отключить</string>
     <string name="btn_freeze">Заморозить</string>
     <string name="btn_ok">OK</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">Отчёты о сбоях</string>
     <string name="net_group_other">Другие известные трекеры</string>
     <string name="net_report_none">Известные трекеры не найдены.</string>
-    <string name="net_report_summary">Найдено известных трекеров: %1$d</string>
     <string name="net_report_checked">Проверено по %1$d известным трекерам (список Exodus Privacy на %2$s и собственный каталог).</string>
     <string name="net_report_checked_own">Проверено по %1$d трекерам (только собственный каталог — список Exodus не удалось загрузить).</string>
     <string name="net_tracker_open_site">Открыть сайт</string>
@@ -710,8 +708,6 @@
     <string name="activity_sensors">Доступ к датчикам</string>
     <string name="activity_sensor_used">Обращалось к датчикам</string>
     <string name="activity_open_behavior">Поведение</string>
-    <string name="stealth_spoof_adid">Рекламный ID: отдавать нулевой ID (бета)</string>
-    <string name="stealth_spoof_location">Местоположение: отдавать фиксированную точку уровня города (бета)</string>
     <string name="menu_work_profile">Рабочий профиль</string>
     <string name="workprofile_title">Рабочий профиль</string>
     <string name="workprofile_hint">Перенесённые в профиль приложения не видят ни контакты, ни файлы основного профиля. Они начинают с собственными данными (вход/история не переносятся).</string>
@@ -752,7 +748,6 @@
     <string name="tool_desc_auto_rules">Действия по времени или Wi-Fi</string>
     <string name="tool_desc_system">Блокировка, частный DNS, мощные права</string>
     <string name="tool_desc_work_profile">Изолировать приложения во втором профиле</string>
-    <string name="tool_desc_change_log">Все изменения приложения — с отменой</string>
     <string name="ondemand_lock_stop">Только остановить — открывается из любого лаунчера (Nova и др.). Слабее: другие приложения могут запустить его намеренно.</string>
     <string name="ondemand_report_woken">Разбужено в фоне</string>
     <string name="ondemand_state_suspend_limit">Заморозка блокирует только открытие. Если система или другое приложение запустит его в фоне (например, при подключении Bluetooth-устройства), сторож снова остановит его примерно за 5 минут; полностью это предотвращает только «Отключить».</string>
@@ -1014,4 +1009,7 @@
     <string name="stealth_bar_none">Ничего не выбрано</string>
     <string name="stealth_bar_count">Выбрано: %1$d</string>
     <string name="stealth_bar_no_shizuku">Нужен Shizuku</string>
+    <string name="banner_more">Ещё %1$d</string>
+    <string name="tab_active_a11y">изменено</string>
+    <string name="menu_show_all_apps">Показать все приложения (вкл. системные)</string>
 </resources>

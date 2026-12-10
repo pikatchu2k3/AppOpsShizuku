@@ -183,6 +183,7 @@ class NetFragment : Fragment() {
         ).filter { states[it.first] == true }.map { getString(it.second) }
         summary.text = if (active.isEmpty()) getString(R.string.net_summary_none)
         else getString(R.string.net_summary_active, active.joinToString(" · "))
+        (activity as? AppDetailActivity)?.setTabActive(AppDetailActivity.TAB_NET, active.isNotEmpty())
     }
 
     private fun onToggle(sw: NetSwitch, wanted: Boolean) {

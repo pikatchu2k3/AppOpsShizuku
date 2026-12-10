@@ -50,7 +50,6 @@
     <string name="btn_cancel">キャンセル</string>
     <string name="btn_check">確認</string>
     <string name="btn_connect">接続</string>
-    <string name="btn_disable">無効化</string>
     <string name="btn_disconnect">切断</string>
     <string name="btn_freeze">凍結</string>
     <string name="btn_ok">OK</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">クラッシュレポート</string>
     <string name="net_group_other">その他の既知のトラッカー</string>
     <string name="net_report_none">既知のトラッカーは見つかりませんでした。</string>
-    <string name="net_report_summary">見つかった既知のトラッカー: %1$d</string>
     <string name="net_report_checked">既知のトラッカー %1$d 件と照合しました（Exodus Privacy リスト、%2$s 時点、および独自カタログ）。</string>
     <string name="net_report_checked_own">トラッカー %1$d 件と照合しました（独自カタログのみ。Exodus リストを読み込めませんでした）。</string>
     <string name="net_tracker_open_site">Web サイトを開く</string>
@@ -701,8 +699,6 @@
     <string name="activity_sensors">センサーアクセス</string>
     <string name="activity_sensor_used">センサーを読み取り</string>
     <string name="activity_open_behavior">動作</string>
-    <string name="stealth_spoof_adid">広告ID: ゼロIDを返す（ベータ）</string>
-    <string name="stealth_spoof_location">位置情報: 都市レベルの固定地点を返す（ベータ）</string>
     <string name="menu_work_profile">仕事用プロファイル</string>
     <string name="workprofile_title">仕事用プロファイル</string>
     <string name="workprofile_hint">プロファイルに移したアプリは、メインプロファイルの連絡先もファイルも見られません。独自のデータで起動します（ログイン/履歴は引き継がれません）。</string>
@@ -743,7 +739,6 @@
     <string name="tool_desc_auto_rules">時刻やWi-Fiで自動実行</string>
     <string name="tool_desc_system">ロックダウン・プライベートDNS・強力な権限</string>
     <string name="tool_desc_work_profile">アプリを2つ目のプロファイルに隔離</string>
-    <string name="tool_desc_change_log">このアプリの変更履歴と取り消し</string>
     <string name="ondemand_lock_stop">停止のみ – どのランチャー（Novaなど）からでも起動できます。弱め: 他のアプリが意図的に起動できます。</string>
     <string name="ondemand_report_woken">バックグラウンドで起動されました</string>
     <string name="ondemand_state_suspend_limit">凍結は起動をブロックするだけです。システムや他のアプリがバックグラウンドで起動した場合（Bluetooth 機器の接続など）、監視が約5分以内に再び停止します。完全に防げるのは「無効化」だけです。</string>
@@ -1005,4 +1000,7 @@
     <string name="stealth_bar_none">未選択</string>
     <string name="stealth_bar_count">選択：%1$d</string>
     <string name="stealth_bar_no_shizuku">Shizuku が必要</string>
+    <string name="banner_more">他 %1$d 件</string>
+    <string name="tab_active_a11y">変更あり</string>
+    <string name="menu_show_all_apps">すべてのアプリを表示（システムを含む）</string>
 </resources>

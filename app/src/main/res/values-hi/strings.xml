@@ -50,7 +50,6 @@
     <string name="btn_cancel">रद्द करें</string>
     <string name="btn_check">जाँचें</string>
     <string name="btn_connect">कनेक्ट करें</string>
-    <string name="btn_disable">अक्षम करें</string>
     <string name="btn_disconnect">डिस्कनेक्ट करें</string>
     <string name="btn_freeze">फ़्रीज़ करें</string>
     <string name="btn_ok">ठीक है</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">क्रैश रिपोर्ट</string>
     <string name="net_group_other">अन्य ज्ञात ट्रैकर</string>
     <string name="net_report_none">कोई ज्ञात ट्रैकर नहीं मिला।</string>
-    <string name="net_report_summary">मिले ज्ञात ट्रैकर: %1$d</string>
     <string name="net_report_checked">%1$d ज्ञात ट्रैकरों से जाँचा गया (Exodus Privacy सूची, %2$s तक, साथ में अपनी सूची)।</string>
     <string name="net_report_checked_own">%1$d ट्रैकरों से जाँचा गया (केवल अपनी सूची – Exodus सूची लोड नहीं हो सकी)।</string>
     <string name="net_tracker_open_site">वेबसाइट खोलें</string>
@@ -704,8 +702,6 @@
     <string name="activity_sensors">सेंसर एक्सेस</string>
     <string name="activity_sensor_used">सेंसर पढ़े</string>
     <string name="activity_open_behavior">व्यवहार</string>
-    <string name="stealth_spoof_adid">विज्ञापन ID: शून्य ID लौटाएं (बीटा)</string>
-    <string name="stealth_spoof_location">स्थान: शहर-स्तर का स्थिर स्थान लौटाएं (बीटा)</string>
     <string name="menu_work_profile">वर्क प्रोफ़ाइल</string>
     <string name="workprofile_title">वर्क प्रोफ़ाइल</string>
     <string name="workprofile_hint">प्रोफ़ाइल में ले जाए गए ऐप्स मुख्य प्रोफ़ाइल के न संपर्क देखते हैं न फ़ाइलें। वे अपने डेटा से शुरू होते हैं (लॉगिन/इतिहास स्थानांतरित नहीं होता)।</string>
@@ -746,7 +742,6 @@
     <string name="tool_desc_auto_rules">समय या वाई-फ़ाई से कार्रवाई</string>
     <string name="tool_desc_system">लॉकडाउन, निजी DNS, शक्तिशाली एक्सेस</string>
     <string name="tool_desc_work_profile">ऐप्स को दूसरी प्रोफ़ाइल में अलग करें</string>
-    <string name="tool_desc_change_log">इस ऐप ने जो बदला – पूर्ववत करें</string>
     <string name="ondemand_lock_stop">केवल बंद करें – किसी भी लॉन्चर (Nova आदि) से खुलता है। कमज़ोर: अन्य ऐप्स इसे जानबूझकर शुरू कर सकते हैं।</string>
     <string name="ondemand_report_woken">बैकग्राउंड में जगाया गया</string>
     <string name="ondemand_state_suspend_limit">फ़्रीज़ करना केवल खोलने को रोकता है। यदि सिस्टम या कोई अन्य ऐप इसे बैकग्राउंड में शुरू करता है (जैसे ब्लूटूथ डिवाइस जुड़ने पर), तो निगरानी सेवा इसे लगभग 5 मिनट में फिर बंद कर देती है; इसे पूरी तरह केवल \"अक्षम करें\" रोकता है।</string>
@@ -1008,4 +1003,7 @@
     <string name="stealth_bar_none">कुछ नहीं चुना</string>
     <string name="stealth_bar_count">चुने गए: %1$d</string>
     <string name="stealth_bar_no_shizuku">Shizuku चाहिए</string>
+    <string name="banner_more">+%1$d और</string>
+    <string name="tab_active_a11y">बदला गया</string>
+    <string name="menu_show_all_apps">सभी ऐप दिखाएँ (सिस्टम सहित)</string>
 </resources>

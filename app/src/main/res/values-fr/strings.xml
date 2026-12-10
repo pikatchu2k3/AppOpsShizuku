@@ -50,7 +50,6 @@
     <string name="btn_cancel">Annuler</string>
     <string name="btn_check">Vérifier</string>
     <string name="btn_connect">Connecter</string>
-    <string name="btn_disable">Désactiver</string>
     <string name="btn_disconnect">Déconnecter</string>
     <string name="btn_freeze">Geler</string>
     <string name="btn_ok">OK</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">Rapports de plantage</string>
     <string name="net_group_other">Autres traqueurs connus</string>
     <string name="net_report_none">Aucun traqueur connu trouvé.</string>
-    <string name="net_report_summary">Traqueurs connus trouvés : %1$d</string>
     <string name="net_report_checked">Vérifié avec %1$d traqueurs connus (liste Exodus Privacy, état du %2$s, plus catalogue propre).</string>
     <string name="net_report_checked_own">Vérifié avec %1$d traqueurs (catalogue propre uniquement – la liste Exodus n\'a pas pu être chargée).</string>
     <string name="net_tracker_open_site">Ouvrir le site web</string>
@@ -704,8 +702,6 @@
     <string name="activity_sensors">Accès aux capteurs</string>
     <string name="activity_sensor_used">A interrogé des capteurs</string>
     <string name="activity_open_behavior">Comportement</string>
-    <string name="stealth_spoof_adid">ID publicitaire : renvoyer une ID nulle (bêta)</string>
-    <string name="stealth_spoof_location">Position : renvoyer un lieu fixe au niveau ville (bêta)</string>
     <string name="menu_work_profile">Profil professionnel</string>
     <string name="workprofile_title">Profil professionnel</string>
     <string name="workprofile_hint">Les applis déplacées dans le profil ne voient ni les contacts ni les fichiers du profil principal. Elles démarrent avec leurs propres données (pas de transfert de connexion/historique).</string>
@@ -746,7 +742,6 @@
     <string name="tool_desc_auto_rules">Agir selon l\'heure ou le Wi-Fi</string>
     <string name="tool_desc_system">Verrouillage, DNS privé, accès puissants</string>
     <string name="tool_desc_work_profile">Isoler des applis dans un second profil</string>
-    <string name="tool_desc_change_log">Tout ce que l\'appli a modifié – annuler</string>
     <string name="ondemand_lock_stop">Arrêter seulement – s\'ouvre depuis n\'importe quel lanceur (Nova, etc.). Plus faible : d\'autres applis peuvent la lancer exprès.</string>
     <string name="ondemand_report_woken">Réveillée en arrière-plan</string>
     <string name="ondemand_state_suspend_limit">Geler ne bloque que l\'ouverture. Si le système ou une autre appli la lance en arrière-plan (p. ex. un appareil Bluetooth se connecte), le gardien l\'arrête de nouveau en 5 minutes environ ; seul « Désactiver » l\'empêche complètement.</string>
@@ -1008,4 +1003,7 @@
     <string name="stealth_bar_none">Rien de sélectionné</string>
     <string name="stealth_bar_count">Sélectionnés : %1$d</string>
     <string name="stealth_bar_no_shizuku">Nécessite Shizuku</string>
+    <string name="banner_more">+%1$d de plus</string>
+    <string name="tab_active_a11y">modifié</string>
+    <string name="menu_show_all_apps">Afficher toutes les apps (système incl.)</string>
 </resources>

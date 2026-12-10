@@ -50,7 +50,6 @@
     <string name="btn_cancel">Cancelar</string>
     <string name="btn_check">Verificar</string>
     <string name="btn_connect">Conectar</string>
-    <string name="btn_disable">Desativar</string>
     <string name="btn_disconnect">Desconectar</string>
     <string name="btn_freeze">Congelar</string>
     <string name="btn_ok">OK</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">Relatórios de falhas</string>
     <string name="net_group_other">Outros rastreadores conhecidos</string>
     <string name="net_report_none">Nenhum rastreador conhecido encontrado.</string>
-    <string name="net_report_summary">Rastreadores conhecidos encontrados: %1$d</string>
     <string name="net_report_checked">Verificado com %1$d rastreadores conhecidos (lista do Exodus Privacy, de %2$s, mais catálogo próprio).</string>
     <string name="net_report_checked_own">Verificado com %1$d rastreadores (somente catálogo próprio – a lista do Exodus não pôde ser carregada).</string>
     <string name="net_tracker_open_site">Abrir site</string>
@@ -704,8 +702,6 @@
     <string name="activity_sensors">Acesso a sensores</string>
     <string name="activity_sensor_used">Consultou sensores</string>
     <string name="activity_open_behavior">Comportamento</string>
-    <string name="stealth_spoof_adid">ID de publicidade: retornar ID nula (beta)</string>
-    <string name="stealth_spoof_location">Local: retornar um ponto fixo em nível de cidade (beta)</string>
     <string name="menu_work_profile">Perfil de trabalho</string>
     <string name="workprofile_title">Perfil de trabalho</string>
     <string name="workprofile_hint">Apps movidos para o perfil não veem os contatos nem os arquivos do perfil principal. Começam com seus próprios dados (sem transferência de login/histórico).</string>
@@ -746,7 +742,6 @@
     <string name="tool_desc_auto_rules">Agir por horário ou Wi-Fi</string>
     <string name="tool_desc_system">Bloqueio, DNS privado, acessos poderosos</string>
     <string name="tool_desc_work_profile">Isolar apps em um segundo perfil</string>
-    <string name="tool_desc_change_log">Tudo o que este app alterou – desfazer</string>
     <string name="ondemand_lock_stop">Só encerrar – abre por qualquer launcher (Nova etc.). Mais fraco: outros apps podem iniciá-lo de propósito.</string>
     <string name="ondemand_report_woken">Acordado em segundo plano</string>
     <string name="ondemand_state_suspend_limit">Congelar só bloqueia a abertura. Se o sistema ou outro app o iniciar em segundo plano (ex.: um dispositivo Bluetooth conecta), o vigia o encerra de novo em cerca de 5 minutos; só \"Desativar\" impede isso por completo.</string>
@@ -1008,4 +1003,7 @@
     <string name="stealth_bar_none">Nada selecionado</string>
     <string name="stealth_bar_count">Selecionados: %1$d</string>
     <string name="stealth_bar_no_shizuku">Requer Shizuku</string>
+    <string name="banner_more">+%1$d mais</string>
+    <string name="tab_active_a11y">alterado</string>
+    <string name="menu_show_all_apps">Mostrar todos os apps (incl. sistema)</string>
 </resources>

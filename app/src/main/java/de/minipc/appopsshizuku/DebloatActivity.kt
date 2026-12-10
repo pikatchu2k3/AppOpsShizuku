@@ -274,6 +274,12 @@ class DebloatActivity : AppCompatActivity() {
         }
     )
 
+    private fun levelColorAttr(l: DebloatLevel): Int = when (l) {
+        DebloatLevel.RECOMMENDED -> androidx.appcompat.R.attr.colorPrimary
+        DebloatLevel.ADVANCED -> R.attr.colorWarning
+        DebloatLevel.EXPERT, DebloatLevel.UNSAFE -> androidx.appcompat.R.attr.colorError
+    }
+
     private fun levelDesc(l: DebloatLevel) = getString(
         when (l) {
             DebloatLevel.RECOMMENDED -> R.string.debloat_level_recommended_desc
@@ -538,6 +544,7 @@ class DebloatActivity : AppCompatActivity() {
             val title: TextView = v.findViewById(R.id.debloatGroupTitle)
             val desc: TextView = v.findViewById(R.id.debloatGroupDesc)
             val chevron: ImageView = v.findViewById(R.id.debloatChevron)
+            val bar: View = v.findViewById(R.id.debloatLevelBar)
         }
 
         inner class AppHolder(v: View) : RecyclerView.ViewHolder(v) {
@@ -570,6 +577,10 @@ class DebloatActivity : AppCompatActivity() {
             val selected = row.items.count { selection.isSelected(it.pkg) }
             h.title.text = "${levelName(row.level)} · ${getString(R.string.debloat_group_count, selected, row.items.size)}"
             h.desc.text = levelDesc(row.level)
+            // Stufe auf einen Blick: Farbe von Streifen und Titel steigt mit dem Risiko
+            val color = com.google.android.material.color.MaterialColors.getColor(h.itemView, levelColorAttr(row.level))
+            h.bar.setBackgroundColor(color)
+            h.title.setTextColor(color)
             val open = row.level !in collapsed
             h.chevron.rotation = if (open) 90f else 0f
             h.itemView.setOnClickListener {

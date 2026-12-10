@@ -70,6 +70,12 @@ class ActivityScanActivity : AppCompatActivity() {
         backend = runCatching {
             ShizukuBackend().takeIf { it.isAvailable() && it.hasPermission() }
         }.getOrNull() ?: NoopBackend()
+        // Ohne Shizuku steht hier der Hinweis darauf - der bleibt sichtbar
+        if (shizukuOn) {
+            de.minipc.appopsshizuku.ui.Hints.installIntro(
+                findViewById(R.id.toolbar), findViewById(R.id.activityInfo), "activity_scan"
+            )
+        }
         load()
     }
 

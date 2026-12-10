@@ -50,7 +50,6 @@
     <string name="btn_cancel">取消</string>
     <string name="btn_check">检查</string>
     <string name="btn_connect">连接</string>
-    <string name="btn_disable">停用</string>
     <string name="btn_disconnect">断开</string>
     <string name="btn_freeze">冻结</string>
     <string name="btn_ok">确定</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">崩溃报告</string>
     <string name="net_group_other">其他已知追踪器</string>
     <string name="net_report_none">未发现已知追踪器。</string>
-    <string name="net_report_summary">发现的已知追踪器：%1$d</string>
     <string name="net_report_checked">已对照 %1$d 个已知追踪器检查（Exodus Privacy 列表，截至 %2$s，另加自有目录）。</string>
     <string name="net_report_checked_own">已对照 %1$d 个追踪器检查（仅自有目录——无法加载 Exodus 列表）。</string>
     <string name="net_tracker_open_site">打开网站</string>
@@ -701,8 +699,6 @@
     <string name="activity_sensors">传感器访问</string>
     <string name="activity_sensor_used">已读取传感器</string>
     <string name="activity_open_behavior">行为</string>
-    <string name="stealth_spoof_adid">广告 ID：返回全零 ID（测试版）</string>
-    <string name="stealth_spoof_location">位置：返回固定的城市级地点（测试版）</string>
     <string name="menu_work_profile">工作资料</string>
     <string name="workprofile_title">工作资料</string>
     <string name="workprofile_hint">移入该资料的应用既看不到主资料的联系人，也看不到其文件。它们以各自的数据启动（不转移登录/历史）。</string>
@@ -743,7 +739,6 @@
     <string name="tool_desc_auto_rules">按时间或 Wi-Fi 执行</string>
     <string name="tool_desc_system">锁定、私人 DNS、高权限访问</string>
     <string name="tool_desc_work_profile">将应用隔离到第二个资料</string>
-    <string name="tool_desc_change_log">本应用所做的所有更改——可撤销</string>
     <string name="ondemand_lock_stop">仅停止——可从任何启动器（如 Nova）打开。较弱：其他应用可以有意启动它。</string>
     <string name="ondemand_report_woken">在后台被唤醒</string>
     <string name="ondemand_state_suspend_limit">冻结只会阻止打开。如果系统或其他应用在后台启动它（例如蓝牙设备连接时），守护服务会在约 5 分钟内再次停止它；只有“停用”才能完全阻止。</string>
@@ -1005,4 +1000,7 @@
     <string name="stealth_bar_none">未选择任何项</string>
     <string name="stealth_bar_count">已选：%1$d</string>
     <string name="stealth_bar_no_shizuku">需要 Shizuku</string>
+    <string name="banner_more">还有 %1$d 条</string>
+    <string name="tab_active_a11y">已更改</string>
+    <string name="menu_show_all_apps">显示所有应用（含系统）</string>
 </resources>

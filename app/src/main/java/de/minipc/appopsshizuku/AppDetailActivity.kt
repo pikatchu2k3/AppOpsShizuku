@@ -31,6 +31,8 @@ class AppDetailActivity : AppCompatActivity() {
 
         /** Reiter-Index "Tarnung" (fuer die Fortschritts-Notification des StealthPatchService). */
         const val TAB_STEALTH = 2
+        const val TAB_BEHAVIOR = 1
+        const val TAB_NET = 3
 
         private val TAB_TITLES = intArrayOf(
             R.string.tab_permissions, R.string.tab_behavior, R.string.tab_stealth, R.string.tab_net
@@ -84,6 +86,33 @@ class AppDetailActivity : AppCompatActivity() {
         val startTab = intent.getIntExtra(EXTRA_TAB, -1)
         if (startTab in 0 until TAB_TITLES.size) {
             pager.setCurrentItem(startTab, false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Tarnung: gepatcht (markStealth in StealthFragment). Verhalten/Netz melden ihre Fragmente selbst.
+        val patched = getSharedPreferences("stealth", MODE_PRIVATE).getBoolean(packageName, false)
+        setTabActive(TAB_STEALTH, patched)
+    }
+
+    /**
+     * Kleiner Punkt am Reiter, wenn dort etwas vom Normalzustand abweicht (z.B. App gepatcht,
+     * Netz gesperrt). So sieht man den Zustand, ohne alle Reiter abzulaufen.
+     */
+    fun setTabActive(index: Int, active: Boolean) {
+        val tab = findViewById<TabLayout>(R.id.tabLayout)?.getTabAt(index) ?: return
+        if (active) {
+            tab.orCreateBadge.apply {
+                clearNumber()
+                backgroundColor = com.google.android.material.color.MaterialColors.getColor(
+                    findViewById(R.id.tabLayout), androidx.appcompat.R.attr.colorPrimary
+                )
+                setContentDescriptionNumberless(getString(R.string.tab_active_a11y))
+                isVisible = true
+            }
+        } else {
+            tab.removeBadge()
         }
     }
 

@@ -786,6 +786,7 @@ class StealthFragment : Fragment() {
     private fun markStealth(stealthy: Boolean) {
         requireContext().getSharedPreferences("stealth", android.content.Context.MODE_PRIVATE)
             .edit().putBoolean(packageName, stealthy).apply()
+        (activity as? AppDetailActivity)?.setTabActive(AppDetailActivity.TAB_STEALTH, stealthy)
     }
 
     /** Restore deinstalliert bei Signaturkonflikt die gepatchte App (pm uninstall ohne -k) -> erst nachfragen. */

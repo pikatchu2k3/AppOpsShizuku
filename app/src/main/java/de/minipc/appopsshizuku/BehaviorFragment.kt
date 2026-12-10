@@ -579,6 +579,11 @@ class BehaviorFragment : Fragment() {
                 if (!isAdded) return@post
                 lastBucket = bucket
                 label.text = standbyText(bucket)
+                // Markierung folgt dem gelesenen Wert (nicht dem angetippten Knopf)
+                root.findViewById<MaterialButtonToggleGroup>(R.id.standbyGroup).apply {
+                    val id = standbyButtonId(bucket)
+                    if (id != View.NO_ID) check(id) else clearChecked()
+                }
                 updateSummary()
                 root.findViewById<TextView>(R.id.autoRevokeState).setText(
                     when (state) {
@@ -621,6 +626,14 @@ class BehaviorFragment : Fragment() {
                 ).show()
             }
         }
+    }
+
+    private fun standbyButtonId(bucket: Int?): Int = when (bucket) {
+        BUCKET_ACTIVE -> R.id.standbyActiveButton
+        BUCKET_FREQUENT -> R.id.standbyFrequentButton
+        BUCKET_RARE -> R.id.standbyRareButton
+        BUCKET_RESTRICTED -> R.id.standbyRestrictedButton
+        else -> View.NO_ID
     }
 
     /** Bucket-Nummer -> Text. Unbekannte Werte werden mit Nummer gezeigt, nicht geraten. */
@@ -1266,6 +1279,10 @@ class BehaviorFragment : Fragment() {
         }
         root.findViewById<TextView>(R.id.behaviorSummary).text =
             if (parts.isEmpty()) getString(R.string.behavior_sum_none) else parts.joinToString(" · ")
+        // Punkt am Reiter nur fuer eigene Eingriffe (Standby-Stufe und Akku-Ausnahme sind auch ohne uns gesetzt)
+        val changed = disableSw.view.isChecked || freezeSw.view.isChecked || entry.before != null ||
+            entry.onDemand == true || root.findViewById<MaterialSwitch>(R.id.screenOffSwitch).isChecked
+        (activity as? AppDetailActivity)?.setTabActive(AppDetailActivity.TAB_BEHAVIOR, changed)
     }
 
     /** Komponenten haben jetzt einen eigenen Bildschirm; hier nur Anzahl und Knopf. */

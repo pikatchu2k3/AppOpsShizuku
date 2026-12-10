@@ -75,7 +75,6 @@
     <string name="btn_cancel">Cancel</string>
     <string name="btn_check">Check</string>
     <string name="btn_connect">Connect</string>
-    <string name="btn_disable">Disable</string>
     <string name="btn_disconnect">Disconnect</string>
     <string name="btn_freeze">Freeze</string>
     <string name="btn_ok">OK</string>
@@ -288,7 +287,6 @@
     <string name="net_group_crash">Crash reports</string>
     <string name="net_group_other">Other known trackers</string>
     <string name="net_report_none">No known trackers found.</string>
-    <string name="net_report_summary">Known trackers found: %1$d</string>
     <string name="net_report_checked">Checked against %1$d known trackers (Exodus Privacy list, as of %2$s, plus own catalog).</string>
     <string name="net_report_checked_own">Checked against %1$d trackers (own catalog only – the Exodus list could not be loaded).</string>
     <string name="net_tracker_open_site">Open website</string>
@@ -653,12 +651,10 @@
     <string name="stealth_restore_success">Original app restored</string>
     <string name="stealth_secure_snapshot">Blank out content in history (incognito, like banking apps)</string>
     <string name="stealth_signature_hint">Important: The app will be re-signed. If the app is already installed, the original must be uninstalled first (app data will be lost).</string>
-    <string name="stealth_spoof_adid">Advertising ID: return a null ID (beta)</string>
     <string name="stealth_spoof_android_id">Spoof Android ID</string>
     <string name="stealth_spoof_build">Spoof device fingerprint (build)</string>
     <string name="stealth_spoof_description">Spoofs device identity values ONLY in this app (smali call-site rewriting, no root required). Affects only the patched app, not the system.</string>
     <string name="stealth_spoof_fingerprint_hint">Fingerprint (empty = original)</string>
-    <string name="stealth_spoof_location">Location: return a fixed city-level place (beta)</string>
     <string name="stealth_spoof_manufacturer_hint">Manufacturer (empty = original)</string>
     <string name="stealth_spoof_model_hint">Model (empty = original)</string>
     <string name="stealth_spoof_random">🎲 Choose random device profile</string>
@@ -723,7 +719,6 @@
     <string name="tool_desc_activity">Wakeups, jobs and sensor access</string>
     <string name="tool_desc_auto_rules">Act by time or Wi-Fi</string>
     <string name="tool_desc_by_permission">Which apps may use camera, location …?</string>
-    <string name="tool_desc_change_log">Everything this app changed – undo</string>
     <string name="tool_desc_diag">What works on this device?</string>
     <string name="tool_desc_net_usage">Who sends data in the background?</string>
     <string name="tool_desc_system">Lockdown, private DNS, powerful access</string>
@@ -972,6 +967,7 @@
     <string name="activity_show_more">Show %1$d more</string>
     <string name="activity_hide_system">Hide system apps</string>
     <string name="filter_chip_count" translatable="false">%1$s · %2$d</string>
+    <string name="net_group_count" translatable="false">%1$s (%2$d)</string>
     <string name="tools_group_analyze">Analyze</string>
     <string name="tools_group_control">Control</string>
     <string name="tools_group_help">Help</string>
@@ -1011,4 +1007,6 @@
     <string name="stealth_bar_none">Nothing selected</string>
     <string name="stealth_bar_count">Selected: %1$d</string>
     <string name="stealth_bar_no_shizuku">Needs Shizuku</string>
+    <string name="banner_more">+%1$d more</string>
+    <string name="tab_active_a11y">changed</string>
 </resources>

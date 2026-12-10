@@ -68,6 +68,7 @@ class WorkProfileActivity : AppCompatActivity() {
         }
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        de.minipc.appopsshizuku.ui.Hints.install(findViewById(R.id.rootLayout))
         backend = runCatching {
             ShizukuBackend().takeIf { it.isAvailable() && it.hasPermission() }
         }.getOrNull() ?: NoopBackend()

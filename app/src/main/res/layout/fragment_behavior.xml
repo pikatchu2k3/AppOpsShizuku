@@ -348,71 +348,38 @@
                             android:layout_marginTop="6dp"
                             android:textAppearance="?attr/textAppearanceBodySmall" />
 
-                        <LinearLayout
+                        <!-- Segmente: die vom Geraet gelesene Stufe ist markiert; Antippen setzt sie -->
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/standbyGroup"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
+                            app:singleSelection="true">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/standbyActiveButton"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:insetLeft="0dp"
-                                android:insetRight="0dp"
-                                android:minWidth="0dp"
-                                android:paddingLeft="4dp"
-                                android:paddingRight="4dp"
+                                style="@style/Widget.App.SegmentButton"
                                 android:text="@string/behavior_bucket_active"
                                 android:textSize="11sp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/standbyFrequentButton"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:insetLeft="0dp"
-                                android:insetRight="0dp"
-                                android:minWidth="0dp"
-                                android:paddingLeft="4dp"
-                                android:paddingRight="4dp"
+                                style="@style/Widget.App.SegmentButton"
                                 android:text="@string/behavior_bucket_frequent"
                                 android:textSize="11sp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/standbyRareButton"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:insetLeft="0dp"
-                                android:insetRight="0dp"
-                                android:minWidth="0dp"
-                                android:paddingLeft="4dp"
-                                android:paddingRight="4dp"
+                                style="@style/Widget.App.SegmentButton"
                                 android:text="@string/behavior_bucket_rare"
                                 android:textSize="11sp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/standbyRestrictedButton"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:insetLeft="0dp"
-                                android:insetRight="0dp"
-                                android:minWidth="0dp"
-                                android:paddingLeft="4dp"
-                                android:paddingRight="4dp"
+                                style="@style/Widget.App.SegmentButton"
                                 android:text="@string/behavior_bucket_restricted"
                                 android:textSize="11sp" />
-                        </LinearLayout>
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

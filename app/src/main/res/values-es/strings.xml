@@ -50,7 +50,6 @@
     <string name="btn_cancel">Cancelar</string>
     <string name="btn_check">Comprobar</string>
     <string name="btn_connect">Conectar</string>
-    <string name="btn_disable">Desactivar</string>
     <string name="btn_disconnect">Desconectar</string>
     <string name="btn_freeze">Congelar</string>
     <string name="btn_ok">Aceptar</string>
@@ -161,7 +160,6 @@
     <string name="net_group_crash">Informes de fallos</string>
     <string name="net_group_other">Otros rastreadores conocidos</string>
     <string name="net_report_none">No se encontraron rastreadores conocidos.</string>
-    <string name="net_report_summary">Rastreadores conocidos encontrados: %1$d</string>
     <string name="net_report_checked">Comprobado con %1$d rastreadores conocidos (lista de Exodus Privacy, a fecha de %2$s, más catálogo propio).</string>
     <string name="net_report_checked_own">Comprobado con %1$d rastreadores (solo catálogo propio; no se pudo cargar la lista de Exodus).</string>
     <string name="net_tracker_open_site">Abrir sitio web</string>
@@ -706,8 +704,6 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="activity_sensors">Acceso a sensores</string>
     <string name="activity_sensor_used">Ha consultado sensores</string>
     <string name="activity_open_behavior">Comportamiento</string>
-    <string name="stealth_spoof_adid">ID de publicidad: devolver ID nula (beta)</string>
-    <string name="stealth_spoof_location">Ubicación: devolver un lugar fijo a nivel de ciudad (beta)</string>
     <string name="menu_work_profile">Perfil de trabajo</string>
     <string name="workprofile_title">Perfil de trabajo</string>
     <string name="workprofile_hint">Las apps movidas al perfil no ven ni los contactos ni los archivos del perfil principal. Empiezan con sus propios datos (no se transfiere sesión/historial).</string>
@@ -748,7 +744,6 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="tool_desc_auto_rules">Actuar según hora o Wi-Fi</string>
     <string name="tool_desc_system">Bloqueo, DNS privado, accesos con poder</string>
     <string name="tool_desc_work_profile">Aislar apps en un segundo perfil</string>
-    <string name="tool_desc_change_log">Todo lo que cambió esta app: deshacer</string>
     <string name="ondemand_lock_stop">Solo detener: se abre desde cualquier launcher (Nova, etc.). Más débil: otras apps pueden iniciarla a propósito.</string>
     <string name="ondemand_report_woken">Despertada en segundo plano</string>
     <string name="ondemand_state_suspend_limit">Congelar solo bloquea la apertura. Si el sistema u otra app la inicia en segundo plano (p. ej. al conectarse un dispositivo Bluetooth), el vigilante la detiene de nuevo en unos 5 minutos; solo \"Desactivar\" lo impide por completo.</string>
@@ -1010,4 +1005,7 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="stealth_bar_none">Nada seleccionado</string>
     <string name="stealth_bar_count">Seleccionados: %1$d</string>
     <string name="stealth_bar_no_shizuku">Requiere Shizuku</string>
+    <string name="banner_more">+%1$d más</string>
+    <string name="tab_active_a11y">modificado</string>
+    <string name="menu_show_all_apps">Mostrar todas las apps (incl. sistema)</string>
 </resources>

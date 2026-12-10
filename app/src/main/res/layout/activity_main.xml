@@ -226,6 +226,23 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Weitere Hinweise (Shizuku / Sicherung / Abweichung) gebuendelt, siehe MainActivity.renderBanners -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bannerMore"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginHorizontal="16dp"
+                    android:minHeight="36dp"
+                    android:paddingVertical="0dp"
+                    android:textColor="@color/on_glass"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_expand_more"
+                    app:iconGravity="end"
+                    app:iconTint="@color/on_glass"
+                    tools:text="+1 weiterer Hinweis" />
+
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"

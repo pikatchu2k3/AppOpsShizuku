@@ -54,11 +54,12 @@ object TrackerReportView {
     ) {
         list.removeAllViews()
         val hits = TrackerReport.hits(db, manifest, code?.found.orEmpty())
-        val status = inflater.inflate(R.layout.item_net_tracker, list, false)
+        // Zahl steht in den Gruppenkoepfen ("Werbung (2)"); eine eigene Statuszeile nur, wenn es
+        // etwas anderes zu sagen gibt: Suche laeuft, nichts gefunden, oder der Code war nicht ganz lesbar.
         val summary = when {
             runningMb != null -> context.getString(R.string.net_code_running, runningMb)
             hits.isEmpty() -> context.getString(R.string.net_report_none)
-            else -> context.getString(R.string.net_report_summary, hits.size)
+            else -> null
         }
         val caveat = when {
             runningMb != null || code == null -> null
@@ -66,11 +67,14 @@ object TrackerReportView {
             !code.complete -> context.getString(R.string.net_code_unreadable)
             else -> null
         }
-        status.findViewById<TextView>(R.id.trackerName).text = listOfNotNull(summary, caveat).joinToString(" ")
-        list.addView(status)
+        if (summary != null || caveat != null) {
+            val status = inflater.inflate(R.layout.item_net_tracker, list, false)
+            status.findViewById<TextView>(R.id.trackerName).text = listOfNotNull(summary, caveat).joinToString(" ")
+            list.addView(status)
+        }
         for ((kind, group) in TrackerReport.grouped(hits)) {
             val header = inflater.inflate(R.layout.item_category_header, list, false) as TextView
-            header.setText(kindTitle(kind))
+            header.text = context.getString(R.string.net_group_count, context.getString(kindTitle(kind)), group.size)
             list.addView(header)
             for (hit in group) {
                 val row = inflater.inflate(R.layout.item_net_tracker, list, false)

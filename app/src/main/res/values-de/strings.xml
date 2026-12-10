@@ -109,7 +109,6 @@
     <string name="components_own_app">Die eigene App kann nicht deaktiviert werden</string>
     <string name="components_clear_data_own">Die eigene App kann nicht zurückgesetzt werden</string>
     <string name="components_clear_data_system">System-Apps können nicht zurückgesetzt werden</string>
-    <string name="btn_disable">Deaktivieren</string>
     <string name="btn_cancel">Abbrechen</string>
     <string name="error_app_not_found">App nicht gefunden</string>
     <string name="error_operation_failed">Operation fehlgeschlagen</string>
@@ -277,7 +276,6 @@
     <string name="net_group_crash">Absturzberichte</string>
     <string name="net_group_other">Weitere bekannte Tracker</string>
     <string name="net_report_none">Keine bekannten Tracker gefunden.</string>
-    <string name="net_report_summary">Gefundene bekannte Tracker: %1$d</string>
     <string name="net_report_checked">Geprüft gegen %1$d bekannte Tracker (Exodus-Privacy-Liste, Stand %2$s, plus eigener Katalog).</string>
     <string name="net_report_checked_own">Geprüft gegen %1$d Tracker (nur eigener Katalog – die Exodus-Liste konnte nicht geladen werden).</string>
     <string name="net_tracker_open_site">Webseite öffnen</string>
@@ -715,8 +713,6 @@
     <string name="activity_sensors">Sensorzugriff</string>
     <string name="activity_sensor_used">Hat Sensoren abgefragt</string>
     <string name="activity_open_behavior">Verhalten</string>
-    <string name="stealth_spoof_adid">Werbe-ID: Null-ID liefern (Beta)</string>
-    <string name="stealth_spoof_location">Standort: festen Ort auf Stadtebene liefern (Beta)</string>
     <string name="menu_work_profile">Arbeitsprofil</string>
     <string name="workprofile_title">Arbeitsprofil</string>
     <string name="workprofile_hint">In das Profil verschobene Apps sehen weder die Kontakte noch die Dateien des Hauptprofils. Sie starten mit eigenen Daten (kein Login/Verlauf wird übernommen).</string>
@@ -757,7 +753,6 @@
     <string name="tool_desc_auto_rules">Nach Zeit oder WLAN handeln</string>
     <string name="tool_desc_system">Lockdown, privates DNS, mächtige Rechte</string>
     <string name="tool_desc_work_profile">Apps in ein zweites Profil abschotten</string>
-    <string name="tool_desc_change_log">Alles, was diese App geändert hat – rückgängig</string>
     <string name="ondemand_lock_stop">Nur beenden – startet aus jedem Launcher (Nova usw.). Schwächer: andere Apps können sie gezielt starten.</string>
     <string name="ondemand_report_woken">Im Hintergrund geweckt</string>
     <string name="ondemand_state_suspend_limit">Einfrieren sperrt nur das Öffnen. Startet das System oder eine andere App sie im Hintergrund (z. B. Bluetooth-Gerät verbindet sich), beendet der Wächter sie innerhalb von etwa 5 Minuten wieder; ganz verhindert das nur „Deaktivieren“.</string>
@@ -1032,4 +1027,6 @@
     <string name="stealth_bar_none">Nichts ausgewählt</string>
     <string name="stealth_bar_count">Ausgewählt: %1$d</string>
     <string name="stealth_bar_no_shizuku">Braucht Shizuku</string>
+    <string name="banner_more">+%1$d weitere</string>
+    <string name="tab_active_a11y">geändert</string>
 </resources>

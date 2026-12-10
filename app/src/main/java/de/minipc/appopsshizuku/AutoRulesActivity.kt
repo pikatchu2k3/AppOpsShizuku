@@ -44,6 +44,7 @@ class AutoRulesActivity : AppCompatActivity() {
         }
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        de.minipc.appopsshizuku.ui.Hints.installIntro(findViewById(R.id.toolbar), findViewById(R.id.rulesIntro), "rules")
         store = AutoRuleStore(this)
         findViewById<RecyclerView>(R.id.rulesList).apply {
             layoutManager = LinearLayoutManager(this@AutoRulesActivity)

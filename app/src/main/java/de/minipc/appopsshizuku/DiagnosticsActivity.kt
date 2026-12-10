@@ -67,6 +67,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         }
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        de.minipc.appopsshizuku.ui.Hints.installIntro(findViewById(R.id.toolbar), findViewById(R.id.diagIntro), "diagnostics")
         findViewById<MaterialButton>(R.id.diagRun).setOnClickListener { run() }
         findViewById<MaterialButton>(R.id.diagShare).setOnClickListener { share() }
         findViewById<MaterialButton>(R.id.errlogShare).setOnClickListener { shareErrorReport() }

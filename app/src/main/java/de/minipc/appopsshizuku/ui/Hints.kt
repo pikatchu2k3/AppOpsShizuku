@@ -53,6 +53,48 @@ object Hints {
         return null
     }
 
+    /**
+     * Einleitungstext oben auf einem Bildschirm (direkt unter der Werkzeugleiste, ohne Ueberschrift):
+     * beim ersten Besuch sichtbar, danach eingeklappt hinter einem (i)-Knopf rechts in der Werkzeugleiste.
+     * [key] merkt sich je Bildschirm, dass die Einleitung schon gezeigt wurde.
+     */
+    fun installIntro(toolbar: androidx.appcompat.widget.Toolbar, intro: View, key: String) {
+        val ctx = toolbar.context
+        val prefs = ctx.getSharedPreferences("hints_seen", android.content.Context.MODE_PRIVATE)
+        val firstTime = !prefs.getBoolean(key, false)
+        if (firstTime) prefs.edit().putBoolean(key, true).apply()
+        val info = infoButton(toolbar)
+        val normal = com.google.android.material.color.MaterialColors.getColor(
+            toolbar, com.google.android.material.R.attr.colorOnSurfaceVariant
+        )
+        val active = com.google.android.material.color.MaterialColors.getColor(
+            toolbar, com.google.android.material.R.attr.colorPrimary
+        )
+        fun render(open: Boolean) {
+            intro.visibility = if (open) View.VISIBLE else View.GONE
+            info.imageTintList = android.content.res.ColorStateList.valueOf(if (open) active else normal)
+            info.contentDescription = ctx.getString(if (open) R.string.hint_hide else R.string.hint_show)
+        }
+        var open = firstTime
+        info.setOnClickListener { open = !open; render(open) }
+        render(open)
+        val size = (48 * ctx.resources.displayMetrics.density).toInt()
+        toolbar.addView(info, androidx.appcompat.widget.Toolbar.LayoutParams(size, size, android.view.Gravity.END))
+    }
+
+    private fun infoButton(anchor: View): ImageButton {
+        val ctx = anchor.context
+        val pad = (10 * ctx.resources.displayMetrics.density).toInt()
+        return ImageButton(ctx).apply {
+            setImageResource(R.drawable.ic_info)
+            setPadding(pad, pad, pad, pad)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val ta = ctx.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
+            background = ta.getDrawable(0)
+            ta.recycle()
+        }
+    }
+
     private fun attach(anchor: TextView, hints: List<View>) {
         val parent = anchor.parent as? ViewGroup ?: return
         if (parent.getTag(R.id.hint_row) == true) return // schon eingerichtet
@@ -69,21 +111,13 @@ object Hints {
         row.addView(anchor, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         val size = (40 * ctx.resources.displayMetrics.density).toInt()
-        val pad = (10 * ctx.resources.displayMetrics.density).toInt()
         val normal = com.google.android.material.color.MaterialColors.getColor(
             anchor, com.google.android.material.R.attr.colorOnSurfaceVariant
         )
         val active = com.google.android.material.color.MaterialColors.getColor(
             anchor, com.google.android.material.R.attr.colorPrimary
         )
-        val info = ImageButton(ctx).apply {
-            setImageResource(R.drawable.ic_info)
-            setPadding(pad, pad, pad, pad)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            val ta = ctx.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
-            background = ta.getDrawable(0)
-            ta.recycle()
-        }
+        val info = infoButton(anchor)
         fun render(open: Boolean) {
             hints.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
             info.imageTintList = android.content.res.ColorStateList.valueOf(if (open) active else normal)

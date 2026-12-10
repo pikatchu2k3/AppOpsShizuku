@@ -4,6 +4,31 @@ Stand: 2026-12-10, Branch `claude/kind-cray-8qmbz5`.
 Grundlage: Layouts, Fragment- und Activity-Code, deutsche Texte (`values-de/strings.xml`, 943 Einträge) und die Screenshots aus dem Chat.
 Die App wurde dafür **nicht** gebaut oder auf einem Gerät ausgeführt (kein Android SDK in dieser Umgebung).
 
+## 0. Umsetzungsstand (2026-12-10)
+
+Umgesetzt in den Commits „Uebersicht Paket A/B/C“ und „Restpunkte“ auf diesem Branch. Geprüft mit Unit-Tests,
+Lint und Build beider Varianten sowie Robolectric-Screenshots; **nicht** auf einem echten Gerät mit Shizuku.
+
+| Punkt | Stand |
+|---|---|
+| 2.1 Dauertexte hinter (i) | umgesetzt für Verhalten, Tarnung, Netz, System, Diagnose, Arbeitsprofil; Einleitungen unter der Titelleiste (Aktivität, Automatik-Regeln, Diagnose) beim ersten Öffnen sichtbar, danach hinter (i) in der Titelleiste. Texte selbst **nicht** gekürzt |
+| 2.2 Tracker-Hinweis dreimal | umgesetzt (ein Kasten mit Knopf „Zum Patch“) |
+| 2.3 Gefahren-Optik | umgesetzt (Bereich „App-Zustand“, roter Rand) |
+| 2.4 Einheitliche Bedienelemente | MaterialSwitch überall; Abschnittsköpfe als Stil; Standby-Stufe als Segmente, die den gelesenen Wert markieren. Radio-Listen mit langen Texten bleiben |
+| 2.5 Doppelte Symbole | umgesetzt (eigenes Diagnose-Symbol, Verlauf nur im Kopf) |
+| 3.1 Apps | Filter-Chips mit Zählern; Hinweis-Kästen gebündelt („+N weitere“); keine „unverändert“-Zeile |
+| 3.2 Werkzeuge | drei Gruppen, Bezugsquellen unter Einstellungen |
+| 3.3 Einstellungen | gegliedert |
+| 3.4 Reiter | kurze Namen; Punkt am Reiter bei Verhalten (eigene Eingriffe), Tarnung (gepatcht), Netz (Sperre aktiv) |
+| 3.5 Rechte | nicht angeforderte Rechte eingeklappt, Statistik als Filter, ein Sammel-Knopf |
+| 3.6 Verhalten | drei Segmente, Zustandszeile, Einzelregler eingeklappt, Bildschirm-Aus ausgeblendet solange „Nur bei Bedarf“ greift; Komponenten als eigener Bildschirm mit Suche |
+| 3.7 Tarnung | einklappbare Bereiche mit Kurzstand, feste Aktionsleiste, Beta-Hinweis nach „Verstanden“ einzeilig |
+| 3.8 Netz | Zusammenfassung, Text-Knopf zum Zurücksetzen, Tracker nach Art mit Zahl im Kopf |
+| 3.9 Aktivität | „N weitere zeigen“, Systemapps ausblendbar. Sensortyp: nicht umgesetzt (liefert der Parser nicht) |
+| 3.10 Debloat | Stufen farblich getrennt (Streifen + Titel); feste Leiste gab es schon |
+| 4 Alte ComponentsActivity | durch den neuen Komponenten-Bildschirm ersetzt |
+| **13 Standby/Akku/Profil zusammenlegen** | **bewusst nicht umgesetzt**: ändert die Bedienlogik und muss an echten Apps erprobt werden. Stattdessen Profil oben, Einzelregler eingeklappt |
+
 ---
 
 ## 1. Kurzfazit

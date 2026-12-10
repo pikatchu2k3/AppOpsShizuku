@@ -601,6 +601,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { showAbout(version) }
         }
         findViewById<View>(R.id.shizukuHint).setOnClickListener { showPanel(PANEL_SETTINGS) }
+        findViewById<View>(R.id.bannerMore).setOnClickListener { bannersExpanded = true; renderBanners() }
         findViewById<View>(R.id.standingButton).setOnClickListener { toggleStanding() }
         renderStanding()
         findViewById<View>(R.id.ownerButton).setOnClickListener { onOwnerButton() }
@@ -824,7 +825,8 @@ class MainActivity : AppCompatActivity() {
                     val pkg = pi.packageName
                     val ai = pi.applicationInfo ?: continue
                     if (!ai.enabled) continue // deaktivierte Apps kommen unten mit eigenem Label
-                    if (ai.isResourceOverlay) continue // Theme-Overlays sind keine Apps
+                    // Theme-Overlays sind keine Apps (Kennzeichen gibt es erst ab Android 10)
+                    if (android.os.Build.VERSION.SDK_INT >= 29 && ai.isResourceOverlay) continue
                     if (pkg == packageName || !seen.add(pkg)) continue
                     val label = runCatching { ai.loadLabel(pm).toString() }.getOrDefault(pkg)
                     val icon = cachedIcon(pm, pkg)
@@ -1065,7 +1067,7 @@ class MainActivity : AppCompatActivity() {
                 checkDrift()
             }
         } else {
-            findViewById<View>(R.id.driftCard).visibility = View.GONE
+            setBanner(R.id.driftCard, false)
         }
     }
 
@@ -1104,11 +1106,10 @@ class MainActivity : AppCompatActivity() {
             }
             handler.post {
                 driftItems = items
-                val card = findViewById<View>(R.id.driftCard)
                 if (items.isEmpty()) {
-                    card.visibility = View.GONE
+                    setBanner(R.id.driftCard, false)
                 } else {
-                    card.visibility = View.VISIBLE
+                    setBanner(R.id.driftCard, true)
                     findViewById<TextView>(R.id.driftText).text =
                         getString(R.string.drift_text, items.size, items.map { it.packageName }.distinct().size)
                 }
@@ -1119,7 +1120,7 @@ class MainActivity : AppCompatActivity() {
     private fun restoreDrift() {
         val items = driftItems
         if (items.isEmpty()) return
-        findViewById<View>(R.id.driftCard).visibility = View.GONE
+        setBanner(R.id.driftCard, false)
         executor.execute {
             val backend = de.minipc.appopsshizuku.shizuku.ShizukuBackend()
             val controller = de.minipc.appopsshizuku.appops.AppOpsController(backend)
@@ -1318,14 +1319,14 @@ class MainActivity : AppCompatActivity() {
     private fun showBackupStatus(text: String, isError: Boolean, onApps: Boolean) {
         findViewById<TextView>(R.id.settingsBackupStatus)?.let { styleBackupStatus(it, text, isError) }
         findViewById<TextView>(R.id.backupStatus)?.let {
-            if (onApps) styleBackupStatus(it, text, isError) else it.visibility = View.GONE
+            if (onApps) styleBackupStatus(it, text, isError)
+            setBanner(R.id.backupStatus, onApps)
         }
     }
 
     private fun hideBackupStatus() {
-        listOf(R.id.backupStatus, R.id.settingsBackupStatus).forEach { id ->
-            findViewById<View>(id)?.visibility = View.GONE
-        }
+        findViewById<View>(R.id.settingsBackupStatus)?.visibility = View.GONE
+        setBanner(R.id.backupStatus, false)
     }
 
     /** Antippen: Meldung weg, auch die gespeicherte Fehlermeldung. */
@@ -1350,6 +1351,37 @@ class MainActivity : AppCompatActivity() {
                 else com.google.android.material.R.attr.colorOnSurfaceVariant
             )
         )
+    }
+
+    /**
+     * Hinweise oben in der App-Liste (Shizuku, Sicherungsfehler, Abweichungen): hoechstens einer ist
+     * sichtbar, nach Wichtigkeit; die uebrigen stehen hinter "+N weitere". So drueckt kein Stapel aus
+     * Kaesten die Liste nach unten.
+     */
+    private val bannerWanted = linkedMapOf(
+        R.id.shizukuHint to false,
+        R.id.backupStatus to false,
+        R.id.driftCard to false,
+    )
+    private var bannersExpanded = false
+
+    private fun setBanner(id: Int, show: Boolean) {
+        bannerWanted[id] = show
+        renderBanners()
+    }
+
+    private fun renderBanners() {
+        val wanted = bannerWanted.filterValues { it }.keys.toList()
+        if (wanted.size <= 1) bannersExpanded = false
+        for (id in bannerWanted.keys) {
+            val show = id in wanted && (bannersExpanded || id == wanted.firstOrNull())
+            findViewById<View>(id)?.visibility = if (show) View.VISIBLE else View.GONE
+        }
+        val hidden = if (bannersExpanded) 0 else (wanted.size - 1).coerceAtLeast(0)
+        findViewById<TextView>(R.id.bannerMore)?.apply {
+            visibility = if (hidden > 0) View.VISIBLE else View.GONE
+            text = getString(R.string.banner_more, hidden)
+        }
     }
 
     /** Theme-Farbe (Attribut) aufloesen — respektiert Material-You/Dark-Mode. */
@@ -1394,8 +1426,8 @@ class MainActivity : AppCompatActivity() {
         // Hinweis oben in der App-Liste, solange Shizuku nicht nutzbar ist
         findViewById<TextView>(R.id.shizukuHint).apply {
             val ok = manager.isConnected && manager.hasPermission
-            visibility = if (ok) View.GONE else View.VISIBLE
             if (!ok) setText(R.string.shizuku_hint_pill)
+            setBanner(R.id.shizukuHint, !ok)
         }
         val fg = themeColor(fgAttr)
         card.setCardBackgroundColor(themeColor(bgAttr))
