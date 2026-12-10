@@ -9,6 +9,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -18,6 +19,7 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.tabs.TabLayout
 import de.minipc.appopsshizuku.appops.ActivityScan
 import de.minipc.appopsshizuku.appops.DesignSettings
 import de.minipc.appopsshizuku.shizuku.NoopBackend
@@ -41,6 +43,10 @@ class ActivityScanActivity : AppCompatActivity() {
 
     private data class Section(val titleRes: Int, val items: List<ActivityScan.Item>, val recognized: Boolean)
 
+    private var sections: List<Section> = emptyList()
+    /** Gewaehlter Reiter (0 Weckvorgaenge, 1 Jobs, 2 Sensoren); ueberlebt Drehen. */
+    private var selectedTab = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -54,10 +60,16 @@ class ActivityScanActivity : AppCompatActivity() {
         }
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        selectedTab = savedInstanceState?.getInt(STATE_TAB, 0) ?: 0
         backend = runCatching {
             ShizukuBackend().takeIf { it.isAvailable() && it.hasPermission() }
         }.getOrNull() ?: NoopBackend()
         load()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, selectedTab)
     }
 
     override fun onDestroy() { executor.shutdown(); super.onDestroy() }
@@ -106,7 +118,7 @@ class ActivityScanActivity : AppCompatActivity() {
                     sensor != null
                 )
             )
-            handler.post { setLoading(false); render(sections) }
+            handler.post { setLoading(false); showSections(sections) }
         }
     }
 
@@ -114,50 +126,73 @@ class ActivityScanActivity : AppCompatActivity() {
         packageManager.getApplicationInfo(pkg, 0).loadLabel(packageManager).toString()
     }.getOrDefault(pkg)
 
-    private fun render(sections: List<Section>) {
+    /** Baut die Reiter (Titel mit Anzahl) und zeigt den gewaehlten Abschnitt. */
+    private fun showSections(loaded: List<Section>) {
+        sections = loaded
+        val tabs = findViewById<TabLayout>(R.id.activityTabs)
+        tabs.clearOnTabSelectedListeners()
+        tabs.removeAllTabs()
+        selectedTab = selectedTab.coerceIn(0, (loaded.size - 1).coerceAtLeast(0))
+        for ((index, section) in loaded.withIndex()) {
+            val title = getString(R.string.activity_section, getString(section.titleRes), section.items.size)
+            tabs.addTab(tabs.newTab().setText(title), index == selectedTab)
+        }
+        tabs.visibility = if (loaded.isEmpty()) View.GONE else View.VISIBLE
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                selectedTab = tab.position
+                renderSection()
+                findViewById<ScrollView>(R.id.activityScroll).scrollTo(0, 0)
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                findViewById<ScrollView>(R.id.activityScroll).smoothScrollTo(0, 0)
+            }
+        })
+        renderSection()
+    }
+
+    private fun renderSection() {
         val container = findViewById<LinearLayout>(R.id.activityContainer)
         container.removeAllViews()
+        val section = sections.getOrNull(selectedTab) ?: return
         val inflater = LayoutInflater.from(this)
-        val density = resources.displayMetrics.density
-        for (section in sections) {
-            container.addView(TextView(this).apply {
-                text = getString(R.string.activity_section, getString(section.titleRes), section.items.size)
-                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
-                setPadding(0, (12 * density).toInt(), 0, 0)
-            })
-            if (!section.recognized) {
-                container.addView(note(R.string.activity_not_recognized))
-            } else if (section.items.isEmpty()) {
-                container.addView(note(R.string.power_none))
+        if (!section.recognized) {
+            container.addView(note(R.string.activity_not_recognized))
+        } else if (section.items.isEmpty()) {
+            container.addView(note(R.string.power_none))
+        }
+        for (entry in section.items.take(50)) {
+            val v = inflater.inflate(R.layout.item_power_row, container, false)
+            v.findViewById<ImageView>(R.id.powerIcon).setImageDrawable(
+                runCatching { packageManager.getApplicationIcon(entry.packageName) }.getOrNull()
+            )
+            v.findViewById<TextView>(R.id.powerLabel).text = appLabel(entry.packageName)
+            v.findViewById<TextView>(R.id.powerDetail).text = when (entry.kind) {
+                ActivityScan.Kind.ALARM -> resources.getQuantityString(R.plurals.activity_wakeups, entry.count, entry.count)
+                ActivityScan.Kind.JOB -> resources.getQuantityString(R.plurals.activity_job_count, entry.count, entry.count)
+                ActivityScan.Kind.SENSOR -> getString(R.string.activity_sensor_used)
             }
-            for (entry in section.items.take(50)) {
-                val v = inflater.inflate(R.layout.item_power_row, container, false)
-                v.findViewById<ImageView>(R.id.powerIcon).setImageDrawable(
-                    runCatching { packageManager.getApplicationIcon(entry.packageName) }.getOrNull()
-                )
-                v.findViewById<TextView>(R.id.powerLabel).text = appLabel(entry.packageName)
-                v.findViewById<TextView>(R.id.powerDetail).text = when (entry.kind) {
-                    ActivityScan.Kind.ALARM -> resources.getQuantityString(R.plurals.activity_wakeups, entry.count, entry.count)
-                    ActivityScan.Kind.JOB -> resources.getQuantityString(R.plurals.activity_job_count, entry.count, entry.count)
-                    ActivityScan.Kind.SENSOR -> getString(R.string.activity_sensor_used)
+            v.findViewById<MaterialButton>(R.id.powerAction).apply {
+                setText(R.string.activity_open_behavior)
+                setOnClickListener {
+                    startActivity(
+                        Intent(this@ActivityScanActivity, AppDetailActivity::class.java)
+                            .putExtra(AppDetailActivity.EXTRA_PACKAGE, entry.packageName)
+                            .putExtra(AppDetailActivity.EXTRA_TAB, 1)
+                    )
                 }
-                v.findViewById<MaterialButton>(R.id.powerAction).apply {
-                    setText(R.string.activity_open_behavior)
-                    setOnClickListener {
-                        startActivity(
-                            Intent(this@ActivityScanActivity, AppDetailActivity::class.java)
-                                .putExtra(AppDetailActivity.EXTRA_PACKAGE, entry.packageName)
-                                .putExtra(AppDetailActivity.EXTRA_TAB, 1)
-                        )
-                    }
-                }
-                container.addView(v)
             }
+            container.addView(v)
         }
     }
 
     private fun note(res: Int) = TextView(this).apply {
         setText(res)
         setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+    }
+
+    private companion object {
+        const val STATE_TAB = "activity_tab"
     }
 }
