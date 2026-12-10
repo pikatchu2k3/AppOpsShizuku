@@ -44,6 +44,11 @@ class ActivityScanActivity : AppCompatActivity() {
     private data class Section(val titleRes: Int, val items: List<ActivityScan.Item>, val recognized: Boolean)
 
     private var sections: List<Section> = emptyList()
+    /** Alle Eintraege zeigen statt der ersten [PAGE]; gilt fuer den aktuellen Abschnitt. */
+    private var showAll = false
+    /** Systemapps (FLAG_SYSTEM) ausblenden; bleibt gespeichert. */
+    private var hideSystem = false
+
     /** Gewaehltes Segment (0 Weckvorgaenge, 1 Jobs, 2 Sensoren); ueberlebt Drehen. */
     private var selectedTab = 0
 
@@ -61,6 +66,7 @@ class ActivityScanActivity : AppCompatActivity() {
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         selectedTab = savedInstanceState?.getInt(STATE_TAB, 0) ?: 0
+        hideSystem = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_HIDE_SYSTEM, false)
         backend = runCatching {
             ShizukuBackend().takeIf { it.isAvailable() && it.hasPermission() }
         }.getOrNull() ?: NoopBackend()
@@ -136,15 +142,27 @@ class ActivityScanActivity : AppCompatActivity() {
             val button = findViewById<MaterialButton>(id)
             val section = loaded.getOrNull(index)
             button.visibility = if (section != null) View.VISIBLE else View.GONE
-            if (section != null) button.text = "${getString(section.titleRes)}\n${section.items.size}"
+            if (section != null) button.text = "${getString(section.titleRes)}\n${visibleItems(section).size}"
         }
         group.check(SEGMENT_IDS[selectedTab])
         group.visibility = if (loaded.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<com.google.android.material.chip.Chip>(R.id.activityHideSystem).apply {
+            visibility = group.visibility
+            setOnCheckedChangeListener(null)
+            isChecked = hideSystem
+            setOnCheckedChangeListener { _, checked ->
+                hideSystem = checked
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_HIDE_SYSTEM, checked).apply()
+                showAll = false
+                showSections(sections) // Zahlen in den Segmenten neu
+            }
+        }
         group.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             val index = SEGMENT_IDS.indexOf(checkedId)
             if (index < 0 || index == selectedTab) return@addOnButtonCheckedListener
             selectedTab = index
+            showAll = false
             renderSection()
             findViewById<ScrollView>(R.id.activityScroll).scrollTo(0, 0)
         }
@@ -156,12 +174,14 @@ class ActivityScanActivity : AppCompatActivity() {
         container.removeAllViews()
         val section = sections.getOrNull(selectedTab) ?: return
         val inflater = LayoutInflater.from(this)
+        val items = visibleItems(section)
         if (!section.recognized) {
             container.addView(note(R.string.activity_not_recognized))
-        } else if (section.items.isEmpty()) {
+        } else if (items.isEmpty()) {
             container.addView(note(R.string.power_none))
         }
-        for (entry in section.items.take(50)) {
+        val shown = if (showAll) items else items.take(PAGE)
+        for (entry in shown) {
             val v = inflater.inflate(R.layout.item_power_row, container, false)
             v.findViewById<ImageView>(R.id.powerIcon).setImageDrawable(
                 runCatching { packageManager.getApplicationIcon(entry.packageName) }.getOrNull()
@@ -184,7 +204,21 @@ class ActivityScanActivity : AppCompatActivity() {
             }
             container.addView(v)
         }
+        val hidden = items.size - shown.size
+        if (hidden > 0) {
+            container.addView(MaterialButton(this, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = getString(R.string.activity_show_more, hidden)
+                setOnClickListener { showAll = true; renderSection() }
+            })
+        }
     }
+
+    private fun visibleItems(section: Section): List<ActivityScan.Item> =
+        if (hideSystem) section.items.filterNot { isSystemApp(it.packageName) } else section.items
+
+    private fun isSystemApp(pkg: String): Boolean = runCatching {
+        (packageManager.getApplicationInfo(pkg, 0).flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+    }.getOrDefault(true) // unbekannt (z.B. "android", geteilte UIDs) = System
 
     private fun note(res: Int) = TextView(this).apply {
         setText(res)
@@ -193,6 +227,9 @@ class ActivityScanActivity : AppCompatActivity() {
 
     private companion object {
         const val STATE_TAB = "activity_tab"
+        const val PAGE = 50
+        const val PREFS = "activity_scan"
+        const val KEY_HIDE_SYSTEM = "hide_system"
         val SEGMENT_IDS = intArrayOf(R.id.segAlarms, R.id.segJobs, R.id.segSensors)
     }
 }

@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import de.minipc.appopsshizuku.R
 
 /** Typsichere Listen-Items der Komponenten-Ansicht. */
@@ -51,7 +51,7 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
         val subtitle: TextView = view.findViewById(R.id.componentSubtitle)
         val autostartChip: Chip = view.findViewById(R.id.componentAutostartChip)
         val startButton: ImageButton = view.findViewById(R.id.componentStartButton)
-        val switch: SwitchMaterial = view.findViewById(R.id.componentSwitch)
+        val switch: MaterialSwitch = view.findViewById(R.id.componentSwitch)
     }
 
     class SectionActionsViewHolder(view: View) : RecyclerView.ViewHolder(view) {

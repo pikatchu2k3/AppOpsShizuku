@@ -110,6 +110,9 @@ class NetFragment : Fragment() {
         )
         addSwitchRow(list, NetSwitch.BG_RESTRICT, R.string.net_bg_restrict, R.string.net_bg_restrict_hint)
         view.findViewById<MaterialButton>(R.id.netResetButton).setOnClickListener { resetAll() }
+        view.findViewById<MaterialButton>(R.id.netToPatchButton).setOnClickListener {
+            (activity as? AppDetailActivity)?.showTab(AppDetailActivity.TAB_STEALTH)
+        }
         view.findViewById<MaterialButton>(R.id.netDiscoverButton).setOnClickListener { startDiscovery() }
         if (manifestHits == null) loadTrackers() else renderTrackers()
         renderDiscovery()
@@ -164,9 +167,22 @@ class NetFragment : Fragment() {
                         isChecked = active == true
                     }
                 }
+                renderSummary(states)
                 after?.invoke()
             }
         }
+    }
+
+    /** Eine Zeile unter der Ueberschrift: welche Sperren gerade gelten (oder dass keine gilt). */
+    private fun renderSummary(states: Map<NetSwitch, Boolean?>) {
+        val summary = root?.findViewById<TextView>(R.id.netSummary) ?: return
+        val active = listOf(
+            NetSwitch.OFFLINE to R.string.net_offline,
+            NetSwitch.BG_DATA to R.string.net_bg_data,
+            NetSwitch.BG_RESTRICT to R.string.net_bg_restrict
+        ).filter { states[it.first] == true }.map { getString(it.second) }
+        summary.text = if (active.isEmpty()) getString(R.string.net_summary_none)
+        else getString(R.string.net_summary_active, active.joinToString(" · "))
     }
 
     private fun onToggle(sw: NetSwitch, wanted: Boolean) {

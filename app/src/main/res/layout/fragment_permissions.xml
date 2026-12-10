@@ -70,7 +70,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Statistik-Zeile -->
+    <!-- Statistik-Zeile: ein Tipp filtert die Liste auf diese Gruppe, ein zweiter hebt den Filter auf -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -81,10 +81,16 @@
         android:gravity="center">
 
         <LinearLayout
+            android:id="@+id/statBlockedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:background="@drawable/bg_stat_filter"
+            android:clickable="true"
+            android:focusable="true"
             android:orientation="vertical"
+            android:paddingVertical="6dp"
             android:gravity="center">
 
             <TextView
@@ -104,10 +110,16 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/statAllowedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:background="@drawable/bg_stat_filter"
+            android:clickable="true"
+            android:focusable="true"
             android:orientation="vertical"
+            android:paddingVertical="6dp"
             android:gravity="center">
 
             <TextView
@@ -127,10 +139,16 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/statDefaultBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:background="@drawable/bg_stat_filter"
+            android:clickable="true"
+            android:focusable="true"
             android:orientation="vertical"
+            android:paddingVertical="6dp"
             android:gravity="center">
 
             <TextView
@@ -245,41 +263,19 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Sammel-Aktionen (Wiederherstellen / Alle blockieren / Vorlage) hinter EINEM Knopf mit Menue -->
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/restoreAllButton"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent"
+        android:id="@+id/bulkButton"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="end"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        android:padding="12dp"
-        android:text="@string/btn_restore_all"
-        app:icon="@drawable/ic_refresh" />
-
-    <!-- Ein-Tipp-Lockdown (QW-4): alle Berechtigungen dieser App in einem Schritt entziehen -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/blockAllButton"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:padding="12dp"
-        android:text="@string/block_all_button" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/templateButton"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:padding="12dp"
-        android:text="@string/template_button" />
+        android:text="@string/perm_bulk_button"
+        app:icon="@drawable/ic_expand_more"
+        app:iconGravity="end" />
 
     <!-- Hoehe = alle Zeilen; gescrollt wird von der NestedScrollView darueber -->
     <androidx.recyclerview.widget.RecyclerView

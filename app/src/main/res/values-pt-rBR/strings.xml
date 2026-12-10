@@ -202,7 +202,6 @@
     <string name="net_reset_done">Redefinido</string>
     <string name="net_reset_nothing">Nada a redefinir. Nada deste app foi alterado aqui.</string>
     <string name="net_switches_title">Restringir tráfego de rede</string>
-    <string name="net_tracker_not_blockable">Os componentes encontrados não podem ser desativados individualmente aqui – o Android recusa isso sem root (o shell não pode alterar o estado de componentes de outros apps). O bloqueio é feito pelas três chaves acima; só a correção do APK na aba \"Camuflagem\" remove código.</string>
     <string name="no_apps">Nenhum app encontrado</string>
     <string name="op_blocked_can_ask_again">Bloqueado, mas este aparelho não gravou "Não perguntar novamente" - o app pode pedir a permissão outra vez.</string>
     <string name="op_deny_warning">Atenção: negar pode fazer o app travar ao iniciar (SecurityException). Para a área de transferência, ignorar é a melhor escolha (bloqueio silencioso).</string>
@@ -391,7 +390,7 @@
     <string name="stealth_vault_pin_invalid">O PIN deve conter de 4 a 10 dígitos</string>
     <string name="stealth_working">Aplicando modo furtivo</string>
     <string name="tab_behavior">Comportamento</string>
-    <string name="tab_net">Rede e rastreadores</string>
+    <string name="tab_net">Rede</string>
     <string name="tab_permissions">Permissões</string>
     <string name="tab_stealth">Furtivo</string>
     <string name="tab_stealth_text">Oculta o app: remove do histórico, remove o ícone do launcher, disfarça como calculadora (cofre), falsifica o dispositivo ou clona como app paralelo. Esses recursos ainda estão na tela de componentes.</string>
@@ -964,4 +963,14 @@
     <string name="mode_label_default">Padrão</string>
     <string name="mode_label_reset">Redefinir (pode pedir de novo)</string>
     <string name="mode_label_foreground">Somente em primeiro plano</string>
+    <string name="perm_bulk_button">Todas as permissões …</string>
+    <string name="perm_filter_empty">Nenhuma permissão neste grupo. Toque no número de novo para mostrar todas.</string>
+    <string name="perm_inactive_group">Não solicitadas ou indisponíveis (%1$d)</string>
+    <string name="perm_inactive_not_requested">não solicitada</string>
+    <string name="perm_inactive_unsupported">não existe no aparelho</string>
+    <string name="net_to_patch">Ir para o patch do APK</string>
+    <string name="net_summary_none">Nenhuma restrição ativa.</string>
+    <string name="net_summary_active">Ativo: %1$s</string>
+    <string name="activity_show_more">Mostrar mais %1$d</string>
+    <string name="activity_hide_system">Ocultar apps do sistema</string>
 </resources>

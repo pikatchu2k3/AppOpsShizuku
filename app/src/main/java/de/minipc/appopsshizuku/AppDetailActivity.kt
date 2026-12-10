@@ -87,6 +87,11 @@ class AppDetailActivity : AppCompatActivity() {
         }
     }
 
+    /** Wechselt den Reiter (z.B. aus "Netz" direkt zum APK-Patch in "Tarnung"). */
+    fun showTab(index: Int) {
+        if (index in 0 until TAB_TITLES.size) findViewById<ViewPager2>(R.id.viewPager).currentItem = index
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {

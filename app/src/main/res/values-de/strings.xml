@@ -246,10 +246,10 @@
     <string name="stealth_dialog_error_title">Fehler</string>
 
     <!-- App-Detail mit Reitern -->
-    <string name="tab_permissions">Berechtigungen</string>
+    <string name="tab_permissions">Rechte</string>
     <string name="tab_behavior">Verhalten</string>
     <string name="tab_stealth">Tarnung</string>
-    <string name="tab_net">Netz &amp; Tracker</string>
+    <string name="tab_net">Netz</string>
     <!-- Reiter "Netz & Tracker" -->
     <string name="net_honesty">Das stoppt den Netzverkehr, aber nicht den Tracker-Code in der App. Werbung und Analysen, die die App selbst startet, laufen weiter. Code wirklich entfernen kann nur der APK-Patch (Reiter „Tarnung“).</string>
     <string name="net_switches_title">Netzverkehr einschränken</string>
@@ -270,7 +270,6 @@
     <string name="net_diag_title">Was steckt in der App?</string>
     <string name="net_diag_hint">Nur Anzeige. Gesucht wird nach bekannten Bausteinen im Manifest und im Code. Verschleierte (obfuskierte) Apps können Bibliotheksnamen umbenennen — „nicht gefunden“ bleibt deshalb eine Wahrscheinlichkeit, keine Zusage.</string>
     <string name="net_diag_unreadable">Die Bausteine der App konnten nicht gelesen werden.</string>
-    <string name="net_tracker_not_blockable">Gefundene Bausteine lassen sich hier nicht einzeln abschalten – das verweigert Android ohne Root (die Shell darf den Zustand fremder Komponenten nicht ändern). Blockiert wird über die drei Schalter oben; Code entfernt nur der APK-Patch im Reiter „Tarnung“.</string>
     <string name="net_group_analytics">Nutzungsdaten &amp; Absturzberichte</string>
     <string name="net_group_ads">Werbung</string>
     <string name="net_group_attribution">Installations-Zuordnung</string>
@@ -324,7 +323,7 @@
     <string name="components_enabled">App aktiviert</string>
     <string name="components_disabled">App deaktiviert</string>
 
-    <string name="behavior_shizuku_note">Ohne Shizuku-Berechtigung stehen Standby-Stufe, Akku-Ausnahme und Optimierung nicht zur Verfügung. Oben im Reiter \"Berechtigungen\" verbinden.</string>
+    <string name="behavior_shizuku_note">Ohne Shizuku-Berechtigung stehen Standby-Stufe, Akku-Ausnahme und Optimierung nicht zur Verfügung. Oben im Reiter \"Rechte\" verbinden.</string>
 
     <!-- QW-6: Standby-Stufe -->
     <string name="behavior_standby_title">Standby-Stufe</string>
@@ -988,4 +987,14 @@
     <string name="mode_label_default">Standard</string>
     <string name="mode_label_reset">Zurücksetzen (darf neu fragen)</string>
     <string name="mode_label_foreground">Nur im Vordergrund</string>
+    <string name="perm_bulk_button">Alle Berechtigungen …</string>
+    <string name="perm_filter_empty">Keine Berechtigung in dieser Gruppe. Zahl erneut antippen, um alle zu zeigen.</string>
+    <string name="perm_inactive_group">Nicht angefordert oder nicht verfügbar (%1$d)</string>
+    <string name="perm_inactive_not_requested">nicht angefordert</string>
+    <string name="perm_inactive_unsupported">auf dem Gerät nicht vorhanden</string>
+    <string name="net_to_patch">Zum APK-Patch</string>
+    <string name="net_summary_none">Keine Sperre aktiv.</string>
+    <string name="net_summary_active">Aktiv: %1$s</string>
+    <string name="activity_show_more">%1$d weitere anzeigen</string>
+    <string name="activity_hide_system">Systemapps ausblenden</string>
 </resources>

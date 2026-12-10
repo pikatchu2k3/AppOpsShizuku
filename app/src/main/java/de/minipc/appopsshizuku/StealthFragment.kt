@@ -23,7 +23,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.CircularProgressIndicator
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import android.content.Intent
 import de.minipc.appopsshizuku.appops.PermissionStrip
 import de.minipc.appopsshizuku.appops.StripGroup
@@ -177,15 +177,15 @@ class StealthFragment : Fragment() {
 
         root.findViewById<MaterialButton>(R.id.stealthApplyButton).setOnClickListener {
             val removeIcon =
-                root.findViewById<SwitchMaterial>(R.id.stealthRemoveLauncherIconSwitch).isChecked
+                root.findViewById<MaterialSwitch>(R.id.stealthRemoveLauncherIconSwitch).isChecked
             val vaultCalc =
-                root.findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch).isChecked
+                root.findViewById<MaterialSwitch>(R.id.stealthVaultCalcSwitch).isChecked
             stealthApply(removeIcon, vaultCalc)
         }
         restoreBtn.setOnClickListener { confirmRestore() }
 
         // Vault-Switch: PIN-Feld nur zeigen, wenn Vault aktiv
-        val vaultSwitch = root.findViewById<SwitchMaterial>(R.id.stealthVaultCalcSwitch)
+        val vaultSwitch = root.findViewById<MaterialSwitch>(R.id.stealthVaultCalcSwitch)
         val pinLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(
             R.id.stealthVaultPinLayout
         )
@@ -194,7 +194,7 @@ class StealthFragment : Fragment() {
         }
 
         // Spoof-Switch: Build-Felder nur zeigen, wenn Build-Spoof aktiv
-        val spoofBuildSwitch = root.findViewById<SwitchMaterial>(R.id.stealthSpoofBuildSwitch)
+        val spoofBuildSwitch = root.findViewById<MaterialSwitch>(R.id.stealthSpoofBuildSwitch)
         val spoofBuildFields = root.findViewById<LinearLayout>(R.id.spoofBuildFields)
         spoofBuildSwitch.setOnCheckedChangeListener { _, checked ->
             spoofBuildFields.visibility = if (checked) View.VISIBLE else View.GONE
@@ -208,7 +208,7 @@ class StealthFragment : Fragment() {
         // (Argument = Paket), alle Schalter starten AUS und werden nicht gespeichert. Der Klon-Schalter
         // stand frueher im Layout auf AN und erzeugte so bei jeder App ungewollt einen Klon (11/2026).
         // Clone-Switch: Paketname-Feld nur zeigen, wenn Clone aktiv
-        val cloneSwitch = root.findViewById<SwitchMaterial>(R.id.stealthCloneSwitch)
+        val cloneSwitch = root.findViewById<MaterialSwitch>(R.id.stealthCloneSwitch)
         val clonePkgLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthClonePkgLayout)
         val cloneLabelLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.stealthCloneLabelLayout)
         fun syncCloneViews() {
@@ -228,7 +228,7 @@ class StealthFragment : Fragment() {
 
     /** Ziel-Paketname des Klons (null = kein Klon). Ohne Punkt wird `.stealth` angehaengt (Installer braucht 2 Segmente). */
     private fun cloneTargetPkg(): String? {
-        if (!root.findViewById<SwitchMaterial>(R.id.stealthCloneSwitch).isChecked) return null
+        if (!root.findViewById<MaterialSwitch>(R.id.stealthCloneSwitch).isChecked) return null
         val rawInput = root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.stealthClonePkgInput)
             .text?.toString()?.trim().orEmpty().lowercase().replace(Regex("[^a-z0-9._]"), "")
         val base = rawInput.ifEmpty { "$packageName.stealth" }
@@ -332,9 +332,9 @@ class StealthFragment : Fragment() {
     }
 
     private fun readSpoofOptions(): DeviceSpoofOptions {
-        val spoofBuild = root.findViewById<SwitchMaterial>(R.id.stealthSpoofBuildSwitch).isChecked
-        val spoofAndroidId = root.findViewById<SwitchMaterial>(R.id.stealthSpoofAndroidIdSwitch).isChecked
-        val spoofTelephony = root.findViewById<SwitchMaterial>(R.id.stealthSpoofTelephonySwitch).isChecked
+        val spoofBuild = root.findViewById<MaterialSwitch>(R.id.stealthSpoofBuildSwitch).isChecked
+        val spoofAndroidId = root.findViewById<MaterialSwitch>(R.id.stealthSpoofAndroidIdSwitch).isChecked
+        val spoofTelephony = root.findViewById<MaterialSwitch>(R.id.stealthSpoofTelephonySwitch).isChecked
         val modelInput = root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.spoofModelInput)
         val manufacturerInput = root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.spoofManufacturerInput)
         val fingerprintInput = root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.spoofFingerprintInput)
@@ -373,13 +373,13 @@ class StealthFragment : Fragment() {
 
     private fun stealthApply(removeLauncherIcon: Boolean, vaultCalc: Boolean) {
         val excludeRecents =
-            root.findViewById<SwitchMaterial>(R.id.stealthExcludeFromRecentsSwitch).isChecked
+            root.findViewById<MaterialSwitch>(R.id.stealthExcludeFromRecentsSwitch).isChecked
         val secureSnapshot =
-            root.findViewById<SwitchMaterial>(R.id.stealthSecureSnapshotSwitch).isChecked
+            root.findViewById<MaterialSwitch>(R.id.stealthSecureSnapshotSwitch).isChecked
         val requireVpn =
-            root.findViewById<SwitchMaterial>(R.id.stealthRequireVpnSwitch).isChecked
+            root.findViewById<MaterialSwitch>(R.id.stealthRequireVpnSwitch).isChecked
         val spoofOptions = readSpoofOptions()
-        val cloneSwitch = root.findViewById<SwitchMaterial>(R.id.stealthCloneSwitch).isChecked
+        val cloneSwitch = root.findViewById<MaterialSwitch>(R.id.stealthCloneSwitch).isChecked
         val clonePkgInput = root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.stealthClonePkgInput)
         val trackerGroups = selectedTrackerGroups()
         val stripGroups = selectedStripGroups()

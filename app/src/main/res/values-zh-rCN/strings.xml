@@ -202,7 +202,6 @@
     <string name="net_reset_done">已重置</string>
     <string name="net_reset_nothing">没有需要重置的内容。此处未更改过该应用的任何设置。</string>
     <string name="net_switches_title">限制网络流量</string>
-    <string name="net_tracker_not_blockable">此处无法单独停用已找到的组件 – 没有 root 权限时 Android 会拒绝此操作（shell 无法更改其他应用组件的状态）。请使用上面三个开关进行阻止；只有“伪装”标签页中的 APK 补丁才能移除代码。</string>
     <string name="no_apps">未找到应用</string>
     <string name="op_blocked_can_ask_again">已阻止，但此设备未保存“不再询问”——应用可能会再次请求该权限。</string>
     <string name="op_deny_warning">注意：拒绝可能导致应用在启动时崩溃（SecurityException）。对于剪贴板，建议选择忽略（静默阻止）。</string>
@@ -391,7 +390,7 @@
     <string name="stealth_vault_pin_invalid">PIN 必须为 4–10 位数字</string>
     <string name="stealth_working">正在应用隐身模式</string>
     <string name="tab_behavior">行为</string>
-    <string name="tab_net">网络与追踪器</string>
+    <string name="tab_net">网络</string>
     <string name="tab_permissions">权限</string>
     <string name="tab_stealth">隐身</string>
     <string name="tab_stealth_text">隐藏应用：将其从历史记录中移除、隐藏启动器图标、伪装为计算器（保险库）、进行设备伪装，或将其克隆为并行应用。这些功能目前仍位于组件界面中。</string>
@@ -961,4 +960,14 @@
     <string name="mode_label_default">默认</string>
     <string name="mode_label_reset">重置 (可再次请求)</string>
     <string name="mode_label_foreground">仅前台</string>
+    <string name="perm_bulk_button">所有权限 …</string>
+    <string name="perm_filter_empty">此组中没有权限。再次点按数字以显示全部。</string>
+    <string name="perm_inactive_group">未请求或不可用 (%1$d)</string>
+    <string name="perm_inactive_not_requested">未请求</string>
+    <string name="perm_inactive_unsupported">此设备上不存在</string>
+    <string name="net_to_patch">前往 APK 补丁</string>
+    <string name="net_summary_none">没有生效的限制。</string>
+    <string name="net_summary_active">已启用：%1$s</string>
+    <string name="activity_show_more">再显示 %1$d 项</string>
+    <string name="activity_hide_system">隐藏系统应用</string>
 </resources>

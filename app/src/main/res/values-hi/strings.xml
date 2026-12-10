@@ -202,7 +202,6 @@
     <string name="net_reset_done">रीसेट हुआ</string>
     <string name="net_reset_nothing">रीसेट करने के लिए कुछ नहीं। यहाँ इस ऐप से कुछ भी नहीं बदला गया है।</string>
     <string name="net_switches_title">नेटवर्क ट्रैफ़िक प्रतिबंधित करें</string>
-    <string name="net_tracker_not_blockable">मिले कंपोनेंट यहाँ अलग से अक्षम नहीं किए जा सकते – रूट के बिना Android यह मना करता है (shell दूसरे ऐप के कंपोनेंट की स्थिति नहीं बदल सकता)। ब्लॉकिंग ऊपर के तीन स्विच से होती है; केवल \"कैमोफ़्लाज़\" टैब का APK पैच कोड हटाता है।</string>
     <string name="no_apps">कोई ऐप नहीं मिला</string>
     <string name="op_blocked_can_ask_again">ब्लॉक किया गया, लेकिन इस डिवाइस ने "फिर न पूछें" सहेजा नहीं - ऐप अनुमति फिर से माँग सकता है।</string>
     <string name="op_deny_warning">सावधान: अस्वीकार करने से ऐप शुरू होते समय क्रैश हो सकता है (SecurityException)। क्लिपबोर्ड के लिए अनदेखा करना बेहतर विकल्प है (चुपचाप ब्लॉक)।</string>
@@ -391,7 +390,7 @@
     <string name="stealth_vault_pin_invalid">PIN में 4–10 अंक होने चाहिए</string>
     <string name="stealth_working">स्टेल्थ मोड लागू हो रहा है</string>
     <string name="tab_behavior">व्यवहार</string>
-    <string name="tab_net">नेटवर्क और ट्रैकर</string>
+    <string name="tab_net">नेटवर्क</string>
     <string name="tab_permissions">अनुमतियाँ</string>
     <string name="tab_stealth">स्टेल्थ</string>
     <string name="tab_stealth_text">ऐप को छिपाता है: इतिहास से हटाता है, लॉन्चर आइकन हटाता है, कैलकुलेटर (वॉल्ट) के रूप में बदलता है, डिवाइस स्पूफ़िंग करता है या समानांतर ऐप के रूप में क्लोन करता है। ये सुविधाएँ अभी भी घटक स्क्रीन पर उपलब्ध हैं।</string>
@@ -964,4 +963,14 @@
     <string name="mode_label_default">डिफ़ॉल्ट</string>
     <string name="mode_label_reset">रीसेट (फिर से पूछ सकता है)</string>
     <string name="mode_label_foreground">केवल फ़ोरग्राउंड में</string>
+    <string name="perm_bulk_button">सभी अनुमतियाँ …</string>
+    <string name="perm_filter_empty">इस समूह में कोई अनुमति नहीं। सभी देखने के लिए संख्या फिर से टैप करें।</string>
+    <string name="perm_inactive_group">अनुरोधित नहीं या उपलब्ध नहीं (%1$d)</string>
+    <string name="perm_inactive_not_requested">अनुरोधित नहीं</string>
+    <string name="perm_inactive_unsupported">इस डिवाइस पर नहीं</string>
+    <string name="net_to_patch">APK पैच पर जाएँ</string>
+    <string name="net_summary_none">कोई प्रतिबंध सक्रिय नहीं।</string>
+    <string name="net_summary_active">सक्रिय: %1$s</string>
+    <string name="activity_show_more">%1$d और दिखाएँ</string>
+    <string name="activity_hide_system">सिस्टम ऐप्स छिपाएँ</string>
 </resources>

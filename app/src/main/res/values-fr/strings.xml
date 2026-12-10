@@ -33,7 +33,7 @@
     <string name="behavior_bucket_restricted">Restreint</string>
     <string name="behavior_bucket_working_set">Régulière</string>
     <string name="behavior_device_says">L\'appareil indique : %1$s</string>
-    <string name="behavior_shizuku_note">Sans autorisation Shizuku, le compartiment de veille, l\'exemption de batterie et l\'optimisation ne sont pas disponibles. Connectez-vous via l\'onglet « Autorisations » en haut.</string>
+    <string name="behavior_shizuku_note">Sans autorisation Shizuku, le compartiment de veille, l\'exemption de batterie et l\'optimisation ne sont pas disponibles. Connectez-vous via l\'onglet « Droits » en haut.</string>
     <string name="behavior_standby_current">Actuel : %1$s</string>
     <string name="behavior_standby_done">Compartiment de veille défini : %1$s</string>
     <string name="behavior_standby_failed">L\'appareil n\'a pas appliqué la valeur – elle reste sur : %1$s</string>
@@ -202,7 +202,6 @@
     <string name="net_reset_done">Réinitialisé</string>
     <string name="net_reset_nothing">Rien à réinitialiser. Rien de cette application n\'a été modifié ici.</string>
     <string name="net_switches_title">Restreindre le trafic réseau</string>
-    <string name="net_tracker_not_blockable">Les composants trouvés ne peuvent pas être désactivés individuellement ici – Android le refuse sans root (le shell ne peut pas modifier l\'état de composants étrangers). Le blocage se fait via les trois interrupteurs ci-dessus ; seul le patch APK de l\'onglet « Camouflage » supprime le code.</string>
     <string name="no_apps">Aucune application trouvée</string>
     <string name="op_blocked_can_ask_again">Bloqué, mais cet appareil n\'a pas enregistré « Ne plus demander » - l\'application peut redemander l\'autorisation.</string>
     <string name="op_deny_warning">Attention : refuser peut faire planter l\'application au démarrage (SecurityException). Pour le presse-papiers, ignorer est préférable (blocage silencieux).</string>
@@ -391,8 +390,8 @@
     <string name="stealth_vault_pin_invalid">Le PIN doit contenir 4 à 10 chiffres</string>
     <string name="stealth_working">Application du mode furtif</string>
     <string name="tab_behavior">Comportement</string>
-    <string name="tab_net">Réseau et traqueurs</string>
-    <string name="tab_permissions">Autorisations</string>
+    <string name="tab_net">Réseau</string>
+    <string name="tab_permissions">Droits</string>
     <string name="tab_stealth">Furtif</string>
     <string name="tab_stealth_text">Masque l’application : la retire de l’historique, supprime l’icône du lanceur, la déguise en calculatrice (coffre), falsifie l’appareil ou la clone en application parallèle. Ces fonctions sont pour l’instant encore sur l’écran des composants.</string>
     <string name="tab_stealth_title">Furtif</string>
@@ -964,4 +963,14 @@
     <string name="mode_label_default">Par défaut</string>
     <string name="mode_label_reset">Réinitialiser (peut redemander)</string>
     <string name="mode_label_foreground">Seulement au premier plan</string>
+    <string name="perm_bulk_button">Toutes les autorisations …</string>
+    <string name="perm_filter_empty">Aucune autorisation dans ce groupe. Touchez à nouveau le nombre pour tout afficher.</string>
+    <string name="perm_inactive_group">Non demandées ou indisponibles (%1$d)</string>
+    <string name="perm_inactive_not_requested">non demandée</string>
+    <string name="perm_inactive_unsupported">absente de l\'appareil</string>
+    <string name="net_to_patch">Vers le patch APK</string>
+    <string name="net_summary_none">Aucune restriction active.</string>
+    <string name="net_summary_active">Actif : %1$s</string>
+    <string name="activity_show_more">Afficher %1$d de plus</string>
+    <string name="activity_hide_system">Masquer les applis système</string>
 </resources>

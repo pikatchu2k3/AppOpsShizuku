@@ -30,6 +30,7 @@ import de.minipc.appopsshizuku.appops.PrivacyOps
 import de.minipc.appopsshizuku.appops.PrivacyProfileStore
 import de.minipc.appopsshizuku.shizuku.NoopBackend
 import de.minipc.appopsshizuku.ui.AppOpsAdapter
+import de.minipc.appopsshizuku.ui.ModeLabels
 import de.minipc.appopsshizuku.ui.OpsListItem
 import java.util.concurrent.Executors
 import de.minipc.appopsshizuku.ui.lifecycleHandler
@@ -121,6 +122,12 @@ class PermissionsFragment : Fragment() {
     /** Aktuelle Empfehlungen (erteilt, aber offenbar nicht gebraucht). */
     private var suggestions: List<Recommendations.Suggestion> = emptyList()
 
+    /** Gruppe "nicht angefordert / nicht verfuegbar" am Listenende aufgeklappt? */
+    private var inactiveExpanded = false
+
+    /** Filter ueber die Statistik-Kacheln (null = alles zeigen). */
+    private var toneFilter: ModeLabels.Tone? = null
+
     /** App-Kategorie und Installationsalter fuer die Empfehlungen (einmal gelesen). */
     private var appCategory: Int = -1
     private var installedAgoMs: Long = 0
@@ -153,7 +160,10 @@ class PermissionsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         loadAppInfo(view)
 
-        val opsAdapter = AppOpsAdapter { op, mode -> onModeSelected(op, mode) }
+        val opsAdapter = AppOpsAdapter(
+            onModeSelected = { op, mode -> onModeSelected(op, mode) },
+            onGroupToggle = { inactiveExpanded = !inactiveExpanded; refreshList() }
+        )
         adapter = opsAdapter
         view.findViewById<RecyclerView>(R.id.opList).apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -162,24 +172,10 @@ class PermissionsFragment : Fragment() {
 
         view.findViewById<MaterialButton>(R.id.suggestionApply).setOnClickListener { applySuggestions() }
         view.findViewById<MaterialButton>(R.id.quarantineRelease).setOnClickListener { releaseQuarantine() }
-        view.findViewById<MaterialButton>(R.id.templateButton).let { button ->
-            if (packageName == requireContext().packageName) button.visibility = View.GONE
-            else button.setOnClickListener { showTemplateDialog() }
-        }
-
-        view.findViewById<MaterialButton>(R.id.restoreAllButton).setOnClickListener {
-            confirmRestoreAll()
-        }
-        view.findViewById<MaterialButton>(R.id.blockAllButton).let { button ->
-            // Ein-Tipp-Lockdown (QW-4): die eigene App schuetzt sich selbst.
-            val isSelf = packageName == requireContext().packageName
-            if (isSelf) {
-                button.isEnabled = false
-                button.setText(R.string.block_all_own_app)
-            } else {
-                button.setOnClickListener { confirmBlockAll() }
-            }
-        }
+        view.findViewById<MaterialButton>(R.id.bulkButton).setOnClickListener { showBulkMenu(it) }
+        bindStatFilter(view, R.id.statBlockedBox, ModeLabels.Tone.BLOCKED)
+        bindStatFilter(view, R.id.statAllowedBox, ModeLabels.Tone.ALLOWED)
+        bindStatFilter(view, R.id.statDefaultBox, ModeLabels.Tone.NEUTRAL)
 
         when {
             // View neu aufgebaut (Reiter-Wechsel): vorhandenen Zustand anzeigen, nicht neu laden
@@ -529,18 +525,42 @@ class PermissionsFragment : Fragment() {
             Pair(appContext.getString(R.string.category_system_ui), CATEGORY_SYSTEM_UI),
             Pair(appContext.getString(R.string.category_special), CATEGORY_SPECIAL)
         )
-        for ((title, names) in categories) {
-            val catOps = names.mapNotNull { byName[it] }
-            if (catOps.isEmpty()) continue
+        // Ohne Wirkung fuer diese App (nicht angefordert / Geraet kennt das Recht nicht): nicht zwischen den
+        // echten Berechtigungen, sondern gesammelt und eingeklappt am Ende.
+        val inactive = mutableListOf<AppOp>()
+        fun addCategory(title: String, catOps: List<AppOp>) {
+            val (dead, live) = catOps.partition { isInactive(it) }
+            inactive += dead
+            val shown = live.filter { op -> toneFilter.let { it == null || ModeLabels.tone(opStates[op.opName]) == it } }
+            if (shown.isEmpty()) return
             items.add(OpsListItem.CategoryHeader(title))
-            items.addAll(catOps.map { opItem(it) })
+            items.addAll(shown.map { opItem(it) })
         }
+        for ((title, names) in categories) addCategory(title, names.mapNotNull { byName[it] })
         // Sicherheitsnetz: Katalog-Ops ohne Kategorie-Eintrag nie stillschweigend ausblenden
         val placed = categories.flatMap { it.second }.toSet()
-        val rest = ops.filter { it.opName !in placed }
-        if (rest.isNotEmpty()) {
-            items.add(OpsListItem.CategoryHeader(appContext.getString(R.string.category_other)))
-            items.addAll(rest.map { opItem(it) })
+        addCategory(appContext.getString(R.string.category_other), ops.filter { it.opName !in placed })
+
+        if (toneFilter != null && items.isEmpty()) {
+            items.add(OpsListItem.Note(appContext.getString(R.string.perm_filter_empty)))
+        }
+        if (inactive.isNotEmpty() && toneFilter == null) {
+            items.add(
+                OpsListItem.GroupToggle(
+                    appContext.getString(R.string.perm_inactive_group, inactive.size), inactiveExpanded
+                )
+            )
+            if (inactiveExpanded) {
+                items.addAll(inactive.map { op ->
+                    OpsListItem.InactiveItem(
+                        op.opName, op.label,
+                        appContext.getString(
+                            if (opStates[op.opName] == null) R.string.perm_inactive_unsupported
+                            else R.string.perm_inactive_not_requested
+                        )
+                    )
+                })
+            }
         }
         return items
     }
@@ -840,20 +860,58 @@ class PermissionsFragment : Fragment() {
         }
     }
 
+    /** Ohne Wirkung fuer diese App: Geraet kennt das Recht nicht (null) oder die App fordert es nicht an. */
+    private fun isInactive(op: AppOp): Boolean {
+        val state = opStates[op.opName]
+        return state == null || state == OpEffect.NOT_REQUESTED
+    }
+
     private fun updateStats() {
         val root = view ?: return
         var blocked = 0
         var allowed = 0
         var dflt = 0
+        // Nur Berechtigungen mit Wirkung zaehlen; "nicht angefordert" waere sonst ein grosser Teil von "Standard".
+        // Vor dem ersten Laden ist alles null -> alles 0, das ist richtig.
         for (op in ops) {
-            when (opStates[op.opName]) {
-                "deny", "ignore" -> blocked++
-                "allow" -> allowed++
-                else -> dflt++
+            if (isInactive(op)) continue
+            when (ModeLabels.tone(opStates[op.opName])) {
+                ModeLabels.Tone.BLOCKED -> blocked++
+                ModeLabels.Tone.ALLOWED -> allowed++
+                ModeLabels.Tone.NEUTRAL -> dflt++
             }
         }
         root.findViewById<TextView>(R.id.statBlocked).text = blocked.toString()
         root.findViewById<TextView>(R.id.statAllowed).text = allowed.toString()
         root.findViewById<TextView>(R.id.statDefault).text = dflt.toString()
+        root.findViewById<View>(R.id.statBlockedBox).isSelected = toneFilter == ModeLabels.Tone.BLOCKED
+        root.findViewById<View>(R.id.statAllowedBox).isSelected = toneFilter == ModeLabels.Tone.ALLOWED
+        root.findViewById<View>(R.id.statDefaultBox).isSelected = toneFilter == ModeLabels.Tone.NEUTRAL
+    }
+
+    /** Statistik-Kachel als Filter: erster Tipp zeigt nur diese Gruppe, zweiter Tipp wieder alles. */
+    private fun bindStatFilter(root: View, boxId: Int, tone: ModeLabels.Tone) {
+        root.findViewById<View>(boxId).setOnClickListener {
+            toneFilter = if (toneFilter == tone) null else tone
+            refreshList()
+        }
+    }
+
+    /** Ein Knopf fuer die Sammel-Aktionen statt drei gleichrangiger Knoepfe ueber der Liste. */
+    private fun showBulkMenu(anchor: View) {
+        val isSelf = packageName == requireContext().packageName
+        val popup = android.widget.PopupMenu(requireContext(), anchor)
+        popup.menu.add(0, 1, 0, R.string.btn_restore_all)
+        popup.menu.add(0, 2, 1, if (isSelf) R.string.block_all_own_app else R.string.block_all_button).isEnabled = !isSelf
+        if (!isSelf) popup.menu.add(0, 3, 2, R.string.template_button)
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> confirmRestoreAll()
+                2 -> confirmBlockAll()
+                3 -> showTemplateDialog()
+            }
+            true
+        }
+        popup.show()
     }
 }

@@ -1,6 +1,6 @@
 package de.minipc.appopsshizuku.ui
 
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 
 /** Unterscheidet programmatische von Nutzer-Aenderungen (Listener feuert synchron im Setter). */
 class ToggleGuard {
@@ -22,7 +22,7 @@ class ToggleGuard {
 }
 
 /** Schalter, dessen Listener nur bei echten Fingertipps feuert; [setQuietly] loest nie etwas aus. */
-class GuardedSwitch(val view: SwitchMaterial) {
+class GuardedSwitch(val view: MaterialSwitch) {
     private val guard = ToggleGuard()
 
     fun setQuietly(checked: Boolean) = guard.silently { view.isChecked = checked }

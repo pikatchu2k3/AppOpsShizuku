@@ -32,7 +32,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import de.minipc.appopsshizuku.appops.AutoRevoke
 import de.minipc.appopsshizuku.appops.LifecycleEntry
 import de.minipc.appopsshizuku.appops.LifecycleManager
@@ -195,7 +195,7 @@ class BehaviorFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.standbyFrequentButton).isEnabled = shizukuUsable
         view.findViewById<MaterialButton>(R.id.standbyRareButton).isEnabled = shizukuUsable
         view.findViewById<MaterialButton>(R.id.standbyRestrictedButton).isEnabled = shizukuUsable
-        view.findViewById<SwitchMaterial>(R.id.batterySwitch).isEnabled = shizukuUsable
+        view.findViewById<MaterialSwitch>(R.id.batterySwitch).isEnabled = shizukuUsable
         view.findViewById<MaterialButton>(R.id.compileButton).isEnabled = shizukuUsable
 
         refreshEnabledState()
@@ -854,7 +854,7 @@ class BehaviorFragment : Fragment() {
 
     private fun setupScreenOff(view: View) {
         val entry = LifecycleStore(requireContext()).get(packageName)
-        val sw = view.findViewById<SwitchMaterial>(R.id.screenOffSwitch)
+        val sw = view.findViewById<MaterialSwitch>(R.id.screenOffSwitch)
         val group = view.findViewById<RadioGroup>(R.id.screenOffEffectGroup)
         val release = view.findViewById<MaterialCheckBox>(R.id.screenOffReleaseCheck)
 
@@ -883,7 +883,7 @@ class BehaviorFragment : Fragment() {
         LifecycleStore(requireContext()).update(packageName, change)
 
     private fun onScreenOffToggled(checked: Boolean) {
-        val sw = root.findViewById<SwitchMaterial>(R.id.screenOffSwitch)
+        val sw = root.findViewById<MaterialSwitch>(R.id.screenOffSwitch)
         if (checked && !shizukuUsable) {
             // Ehrlich: ohne Shizuku kann der Dienst nichts anhalten -> gar nicht erst einschalten
             sw.isChecked = false
@@ -937,7 +937,7 @@ class BehaviorFragment : Fragment() {
     private fun refreshScreenOff() {
         val ctx = requireContext()
         val allowed = screenOffAllowed(packageName, ctx.packageName, isLockProtected())
-        val sw = root.findViewById<SwitchMaterial>(R.id.screenOffSwitch)
+        val sw = root.findViewById<MaterialSwitch>(R.id.screenOffSwitch)
         val on = sw.isChecked
         // "Nur bei Bedarf" uebernimmt diese App komplett; Ausschalten bleibt trotzdem moeglich
         val onDemandOn = LifecycleStore(ctx).get(packageName).onDemand == true

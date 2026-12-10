@@ -331,7 +331,6 @@
     <string name="net_reset_done">Reset</string>
     <string name="net_reset_nothing">Nothing to reset. Nothing from this app has been changed here.</string>
     <string name="net_switches_title">Restrict network traffic</string>
-    <string name="net_tracker_not_blockable">Found components cannot be disabled individually here – Android refuses this without root (the shell may not change the state of foreign components). Blocking is done via the three switches above; only the APK patch in the \"Camouflage\" tab removes code.</string>
     <string name="netusage_background">%1$s background</string>
     <string name="netusage_block_bg">Block bg</string>
     <string name="netusage_empty">No network traffic recorded in the last 7 days.</string>
@@ -707,7 +706,7 @@
     <string name="system_title">System-wide</string>
     <string name="tab_apps">Apps</string>
     <string name="tab_behavior">Behavior</string>
-    <string name="tab_net">Network &amp; trackers</string>
+    <string name="tab_net">Network</string>
     <string name="tab_permissions">Permissions</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_stealth">Stealth</string>
@@ -966,4 +965,14 @@
     <string name="mode_label_default">Default</string>
     <string name="mode_label_reset">Reset (may ask again)</string>
     <string name="mode_label_foreground">Only in foreground</string>
+    <string name="perm_bulk_button">All permissions …</string>
+    <string name="perm_filter_empty">No permission in this group. Tap the number again to show all.</string>
+    <string name="perm_inactive_group">Not requested or not available (%1$d)</string>
+    <string name="perm_inactive_not_requested">not requested</string>
+    <string name="perm_inactive_unsupported">not on this device</string>
+    <string name="net_to_patch">To the APK patch</string>
+    <string name="net_summary_none">No restriction active.</string>
+    <string name="net_summary_active">Active: %1$s</string>
+    <string name="activity_show_more">Show %1$d more</string>
+    <string name="activity_hide_system">Hide system apps</string>
 </resources>

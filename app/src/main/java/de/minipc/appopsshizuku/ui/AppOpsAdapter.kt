@@ -12,9 +12,15 @@ import androidx.recyclerview.widget.RecyclerView
 import de.minipc.appopsshizuku.R
 import de.minipc.appopsshizuku.appops.AppOp
 
-/** Typsichere Listen-Items: Kategorie-Header ODER Op-Zeile. */
+/** Typsichere Listen-Items: Kategorie-Header, Op-Zeile oder die eingeklappte Gruppe am Listenende. */
 sealed class OpsListItem {
     data class CategoryHeader(val title: String) : OpsListItem()
+    /** Kopf der Gruppe "nicht angefordert / nicht verfuegbar"; Tipp klappt auf/zu. */
+    data class GroupToggle(val title: String, val expanded: Boolean) : OpsListItem()
+    /** Berechtigung ohne Wirkung fuer diese App: nur Name + Grund, kein Dropdown. */
+    data class InactiveItem(val opName: String, val label: String, val reason: String) : OpsListItem()
+    /** Hinweiszeile (z.B. "keine Treffer" bei aktivem Filter). */
+    data class Note(val text: String) : OpsListItem()
     /**
      * [accessText] = fertig formulierte Zeile des Zugriffsprotokolls (null = keine anzeigen),
      * [suggested] = Empfehlung "kann entzogen werden" (Zeile wird hervorgehoben).
@@ -28,13 +34,29 @@ sealed class OpsListItem {
 }
 
 class AppOpsAdapter(
-    private val onModeSelected: (AppOp, String) -> Unit
+    private val onModeSelected: (AppOp, String) -> Unit,
+    private val onGroupToggle: () -> Unit = {}
 ) : ListAdapter<OpsListItem, RecyclerView.ViewHolder>(OpsDiffCallback()) {
 
     companion object {
         const val TYPE_HEADER = 0
         const val TYPE_OP = 1
+        const val TYPE_GROUP = 2
+        const val TYPE_INACTIVE = 3
+        const val TYPE_NOTE = 4
     }
+
+    class GroupHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val title: TextView = view.findViewById(R.id.groupTitle)
+        val chevron: View = view.findViewById(R.id.groupChevron)
+    }
+
+    class InactiveHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val label: TextView = view.findViewById(R.id.inactiveLabel)
+        val reason: TextView = view.findViewById(R.id.inactiveReason)
+    }
+
+    class NoteHolder(view: View) : RecyclerView.ViewHolder(view)
 
     class HeaderHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.categoryHeader)
@@ -51,14 +73,21 @@ class AppOpsAdapter(
         when (getItem(position)) {
             is OpsListItem.CategoryHeader -> TYPE_HEADER
             is OpsListItem.OpItem -> TYPE_OP
+            is OpsListItem.GroupToggle -> TYPE_GROUP
+            is OpsListItem.InactiveItem -> TYPE_INACTIVE
+            is OpsListItem.Note -> TYPE_NOTE
         }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_HEADER) {
-            HeaderHolder(inflater.inflate(R.layout.item_category_header, parent, false))
-        } else {
-            OpHolder(inflater.inflate(R.layout.item_appop, parent, false))
+        return when (viewType) {
+            TYPE_HEADER -> HeaderHolder(inflater.inflate(R.layout.item_category_header, parent, false))
+            TYPE_GROUP -> GroupHolder(inflater.inflate(R.layout.item_op_group_toggle, parent, false))
+            TYPE_INACTIVE -> InactiveHolder(inflater.inflate(R.layout.item_op_inactive, parent, false))
+            TYPE_NOTE -> NoteHolder(inflater.inflate(R.layout.item_tracker_footnote, parent, false).apply {
+                setPadding(dp(this, 16), paddingTop, dp(this, 16), paddingBottom)
+            })
+            else -> OpHolder(inflater.inflate(R.layout.item_appop, parent, false))
         }
     }
 
@@ -66,6 +95,21 @@ class AppOpsAdapter(
         when (val item = getItem(position)) {
             is OpsListItem.CategoryHeader -> {
                 (holder as HeaderHolder).title.text = item.title
+            }
+            is OpsListItem.GroupToggle -> {
+                val h = holder as GroupHolder
+                h.title.text = item.title
+                h.chevron.rotation = if (item.expanded) 90f else 0f
+                h.itemView.setOnClickListener { onGroupToggle() }
+                h.itemView.contentDescription = item.title
+            }
+            is OpsListItem.InactiveItem -> {
+                val h = holder as InactiveHolder
+                h.label.text = item.label
+                h.reason.text = item.reason
+            }
+            is OpsListItem.Note -> {
+                (holder.itemView as TextView).text = item.text
             }
             is OpsListItem.OpItem -> {
                 val h = holder as OpHolder
@@ -125,10 +169,15 @@ class AppOpsAdapter(
         }
     }
 
+    private fun dp(v: View, value: Int): Int = (value * v.resources.displayMetrics.density).toInt()
+
     class OpsDiffCallback : DiffUtil.ItemCallback<OpsListItem>() {
         override fun areItemsTheSame(oldItem: OpsListItem, newItem: OpsListItem): Boolean =
             (oldItem is OpsListItem.OpItem && newItem is OpsListItem.OpItem && oldItem.op.opName == newItem.op.opName) ||
-                (oldItem is OpsListItem.CategoryHeader && newItem is OpsListItem.CategoryHeader && oldItem.title == newItem.title)
+                (oldItem is OpsListItem.CategoryHeader && newItem is OpsListItem.CategoryHeader && oldItem.title == newItem.title) ||
+                (oldItem is OpsListItem.GroupToggle && newItem is OpsListItem.GroupToggle) ||
+                (oldItem is OpsListItem.InactiveItem && newItem is OpsListItem.InactiveItem && oldItem.opName == newItem.opName) ||
+                (oldItem is OpsListItem.Note && newItem is OpsListItem.Note)
 
         override fun areContentsTheSame(oldItem: OpsListItem, newItem: OpsListItem): Boolean =
             when {
@@ -140,7 +189,7 @@ class AppOpsAdapter(
                 // TURN_SCREEN_ON -> UI zeigte "deny", System war "default"). Durch das
                 // Rebind zeigt der Spinner immer den echten Modus aus opStates.
                 oldItem is OpsListItem.OpItem && newItem is OpsListItem.OpItem -> false
-                else -> false
+                else -> oldItem == newItem
             }
     }
 }

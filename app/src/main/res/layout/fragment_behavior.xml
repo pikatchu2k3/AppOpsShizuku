@@ -63,7 +63,7 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/appDisableSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -111,7 +111,7 @@
                         android:textColor="?attr/colorOnTertiaryContainer" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/appFreezeSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -311,7 +311,7 @@
                         android:text="@string/behavior_battery_title"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/batterySwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -574,7 +574,7 @@
                         android:text="@string/ondemand_title"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/onDemandSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -715,7 +715,7 @@
                         android:text="@string/screen_off_title"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/screenOffSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

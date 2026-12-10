@@ -69,7 +69,7 @@
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthExcludeFromRecentsSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -78,7 +78,7 @@
                     android:text="@string/stealth_exclude_from_recents"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthRemoveLauncherIconSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -86,7 +86,7 @@
                     android:text="@string/stealth_remove_launcher_icon"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthSecureSnapshotSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
                     android:text="@string/stealth_secure_snapshot"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthRequireVpnSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -102,7 +102,7 @@
                     android:text="@string/stealth_require_vpn"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthVaultCalcSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -146,7 +146,7 @@
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
                 <!-- Wie alle Tarn-Optionen standardmaessig AUS: gilt nur fuer die gerade gewaehlte App -->
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthCloneSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -348,7 +348,7 @@
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthSpoofBuildSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -418,7 +418,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthSpoofAndroidIdSwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -426,7 +426,7 @@
                     android:text="@string/stealth_spoof_android_id"
                     android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/stealthSpoofTelephonySwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

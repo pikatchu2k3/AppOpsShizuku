@@ -85,6 +85,16 @@
             android:textAlignment="center" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <com.google.android.material.chip.Chip
+        android:id="@+id/activityHideSystem"
+        style="@style/Widget.Material3.Chip.Filter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:text="@string/activity_hide_system"
+        android:visibility="gone" />
+
     <ScrollView
         android:id="@+id/activityScroll"
         android:layout_width="match_parent"
