@@ -1002,4 +1002,13 @@
     <string name="a11y_expanded">expanded</string>
     <string name="a11y_collapsed">collapsed</string>
     <string name="components_all_menu">All</string>
+    <string name="stealth_beta_ack">Got it</string>
+    <string name="stealth_beta_short">Beta: patching re-signs the app (no more Play updates). Tap for details.</string>
+    <string name="stealth_sum_off">Off</string>
+    <string name="stealth_sum_count">%1$d selected</string>
+    <string name="stealth_sum_clone">Clone as %1$s</string>
+    <string name="stealth_sum_found">%1$d found in this app</string>
+    <string name="stealth_bar_none">Nothing selected</string>
+    <string name="stealth_bar_count">Selected: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Needs Shizuku</string>
 </resources>

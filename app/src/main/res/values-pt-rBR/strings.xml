@@ -999,4 +999,13 @@
     <string name="a11y_expanded">expandido</string>
     <string name="a11y_collapsed">recolhido</string>
     <string name="components_all_menu">Todos</string>
+    <string name="stealth_beta_ack">Entendi</string>
+    <string name="stealth_beta_short">Beta: o patch reassina o app (sem atualizações da Play). Toque para ver detalhes.</string>
+    <string name="stealth_sum_off">Desligado</string>
+    <string name="stealth_sum_count">%1$d selecionados</string>
+    <string name="stealth_sum_clone">Clone como %1$s</string>
+    <string name="stealth_sum_found">%1$d encontrados neste app</string>
+    <string name="stealth_bar_none">Nada selecionado</string>
+    <string name="stealth_bar_count">Selecionados: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Requer Shizuku</string>
 </resources>

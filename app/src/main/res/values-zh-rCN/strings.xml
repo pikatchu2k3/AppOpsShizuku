@@ -996,4 +996,13 @@
     <string name="a11y_expanded">已展开</string>
     <string name="a11y_collapsed">已折叠</string>
     <string name="components_all_menu">全部</string>
+    <string name="stealth_beta_ack">知道了</string>
+    <string name="stealth_beta_short">测试版：补丁会重新签名应用（不再有 Play 更新）。点按查看详情。</string>
+    <string name="stealth_sum_off">关闭</string>
+    <string name="stealth_sum_count">已选 %1$d 项</string>
+    <string name="stealth_sum_clone">克隆为 %1$s</string>
+    <string name="stealth_sum_found">在此应用中发现 %1$d 项</string>
+    <string name="stealth_bar_none">未选择任何项</string>
+    <string name="stealth_bar_count">已选：%1$d</string>
+    <string name="stealth_bar_no_shizuku">需要 Shizuku</string>
 </resources>

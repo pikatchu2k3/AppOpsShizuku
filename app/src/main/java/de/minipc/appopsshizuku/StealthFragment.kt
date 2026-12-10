@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -57,6 +58,10 @@ class StealthFragment : Fragment() {
         const val ARG_PACKAGE = "pkg"
         private const val TAG = "StealthFragment"
         private const val REQ_NOTIF = 5001
+        private const val STATE_OPEN = "stealth_open_sections"
+        /** Eigene Prefs-Datei: "stealth" enthaelt nur Paketnamen (markStealth). */
+        private const val UI_PREFS = "stealth_ui"
+        private const val KEY_BETA_SEEN = "beta_seen"
 
         fun newInstance(packageName: String) = StealthFragment().apply {
             arguments = Bundle().apply { putString(ARG_PACKAGE, packageName) }
@@ -79,6 +84,27 @@ class StealthFragment : Fragment() {
     private var stealthStealer: StealthStealer? = null
     private var originalApkFile: File? = null
 
+    /** Gefundene Tracker-Bausteine / entfernbare Berechtigungen (null = noch nicht gelesen). */
+    private var trackersFound: Int? = null
+    private var strippableFound: Int? = null
+
+    /** Einklappbare Bereiche: Kopf, Inhalt, Pfeil. */
+    private val sections = listOf(
+        Triple(R.id.stealthHeadHide, R.id.stealthBodyHide, R.id.stealthChevHide),
+        Triple(R.id.stealthHeadClone, R.id.stealthBodyClone, R.id.stealthChevClone),
+        Triple(R.id.stealthHeadTracker, R.id.stealthBodyTracker, R.id.stealthChevTracker),
+        Triple(R.id.stealthHeadStrip, R.id.stealthBodyStrip, R.id.stealthChevStrip),
+        Triple(R.id.stealthHeadSpoof, R.id.stealthBodySpoof, R.id.stealthChevSpoof),
+    )
+    private val hideSwitches = listOf(
+        R.id.stealthExcludeFromRecentsSwitch, R.id.stealthRemoveLauncherIconSwitch,
+        R.id.stealthSecureSnapshotSwitch, R.id.stealthRequireVpnSwitch, R.id.stealthVaultCalcSwitch
+    )
+    private val trackerBoxes = listOf(R.id.stealthTrackerAds, R.id.stealthTrackerAnalytics, R.id.stealthTrackerAttribution)
+    private val spoofSwitches = listOf(
+        R.id.stealthSpoofBuildSwitch, R.id.stealthSpoofAndroidIdSwitch, R.id.stealthSpoofTelephonySwitch
+    )
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -97,7 +123,111 @@ class StealthFragment : Fragment() {
         }.getOrDefault(false)
         backend = if (shizukuOn) ShizukuBackend() else NoopBackend()
 
+        setupBetaNotice()
+        setupSections(savedInstanceState)
+        setupSelectionTracking()
         setupStealth()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!::root.isInitialized || view == null) return
+        outState.putIntArray(
+            STATE_OPEN,
+            sections.indices.filter { root.findViewById<View>(sections[it].second).visibility == View.VISIBLE }.toIntArray()
+        )
+    }
+
+    // ------------------------------------------------------------------
+    // Aufbau: Beta-Hinweis, einklappbare Bereiche, Auswahl-Zaehler
+    // ------------------------------------------------------------------
+
+    /** Beim ersten Mal ausfuehrlich mit "Verstanden"; danach eine Zeile, Antippen klappt sie auf. */
+    private fun setupBetaNotice() {
+        val prefs = requireContext().getSharedPreferences(UI_PREFS, android.content.Context.MODE_PRIVATE)
+        val card = root.findViewById<View>(R.id.stealthBetaCard)
+        val text = root.findViewById<TextView>(R.id.stealthBetaText)
+        val ack = root.findViewById<MaterialButton>(R.id.stealthBetaAck)
+        var expanded = !prefs.getBoolean(KEY_BETA_SEEN, false)
+        fun render() {
+            val seen = prefs.getBoolean(KEY_BETA_SEEN, false)
+            text.setText(if (expanded) R.string.stealth_beta_notice else R.string.stealth_beta_short)
+            ack.visibility = if (seen) View.GONE else View.VISIBLE
+            card.isClickable = seen
+        }
+        ack.setOnClickListener {
+            prefs.edit().putBoolean(KEY_BETA_SEEN, true).apply()
+            expanded = false
+            render()
+        }
+        card.setOnClickListener {
+            if (prefs.getBoolean(KEY_BETA_SEEN, false)) { expanded = !expanded; render() }
+        }
+        render()
+    }
+
+    private fun setupSections(saved: Bundle?) {
+        val open = saved?.getIntArray(STATE_OPEN)?.toSet().orEmpty()
+        sections.forEachIndexed { i, (head, body, _) ->
+            setSectionOpen(i, i in open)
+            root.findViewById<View>(head).setOnClickListener {
+                setSectionOpen(i, root.findViewById<View>(body).visibility != View.VISIBLE)
+            }
+        }
+    }
+
+    private fun setSectionOpen(index: Int, open: Boolean) {
+        val (head, body, chevron) = sections[index]
+        root.findViewById<View>(body).visibility = if (open) View.VISIBLE else View.GONE
+        root.findViewById<View>(chevron).rotation = if (open) 90f else 0f
+        androidx.core.view.ViewCompat.setStateDescription(
+            root.findViewById(head), getString(if (open) R.string.a11y_expanded else R.string.a11y_collapsed)
+        )
+    }
+
+    /** Jede Auswahl aktualisiert Kurzstand der Bereiche und die feste Aktionsleiste. */
+    private fun setupSelectionTracking() {
+        (hideSwitches + trackerBoxes + spoofSwitches + stripBoxes.values + R.id.stealthCloneSwitch).forEach { id ->
+            root.findViewById<CompoundButton>(id).setOnCheckedChangeListener { _, _ -> updateSelection() }
+        }
+    }
+
+    private fun checkedCount(ids: Collection<Int>): Int = ids.count { root.findViewById<CompoundButton>(it).isChecked }
+
+    private fun updateSelection() {
+        if (!::root.isInitialized || !isAdded) return
+        val hide = checkedCount(hideSwitches)
+        val clone = root.findViewById<CompoundButton>(R.id.stealthCloneSwitch).isChecked
+        val tracker = checkedCount(trackerBoxes)
+        val strip = checkedCount(stripBoxes.values)
+        val spoof = checkedCount(spoofSwitches)
+        fun sum(n: Int, found: Int? = null): String {
+            val sel = if (n == 0) getString(R.string.stealth_sum_off) else getString(R.string.stealth_sum_count, n)
+            return if (found != null && found > 0) sel + " · " + getString(R.string.stealth_sum_found, found) else sel
+        }
+        root.findViewById<TextView>(R.id.stealthSumHide).text = sum(hide)
+        root.findViewById<TextView>(R.id.stealthSumClone).text =
+            if (clone) getString(R.string.stealth_sum_clone, cloneTargetPkg().orEmpty()) else getString(R.string.stealth_sum_off)
+        root.findViewById<TextView>(R.id.stealthSumTracker).text = sum(tracker, trackersFound)
+        root.findViewById<TextView>(R.id.stealthSumStrip).text = sum(strip, strippableFound)
+        root.findViewById<TextView>(R.id.stealthSumSpoof).text = sum(spoof)
+
+        val total = hide + (if (clone) 1 else 0) + tracker + strip + spoof
+        val noShizuku = backend is NoopBackend
+        root.findViewById<TextView>(R.id.stealthSelectionCount).text = when {
+            noShizuku -> getString(R.string.stealth_bar_no_shizuku)
+            total == 0 -> getString(R.string.stealth_bar_none)
+            else -> getString(R.string.stealth_bar_count, total)
+        }
+        root.findViewById<MaterialButton>(R.id.stealthApplyButton).isEnabled = !noShizuku && total > 0
+    }
+
+    /** "Wiederherstellen" nur zeigen, wenn es einen Rueckweg gibt (gesichertes Original). */
+    private fun setRestoreAvailable(available: Boolean) {
+        root.findViewById<MaterialButton>(R.id.stealthRestoreButton).apply {
+            isEnabled = available
+            visibility = if (available) View.VISIBLE else View.GONE
+        }
     }
 
     /**
@@ -164,33 +294,14 @@ class StealthFragment : Fragment() {
     }
 
     private fun setupStealth() {
-        if (backend is NoopBackend) {
-            // Ohne Shizuku keine APK-Manipulation
-            root.findViewById<MaterialButton>(R.id.stealthApplyButton).isEnabled = false
-            root.findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = false
-            return
-        }
-        stealthStealer = StealthStealer(backend, requireContext().applicationContext)
-        originalApkFile = resolveOriginalApkFile()
-        val restoreBtn = root.findViewById<MaterialButton>(R.id.stealthRestoreButton)
-        restoreBtn.isEnabled = originalApkFile?.exists() == true
-
-        root.findViewById<MaterialButton>(R.id.stealthApplyButton).setOnClickListener {
-            val removeIcon =
-                root.findViewById<MaterialSwitch>(R.id.stealthRemoveLauncherIconSwitch).isChecked
-            val vaultCalc =
-                root.findViewById<MaterialSwitch>(R.id.stealthVaultCalcSwitch).isChecked
-            stealthApply(removeIcon, vaultCalc)
-        }
-        restoreBtn.setOnClickListener { confirmRestore() }
-
-        // Vault-Switch: PIN-Feld nur zeigen, wenn Vault aktiv
+        // Zusatzfelder ein-/ausblenden: auch ohne Shizuku, damit die Bereiche stimmig bleiben
         val vaultSwitch = root.findViewById<MaterialSwitch>(R.id.stealthVaultCalcSwitch)
         val pinLayout = root.findViewById<com.google.android.material.textfield.TextInputLayout>(
             R.id.stealthVaultPinLayout
         )
         vaultSwitch.setOnCheckedChangeListener { _, checked ->
             pinLayout.visibility = if (checked) View.VISIBLE else View.GONE
+            updateSelection()
         }
 
         // Spoof-Switch: Build-Felder nur zeigen, wenn Build-Spoof aktiv
@@ -198,6 +309,7 @@ class StealthFragment : Fragment() {
         val spoofBuildFields = root.findViewById<LinearLayout>(R.id.spoofBuildFields)
         spoofBuildSwitch.setOnCheckedChangeListener { _, checked ->
             spoofBuildFields.visibility = if (checked) View.VISIBLE else View.GONE
+            updateSelection()
         }
 
         // Zufalls-Button: komplette Geräteprofil-Sets füllen
@@ -216,14 +328,36 @@ class StealthFragment : Fragment() {
             clonePkgLayout.visibility = if (on) View.VISIBLE else View.GONE
             cloneLabelLayout.visibility = if (on) View.VISIBLE else View.GONE
             updateCollisionHint()
+            updateSelection()
         }
         syncCloneViews()
         cloneSwitch.setOnCheckedChangeListener { _, _ -> syncCloneViews() }
         root.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.stealthClonePkgInput)
-            .doAfterTextChanged { updateCollisionHint() }
+            .doAfterTextChanged { updateCollisionHint(); updateSelection() }
 
+        // Nur lesen (installierte APK), braucht kein Shizuku
         detectTrackers()
         detectStrippable()
+
+        if (backend is NoopBackend) {
+            // Ohne Shizuku keine APK-Manipulation
+            setRestoreAvailable(false)
+            updateSelection()
+            return
+        }
+        stealthStealer = StealthStealer(backend, requireContext().applicationContext)
+        originalApkFile = resolveOriginalApkFile()
+        setRestoreAvailable(originalApkFile?.exists() == true)
+
+        root.findViewById<MaterialButton>(R.id.stealthApplyButton).setOnClickListener {
+            val removeIcon =
+                root.findViewById<MaterialSwitch>(R.id.stealthRemoveLauncherIconSwitch).isChecked
+            val vaultCalc =
+                root.findViewById<MaterialSwitch>(R.id.stealthVaultCalcSwitch).isChecked
+            stealthApply(removeIcon, vaultCalc)
+        }
+        root.findViewById<MaterialButton>(R.id.stealthRestoreButton).setOnClickListener { confirmRestore() }
+        updateSelection()
     }
 
     /** Ziel-Paketname des Klons (null = kein Klon). Ohne Punkt wird `.stealth` angehaengt (Installer braucht 2 Segmente). */
@@ -298,6 +432,8 @@ class StealthFragment : Fragment() {
             }.getOrNull()
             handler.post {
                 if (!isAdded) return@post
+                strippableFound = names?.size
+                updateSelection()
                 view.text = when {
                     names == null -> getString(R.string.strip_declared_unreadable)
                     names.isEmpty() -> getString(R.string.strip_declared_none)
@@ -322,6 +458,8 @@ class StealthFragment : Fragment() {
             }.getOrNull()
             handler.post {
                 if (!isAdded) return@post
+                trackersFound = names?.size
+                updateSelection()
                 view.text = when {
                     names == null -> getString(R.string.stealth_tracker_detected_unreadable)
                     names.isEmpty() -> getString(R.string.stealth_tracker_detected_none)
@@ -609,11 +747,11 @@ class StealthFragment : Fragment() {
         originalApkFile = resolveOriginalApkFile()
         if (!res.success) {
             // Nach einem Fehler (auch Startprobe-Absturz) muss der Rueckweg offen bleiben
-            root.findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = originalApkFile != null
+            setRestoreAvailable(originalApkFile != null)
         }
         if (res.success) {
             markStealth(!pendingRestore)
-            root.findViewById<MaterialButton>(R.id.stealthRestoreButton).isEnabled = !pendingRestore
+            setRestoreAvailable(!pendingRestore)
             // Vault: Ziel-Component + PIN im eingebauten Rechner merken, Rechner-Icon einschalten
             if (!pendingRestore && pendingVault) {
                 val original = originalApkFile

@@ -1005,4 +1005,13 @@
     <string name="a11y_expanded">развёрнуто</string>
     <string name="a11y_collapsed">свёрнуто</string>
     <string name="components_all_menu">Все</string>
+    <string name="stealth_beta_ack">Понятно</string>
+    <string name="stealth_beta_short">Бета: патч переподписывает приложение (обновлений из Play больше не будет). Нажмите для подробностей.</string>
+    <string name="stealth_sum_off">Выкл.</string>
+    <string name="stealth_sum_count">Выбрано: %1$d</string>
+    <string name="stealth_sum_clone">Клон как %1$s</string>
+    <string name="stealth_sum_found">Найдено в приложении: %1$d</string>
+    <string name="stealth_bar_none">Ничего не выбрано</string>
+    <string name="stealth_bar_count">Выбрано: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Нужен Shizuku</string>
 </resources>

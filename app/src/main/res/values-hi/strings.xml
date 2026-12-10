@@ -999,4 +999,13 @@
     <string name="a11y_expanded">खुला</string>
     <string name="a11y_collapsed">बंद</string>
     <string name="components_all_menu">सभी</string>
+    <string name="stealth_beta_ack">समझ गया</string>
+    <string name="stealth_beta_short">बीटा: पैच ऐप को दोबारा साइन करता है (Play अपडेट बंद)। विवरण के लिए टैप करें।</string>
+    <string name="stealth_sum_off">बंद</string>
+    <string name="stealth_sum_count">%1$d चुने गए</string>
+    <string name="stealth_sum_clone">%1$s के रूप में क्लोन</string>
+    <string name="stealth_sum_found">इस ऐप में %1$d मिले</string>
+    <string name="stealth_bar_none">कुछ नहीं चुना</string>
+    <string name="stealth_bar_count">चुने गए: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Shizuku चाहिए</string>
 </resources>

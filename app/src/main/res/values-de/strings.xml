@@ -1023,4 +1023,13 @@
     <string name="a11y_expanded">ausgeklappt</string>
     <string name="a11y_collapsed">eingeklappt</string>
     <string name="components_all_menu">Alle</string>
+    <string name="stealth_beta_ack">Verstanden</string>
+    <string name="stealth_beta_short">Beta: Der Patch signiert die App neu (keine Play-Updates mehr). Antippen für Details.</string>
+    <string name="stealth_sum_off">Aus</string>
+    <string name="stealth_sum_count">%1$d ausgewählt</string>
+    <string name="stealth_sum_clone">Klon als %1$s</string>
+    <string name="stealth_sum_found">%1$d in dieser App gefunden</string>
+    <string name="stealth_bar_none">Nichts ausgewählt</string>
+    <string name="stealth_bar_count">Ausgewählt: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Braucht Shizuku</string>
 </resources>

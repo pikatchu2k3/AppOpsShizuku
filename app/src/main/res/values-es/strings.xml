@@ -1001,4 +1001,13 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="a11y_expanded">desplegado</string>
     <string name="a11y_collapsed">plegado</string>
     <string name="components_all_menu">Todos</string>
+    <string name="stealth_beta_ack">Entendido</string>
+    <string name="stealth_beta_short">Beta: el parche vuelve a firmar la app (sin actualizaciones de Play). Toca para ver detalles.</string>
+    <string name="stealth_sum_off">Desactivado</string>
+    <string name="stealth_sum_count">%1$d seleccionados</string>
+    <string name="stealth_sum_clone">Clon como %1$s</string>
+    <string name="stealth_sum_found">%1$d encontrados en esta app</string>
+    <string name="stealth_bar_none">Nada seleccionado</string>
+    <string name="stealth_bar_count">Seleccionados: %1$d</string>
+    <string name="stealth_bar_no_shizuku">Requiere Shizuku</string>
 </resources>

@@ -996,4 +996,13 @@
     <string name="a11y_expanded">展開</string>
     <string name="a11y_collapsed">折りたたみ</string>
     <string name="components_all_menu">すべて</string>
+    <string name="stealth_beta_ack">了解</string>
+    <string name="stealth_beta_short">ベータ：パッチでアプリが再署名されます（Play の更新は届かなくなります）。タップで詳細。</string>
+    <string name="stealth_sum_off">オフ</string>
+    <string name="stealth_sum_count">%1$d 件選択</string>
+    <string name="stealth_sum_clone">%1$s としてクローン</string>
+    <string name="stealth_sum_found">このアプリで %1$d 件検出</string>
+    <string name="stealth_bar_none">未選択</string>
+    <string name="stealth_bar_count">選択：%1$d</string>
+    <string name="stealth_bar_no_shizuku">Shizuku が必要</string>
 </resources>
