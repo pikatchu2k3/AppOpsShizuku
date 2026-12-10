@@ -3,4 +3,7 @@
     <!-- Rahmen der Berechtigungszeilen: kraeftiger, wenn die Berechtigung blockiert oder erlaubt ist -->
     <dimen name="op_stroke_normal">1dp</dimen>
     <dimen name="op_stroke_strong">2dp</dimen>
+    <!-- Feste Breite fuer das Modus-Dropdown: TextInputLayout ignoriert maxWidth und nahm sonst
+         die ganze Zeile ein, das Label wurde zu einer Buchstabenspalte gequetscht. -->
+    <dimen name="op_mode_width">148dp</dimen>
 </resources>
