@@ -63,7 +63,16 @@ Builds:
     rm:
       - spooftest
 
+  - versionName: 1.24.4
+    versionCode: 64
+    commit: v1.24.4
+    subdir: app
+    gradle:
+      - full
+    rm:
+      - spooftest
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.24.3
-CurrentVersionCode: 63
+CurrentVersion: 1.24.4
+CurrentVersionCode: 64
