@@ -34,16 +34,56 @@
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <!-- Je ein Reiter fuer Weckvorgaenge, Jobs und Sensoren (statt alles untereinander). -->
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/activityTabs"
+    <!-- Segment-Buttons: Weckvorgaenge / Jobs / Sensoren; Text je Knopf "Name\nAnzahl" (im Code gesetzt). -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/activitySegments"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@android:color/transparent"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
         android:visibility="gone"
-        app:tabGravity="fill"
-        app:tabMode="auto" />
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/segAlarms"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="56dp"
+            android:paddingHorizontal="4dp"
+            android:gravity="center"
+            android:textAlignment="center" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/segJobs"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="56dp"
+            android:paddingHorizontal="4dp"
+            android:gravity="center"
+            android:textAlignment="center" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/segSensors"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="56dp"
+            android:paddingHorizontal="4dp"
+            android:gravity="center"
+            android:textAlignment="center" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <ScrollView
         android:id="@+id/activityScroll"

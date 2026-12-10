@@ -713,7 +713,6 @@
     <string name="activity_intro">Welche Apps das Gerät wecken, Jobs planen oder Sensoren abfragen. Werte stammen aus dumpsys und sind heuristisch.</string>
     <string name="activity_no_shizuku">Dafür wird Shizuku gebraucht. Verbinden und erneut öffnen.</string>
     <string name="activity_not_recognized">Format auf diesem Gerät nicht erkannt.</string>
-    <string name="activity_section">%1$s (%2$d)</string>
     <string name="activity_alarms">Weckvorgänge</string>
     <string name="activity_jobs">Geplante Jobs</string>
     <string name="activity_sensors">Sensorzugriff</string>

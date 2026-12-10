@@ -10,7 +10,6 @@
     <string name="activity_no_shizuku">This needs Shizuku. Connect it and reopen.</string>
     <string name="activity_not_recognized">Format not recognized on this device.</string>
     <string name="activity_open_behavior">Behavior</string>
-    <string name="activity_section">%1$s (%2$d)</string>
     <string name="activity_sensor_used">Queried sensors</string>
     <string name="activity_sensors">Sensor access</string>
     <string name="activity_title">Activity</string>

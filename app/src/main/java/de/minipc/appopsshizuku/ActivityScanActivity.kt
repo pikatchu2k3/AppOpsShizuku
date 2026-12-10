@@ -19,7 +19,7 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.tabs.TabLayout
+import com.google.android.material.button.MaterialButtonToggleGroup
 import de.minipc.appopsshizuku.appops.ActivityScan
 import de.minipc.appopsshizuku.appops.DesignSettings
 import de.minipc.appopsshizuku.shizuku.NoopBackend
@@ -44,7 +44,7 @@ class ActivityScanActivity : AppCompatActivity() {
     private data class Section(val titleRes: Int, val items: List<ActivityScan.Item>, val recognized: Boolean)
 
     private var sections: List<Section> = emptyList()
-    /** Gewaehlter Reiter (0 Weckvorgaenge, 1 Jobs, 2 Sensoren); ueberlebt Drehen. */
+    /** Gewaehltes Segment (0 Weckvorgaenge, 1 Jobs, 2 Sensoren); ueberlebt Drehen. */
     private var selectedTab = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,29 +126,28 @@ class ActivityScanActivity : AppCompatActivity() {
         packageManager.getApplicationInfo(pkg, 0).loadLabel(packageManager).toString()
     }.getOrDefault(pkg)
 
-    /** Baut die Reiter (Titel mit Anzahl) und zeigt den gewaehlten Abschnitt. */
+    /** Fuellt die Segment-Buttons (Name + Anzahl) und zeigt den gewaehlten Abschnitt. */
     private fun showSections(loaded: List<Section>) {
         sections = loaded
-        val tabs = findViewById<TabLayout>(R.id.activityTabs)
-        tabs.clearOnTabSelectedListeners()
-        tabs.removeAllTabs()
+        val group = findViewById<MaterialButtonToggleGroup>(R.id.activitySegments)
+        group.clearOnButtonCheckedListeners()
         selectedTab = selectedTab.coerceIn(0, (loaded.size - 1).coerceAtLeast(0))
-        for ((index, section) in loaded.withIndex()) {
-            val title = getString(R.string.activity_section, getString(section.titleRes), section.items.size)
-            tabs.addTab(tabs.newTab().setText(title), index == selectedTab)
+        for ((index, id) in SEGMENT_IDS.withIndex()) {
+            val button = findViewById<MaterialButton>(id)
+            val section = loaded.getOrNull(index)
+            button.visibility = if (section != null) View.VISIBLE else View.GONE
+            if (section != null) button.text = "${getString(section.titleRes)}\n${section.items.size}"
         }
-        tabs.visibility = if (loaded.isEmpty()) View.GONE else View.VISIBLE
-        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                selectedTab = tab.position
-                renderSection()
-                findViewById<ScrollView>(R.id.activityScroll).scrollTo(0, 0)
-            }
-            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-            override fun onTabReselected(tab: TabLayout.Tab) {
-                findViewById<ScrollView>(R.id.activityScroll).smoothScrollTo(0, 0)
-            }
-        })
+        group.check(SEGMENT_IDS[selectedTab])
+        group.visibility = if (loaded.isEmpty()) View.GONE else View.VISIBLE
+        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val index = SEGMENT_IDS.indexOf(checkedId)
+            if (index < 0 || index == selectedTab) return@addOnButtonCheckedListener
+            selectedTab = index
+            renderSection()
+            findViewById<ScrollView>(R.id.activityScroll).scrollTo(0, 0)
+        }
         renderSection()
     }
 
@@ -194,5 +193,6 @@ class ActivityScanActivity : AppCompatActivity() {
 
     private companion object {
         const val STATE_TAB = "activity_tab"
+        val SEGMENT_IDS = intArrayOf(R.id.segAlarms, R.id.segJobs, R.id.segSensors)
     }
 }
