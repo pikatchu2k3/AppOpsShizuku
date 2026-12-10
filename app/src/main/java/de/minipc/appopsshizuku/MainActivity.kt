@@ -308,7 +308,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btnTune).setOnClickListener { showTuneMenu(it) }
         findViewById<View>(R.id.btnSearch).setOnClickListener { toggleSearch() }
-        findViewById<TextView>(R.id.filterPill).setOnClickListener { setFilter(FILTER_ALL) }
+        setupFilterChips()
 
         findViewById<EditText>(R.id.searchInput).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -346,24 +346,14 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    /** Sortieren, Filtern und Neu laden in einem Menue (ersetzt Dropdown und Filter-Chips). */
+    /** Sortieren, Neu laden und "alle Apps" in einem Menue. Die Filter stehen als Chips sichtbar ueber der Liste. */
     private fun showTuneMenu(anchor: View) {
         val popup = android.widget.PopupMenu(this, anchor)
         val m = popup.menu
         val sorts = resources.getStringArray(R.array.sort_options)
         val sortGroup = 1
-        val filterGroup = 2
         sorts.forEachIndexed { i, label -> m.add(sortGroup, 100 + i, i, label).isChecked = i == sortMode }
         m.setGroupCheckable(sortGroup, true, true)
-        val filters = listOf(
-            FILTER_ALL to R.string.filter_all,
-            FILTER_BLOCKED to R.string.filter_blocked,
-            FILTER_CHANGED to R.string.filter_changed
-        )
-        filters.forEachIndexed { i, (mode, res) ->
-            m.add(filterGroup, 200 + mode, 10 + i, res).isChecked = mode == filterMode
-        }
-        m.setGroupCheckable(filterGroup, true, true)
         m.add(3, 300, 20, R.string.btn_refresh)
         m.add(4, 400, 30, R.string.menu_show_all_apps).apply {
             isCheckable = true
@@ -371,8 +361,11 @@ class MainActivity : AppCompatActivity() {
         }
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                in 100..199 -> { sortMode = item.itemId - 100; applyFilterAndSort() }
-                in 200..299 -> setFilter(item.itemId - 200)
+                in 100..199 -> {
+                    sortMode = item.itemId - 100
+                    setHeaderButtonActive(R.id.btnTune, sortMode != 0)
+                    applyFilterAndSort()
+                }
                 300 -> loadApps(force = true)
                 400 -> {
                     showAllApps = !showAllApps
@@ -386,18 +379,31 @@ class MainActivity : AppCompatActivity() {
         popup.show()
     }
 
+    private fun setupFilterChips() {
+        val chips = mapOf(FILTER_ALL to R.id.chipAll, FILTER_CHANGED to R.id.chipChanged, FILTER_BLOCKED to R.id.chipBlocked)
+        val group = findViewById<com.google.android.material.chip.ChipGroup>(R.id.filterChips)
+        group.check(chips.getValue(filterMode))
+        group.setOnCheckedStateChangeListener { _, ids ->
+            val mode = chips.entries.firstOrNull { it.value == ids.firstOrNull() }?.key ?: FILTER_ALL
+            if (mode != filterMode) setFilter(mode)
+        }
+    }
+
     private fun setFilter(mode: Int) {
         filterMode = mode
-        val pill = findViewById<TextView>(R.id.filterPill)
-        if (mode == FILTER_ALL) {
-            pill.visibility = View.GONE
-        } else {
-            val name = getString(if (mode == FILTER_BLOCKED) R.string.filter_blocked else R.string.filter_changed)
-            pill.text = getString(R.string.filter_active, name)
-            pill.visibility = View.VISIBLE
-        }
-        setHeaderButtonActive(R.id.btnTune, mode != FILTER_ALL)
         applyFilterAndSort()
+    }
+
+    /** Zahlen in den Filter-Chips (beziehen sich auf die aktuelle Suche). */
+    private fun updateFilterCounts(matching: List<AppItem>) {
+        val changed = matching.count { it.badges.isNotEmpty() }
+        val blocked = matching.count { isBlockedByUs(it.packageName) }
+        findViewById<com.google.android.material.chip.Chip>(R.id.chipAll).text =
+            getString(R.string.filter_chip_count, getString(R.string.filter_all), matching.size)
+        findViewById<com.google.android.material.chip.Chip>(R.id.chipChanged).text =
+            getString(R.string.filter_chip_count, getString(R.string.filter_changed), changed)
+        findViewById<com.google.android.material.chip.Chip>(R.id.chipBlocked).text =
+            getString(R.string.filter_chip_count, getString(R.string.filter_blocked), blocked)
     }
 
     // ------------------------------------------------------------------ Navigation
@@ -424,8 +430,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.panelSettings).visibility = if (panel == PANEL_SETTINGS) View.VISIBLE else View.GONE
         // Suche/Filter gehoeren nur zur App-Liste
         if (panel != PANEL_APPS) findViewById<View>(R.id.searchLayout).visibility = View.GONE
-        findViewById<View>(R.id.filterPill).visibility =
-            if (panel == PANEL_APPS && filterMode != FILTER_ALL) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.filterBar).visibility = if (panel == PANEL_APPS) View.VISIBLE else View.GONE
         val items = listOf(
             Triple(R.id.navApps, R.id.navAppsIcon, R.id.navAppsLabel),
             Triple(R.id.navTools, R.id.navToolsIcon, R.id.navToolsLabel),
@@ -449,37 +454,50 @@ class MainActivity : AppCompatActivity() {
     private data class Tool(val title: Int, val desc: Int, val icon: Int, val seed: Int, val target: Class<*>)
 
     private fun setupTools() {
-        val tools = listOf(
-            Tool(R.string.menu_by_permission, R.string.tool_desc_by_permission, R.drawable.ic_list_check, 0xFF2F7DD6.toInt(), PermissionOverviewActivity::class.java),
-            Tool(R.string.menu_net_usage, R.string.tool_desc_net_usage, R.drawable.ic_network, 0xFF1F9E8F.toInt(), NetUsageActivity::class.java),
-            Tool(R.string.menu_activity, R.string.tool_desc_activity, R.drawable.ic_pulse, 0xFFD9822B.toInt(), ActivityScanActivity::class.java),
-            Tool(R.string.menu_auto_rules, R.string.tool_desc_auto_rules, R.drawable.ic_rule, 0xFF7B5CD6.toInt(), AutoRulesActivity::class.java),
-            Tool(R.string.menu_system, R.string.tool_desc_system, R.drawable.ic_shield, 0xFFC0392B.toInt(), SystemActivity::class.java),
-            Tool(R.string.menu_debloat, R.string.tool_desc_debloat, R.drawable.ic_debloat, 0xFFB5651D.toInt(), DebloatActivity::class.java),
-            Tool(R.string.menu_apk_check, R.string.tool_desc_apk_check, R.drawable.ic_apk_check, 0xFF8E44AD.toInt(), ApkScanActivity::class.java),
-            Tool(R.string.menu_work_profile, R.string.tool_desc_work_profile, R.drawable.ic_work, 0xFF3E8E41.toInt(), WorkProfileActivity::class.java),
-            Tool(R.string.menu_change_log, R.string.tool_desc_change_log, R.drawable.ic_history, 0xFF2E6FA0.toInt(), ChangeLogActivity::class.java),
-            Tool(R.string.diag_title, R.string.tool_desc_diag, R.drawable.ic_tune, 0xFF607D8B.toInt(), DiagnosticsActivity::class.java)
+        // Drei Gruppen statt zehn gleichrangiger Karten. Das Aenderungsprotokoll steht oben im Kopf
+        // (Verlauf-Knopf), die Bezugsquellen unter Einstellungen -> Ueber & Updates.
+        val groups = listOf(
+            R.string.tools_group_analyze to listOf(
+                Tool(R.string.menu_by_permission, R.string.tool_desc_by_permission, R.drawable.ic_list_check, 0xFF2F7DD6.toInt(), PermissionOverviewActivity::class.java),
+                Tool(R.string.menu_net_usage, R.string.tool_desc_net_usage, R.drawable.ic_network, 0xFF1F9E8F.toInt(), NetUsageActivity::class.java),
+                Tool(R.string.menu_activity, R.string.tool_desc_activity, R.drawable.ic_pulse, 0xFFD9822B.toInt(), ActivityScanActivity::class.java),
+                Tool(R.string.menu_apk_check, R.string.tool_desc_apk_check, R.drawable.ic_apk_check, 0xFF8E44AD.toInt(), ApkScanActivity::class.java)
+            ),
+            R.string.tools_group_control to listOf(
+                Tool(R.string.menu_auto_rules, R.string.tool_desc_auto_rules, R.drawable.ic_rule, 0xFF7B5CD6.toInt(), AutoRulesActivity::class.java),
+                Tool(R.string.menu_system, R.string.tool_desc_system, R.drawable.ic_shield, 0xFFC0392B.toInt(), SystemActivity::class.java),
+                Tool(R.string.menu_debloat, R.string.tool_desc_debloat, R.drawable.ic_debloat, 0xFFB5651D.toInt(), DebloatActivity::class.java),
+                Tool(R.string.menu_work_profile, R.string.tool_desc_work_profile, R.drawable.ic_work, 0xFF3E8E41.toInt(), WorkProfileActivity::class.java)
+            ),
+            R.string.tools_group_help to listOf(
+                Tool(R.string.diag_title, R.string.tool_desc_diag, R.drawable.ic_diagnose, 0xFF607D8B.toInt(), DiagnosticsActivity::class.java)
+            )
         )
         val container = findViewById<android.widget.LinearLayout>(R.id.toolsContainer)
         val inflater = layoutInflater
-        for (t in tools) {
-            val v = inflater.inflate(R.layout.item_tool, container, false)
-            v.background = AppListAdapter.gradient(v, de.minipc.appopsshizuku.ui.CardColors.cardStart(t.seed))
-            v.findViewById<android.widget.ImageView>(R.id.toolIcon).setImageResource(t.icon)
-            v.findViewById<TextView>(R.id.toolTitle).setText(t.title)
-            v.findViewById<TextView>(R.id.toolDesc).setText(t.desc)
-            v.setOnClickListener { startActivity(Intent(this, t.target)) }
-            container.addView(v)
+        for ((header, tools) in groups) {
+            container.addView(
+                (inflater.inflate(R.layout.item_glass_header, container, false) as TextView).apply {
+                    setText(header)
+                    if (container.childCount == 0) (layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin = 0
+                }
+            )
+            for (t in tools) {
+                val v = inflater.inflate(R.layout.item_tool, container, false)
+                v.background = AppListAdapter.gradient(v, de.minipc.appopsshizuku.ui.CardColors.cardStart(t.seed))
+                v.findViewById<android.widget.ImageView>(R.id.toolIcon).setImageResource(t.icon)
+                v.findViewById<TextView>(R.id.toolTitle).setText(t.title)
+                v.findViewById<TextView>(R.id.toolDesc).setText(t.desc)
+                v.setOnClickListener { startActivity(Intent(this, t.target)) }
+                container.addView(v)
+            }
         }
+        setupSources(findViewById(R.id.settingsSources))
+    }
 
-        val header = TextView(this).apply {
-            setText(R.string.sources_title)
-            setTextColor(getColor(R.color.on_glass_dim))
-            textSize = 14f
-            setPadding((24 * resources.displayMetrics.density).toInt(), (16 * resources.displayMetrics.density).toInt(), 0, 0)
-        }
-        container.addView(header)
+    /** Bezugsquellen & Updates (unter Einstellungen -> Ueber). */
+    private fun setupSources(container: android.widget.LinearLayout) {
+        val inflater = layoutInflater
         val sources = listOf(
             Triple(R.string.source_obtainium, R.string.source_obtainium_desc, ProjectLinks.OBTAINIUM),
             Triple(R.string.source_fdroid, R.string.source_fdroid_desc, ProjectLinks.FDROID),
@@ -488,6 +506,10 @@ class MainActivity : AppCompatActivity() {
         )
         for ((title, desc, url) in sources) {
             val v = inflater.inflate(R.layout.item_source, container, false)
+            // Der Einstellungsbereich hat schon 16dp Rand: keine zweite Einrueckung
+            (v.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
+                leftMargin = 0; rightMargin = 0; marginStart = 0; marginEnd = 0
+            }
             v.background = AppListAdapter.gradient(v, de.minipc.appopsshizuku.ui.CardColors.cardStart(0xFF2E6FA0.toInt()))
             v.findViewById<TextView>(R.id.sourceTitle).setText(title)
             v.findViewById<TextView>(R.id.sourceDesc).setText(desc)
@@ -961,11 +983,14 @@ class MainActivity : AppCompatActivity() {
     /** Live-Filter (Query) + Filter-Chip + Sortierung auf allApps. */
     private fun applyFilterAndSort() {
         val q = query.lowercase()
-        val filtered = allApps.filter { app ->
-            when {
-                q.isNotEmpty() && !app.label.lowercase().contains(q) && !app.packageName.lowercase().contains(q) -> false
-                filterMode == FILTER_BLOCKED -> isBlockedByUs(app.packageName)
-                filterMode == FILTER_CHANGED -> app.badges.isNotEmpty()
+        val matching = allApps.filter { app ->
+            q.isEmpty() || app.label.lowercase().contains(q) || app.packageName.lowercase().contains(q)
+        }
+        updateFilterCounts(matching)
+        val filtered = matching.filter { app ->
+            when (filterMode) {
+                FILTER_BLOCKED -> isBlockedByUs(app.packageName)
+                FILTER_CHANGED -> app.badges.isNotEmpty()
                 else -> true
             }
         }

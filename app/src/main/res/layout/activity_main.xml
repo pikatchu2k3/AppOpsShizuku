@@ -111,21 +111,47 @@
                 android:textColor="@color/on_glass" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Aktiver Filter (Tipp = zuruecksetzen) -->
-        <TextView
-            android:id="@+id/filterPill"
-            android:layout_width="wrap_content"
+        <!-- Filter der App-Liste: immer sichtbar (frueher versteckt im Menue des Filter-Knopfs), mit Anzahl -->
+        <HorizontalScrollView
+            android:id="@+id/filterBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_pill_selected"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="6dp"
-            android:textColor="@color/on_pill_selected"
-            android:textSize="13sp"
-            android:visibility="gone"
-            tools:text="Filter: Geändert  ✕"
-            tools:visibility="visible" />
+            android:layout_marginBottom="4dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/filterChips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAll"
+                    style="@style/Widget.App.FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/filter_all" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipChanged"
+                    style="@style/Widget.App.FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_changed" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipBlocked"
+                    style="@style/Widget.App.FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_blocked" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -279,12 +305,15 @@
                     android:orientation="vertical"
                     android:paddingHorizontal="16dp">
 
+                    <!-- Gliederung: Verbindung · Schutz · Darstellung · Sicherung · Erweitert · Ueber & Updates -->
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/settings_section_connection" />
                     <!-- Shizuku-Status (Farben setzt MainActivity.updateStatus) -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/statusCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         app:cardCornerRadius="24dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -325,10 +354,12 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/settings_section_protection" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_glass_panel"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -348,11 +379,21 @@
                             android:textColor="@color/on_glass_dim"
                             android:textSize="13sp" />
 
+                    </LinearLayout>
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/settings_section_appearance" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_glass_panel"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
                         <!-- Hell / Dunkel: System folgen, immer hell, immer dunkel -->
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
                             android:text="@string/settings_theme_title"
                             android:textColor="@color/on_glass"
                             android:textSize="16sp" />
@@ -423,10 +464,12 @@
                             android:textSize="13sp" />
                     </LinearLayout>
 
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/settings_backup_title" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_glass_panel"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -434,15 +477,6 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/settings_backup_title"
-                            android:textColor="@color/on_glass"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
                             android:text="@string/settings_backup_hint"
                             android:textColor="@color/on_glass_dim"
                             android:textSize="13sp" />
@@ -481,10 +515,12 @@
                             android:visibility="gone" />
                     </LinearLayout>
 
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/settings_section_advanced" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_glass_panel"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -546,6 +582,15 @@
                             android:layout_gravity="end"
                             android:layout_marginTop="8dp" />
                     </LinearLayout>
+
+                    <TextView
+                        style="@style/GlassSectionHeader"
+                        android:text="@string/sources_title" />
+                    <LinearLayout
+                        android:id="@+id/settingsSources"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
                     <TextView
                         android:id="@+id/settingsAbout"

@@ -91,12 +91,14 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:tag="hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/errlog_intro"
                     android:textColor="@color/on_glass_dim"
                     android:textSize="13sp" />
+
 
                 <TextView
                     android:id="@+id/errlogState"
@@ -126,26 +128,26 @@
                     android:layout_marginTop="10dp"
                     android:text="@string/errlog_share" />
 
+                <!-- Nebenaktionen leiser als "Teilen": Textknoepfe rechtsbuendig -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="end"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/errlogSave"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/errlog_save" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/errlogClear"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:text="@string/errlog_clear" />
                 </LinearLayout>
             </LinearLayout>

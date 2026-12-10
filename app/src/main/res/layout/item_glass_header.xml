@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gruppen-Ueberschrift im Bereich Werkzeuge (gleicher Stil wie in den Einstellungen) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/GlassSectionHeader"
+    android:layout_marginHorizontal="16dp" />

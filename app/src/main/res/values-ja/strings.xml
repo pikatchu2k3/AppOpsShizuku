@@ -733,8 +733,6 @@
     <string name="tab_apps">アプリ</string>
     <string name="tab_tools">ツール</string>
     <string name="tab_settings">設定</string>
-    <string name="filter_active">フィルター: %1$s  ✕</string>
-    <string name="app_unchanged">変更なし</string>
     <string name="shizuku_hint_pill">Shizukuが未接続のため変更できません。タップして設定を開きます。</string>
     <string name="settings_quarantine_hint">新しくインストールしたアプリは、解除するまでバックグラウンドデータ・クリップボード・バックグラウンド実行が使えません。</string>
     <string name="settings_dynamic_hint">画面内のボタンとカードにシステムカラー（Material You）を使います。</string>
@@ -970,4 +968,11 @@
     <string name="net_summary_active">有効: %1$s</string>
     <string name="activity_show_more">さらに %1$d 件表示</string>
     <string name="activity_hide_system">システムアプリを隠す</string>
+    <string name="tools_group_analyze">分析</string>
+    <string name="tools_group_control">制御</string>
+    <string name="tools_group_help">ヘルプ</string>
+    <string name="settings_section_connection">接続</string>
+    <string name="settings_section_protection">保護</string>
+    <string name="settings_section_appearance">表示</string>
+    <string name="settings_section_advanced">詳細</string>
 </resources>

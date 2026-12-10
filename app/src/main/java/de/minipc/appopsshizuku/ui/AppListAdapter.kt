@@ -49,7 +49,10 @@ class AppListAdapter(
         holder.icon.setImageDrawable(item.icon)
         holder.label.text = item.label
         holder.packageName.text = item.packageName
-        holder.badges.text = item.badges.ifEmpty { holder.itemView.context.getString(R.string.app_unchanged) }
+        // Nur Abweichungen zeigen: bei unveraenderten Apps keine "Unveraendert"-Zeile (das waere fast ueberall
+        // derselbe Text). Geaenderte Apps heben sich dadurch ab; der Paketname steht ohnehin darunter.
+        holder.badges.text = item.badges
+        holder.badges.visibility = if (item.badges.isEmpty()) View.GONE else View.VISIBLE
         holder.card.background = gradient(holder.card, item.cardColor)
         holder.itemView.setOnClickListener { onItemClick(item) }
     }

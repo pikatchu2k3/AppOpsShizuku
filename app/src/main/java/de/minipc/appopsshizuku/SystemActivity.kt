@@ -90,6 +90,8 @@ class SystemActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         DesignSettings.applyDynamicColorsIfEnabled(this)
         setContentView(R.layout.activity_system)
+        // Erklaertexte hinter Info-Kreise neben den Ueberschriften legen
+        de.minipc.appopsshizuku.ui.Hints.install(findViewById(R.id.rootLayout))
         de.minipc.appopsshizuku.ui.SpaceScreen.apply(this)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootLayout)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

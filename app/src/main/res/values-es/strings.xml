@@ -738,8 +738,6 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="tab_apps">Apps</string>
     <string name="tab_tools">Herramientas</string>
     <string name="tab_settings">Ajustes</string>
-    <string name="filter_active">Filtro: %1$s  ✕</string>
-    <string name="app_unchanged">Sin cambios</string>
     <string name="shizuku_hint_pill">Shizuku no está conectado: no se puede cambiar nada. Toca para abrir los ajustes.</string>
     <string name="settings_quarantine_hint">Las apps recién instaladas no tienen datos en segundo plano, portapapeles ni ejecución en segundo plano hasta que las liberes.</string>
     <string name="settings_dynamic_hint">Usar los colores del sistema (Material You) en botones y tarjetas.</string>
@@ -975,4 +973,11 @@ La app parcheada se firma con nuestra propia clave, no con la del fabricante ni 
     <string name="net_summary_active">Activo: %1$s</string>
     <string name="activity_show_more">Mostrar %1$d más</string>
     <string name="activity_hide_system">Ocultar apps del sistema</string>
+    <string name="tools_group_analyze">Analizar</string>
+    <string name="tools_group_control">Controlar</string>
+    <string name="tools_group_help">Ayuda</string>
+    <string name="settings_section_connection">Conexión</string>
+    <string name="settings_section_protection">Protección</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_advanced">Avanzado</string>
 </resources>

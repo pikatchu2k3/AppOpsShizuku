@@ -26,4 +26,31 @@
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:textSize">13sp</item>
     </style>
+
+    <!-- Filter-Chip im Glas-Design (Hauptbildschirm) -->
+    <style name="Widget.App.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_glass_bg</item>
+        <item name="android:textColor">@color/chip_glass_text</item>
+        <item name="checkedIconTint">@color/on_pill_selected</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">16dp</item>
+    </style>
+
+    <!-- Abschnitts-Ueberschrift auf dem Sternenhimmel (Werkzeuge, Einstellungen) -->
+    <style name="GlassSectionHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:textColor">@color/on_glass_dim</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <!-- Abschnitts-Ueberschrift innerhalb einer Seite (einheitlich: Werkzeuge, Einstellungen, Karten) -->
+    <style name="TextAppearance.App.SectionHeader" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
 </resources>

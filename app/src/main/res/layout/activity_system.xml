@@ -68,6 +68,15 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                     <TextView
+                        android:tag="hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/lockdown_hint"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
                         android:id="@+id/lockdownStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -87,13 +96,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/lockdown_hint"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -116,6 +118,15 @@
                         android:layout_height="wrap_content"
                         android:text="@string/dns_title"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:tag="hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/dns_hint"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/dnsStatus"
@@ -171,13 +182,6 @@
                             android:text="@string/dns_apply" />
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/dns_hint"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -202,12 +206,14 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                     <TextView
+                        android:tag="hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="@string/power_intro"
                         android:textAppearance="?attr/textAppearanceBodySmall"
                         android:textColor="?attr/colorOnSurfaceVariant" />
+
 
                     <LinearLayout
                         android:id="@+id/powerList"
