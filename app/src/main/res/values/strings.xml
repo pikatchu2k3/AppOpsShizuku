@@ -127,7 +127,6 @@
     <string name="components_disable_warning">The app will be stopped and removed from the launcher. Installed data is kept.</string>
     <string name="components_disabled">App disabled</string>
     <string name="components_enable_all">Enable all</string>
-    <string name="components_enable_app">App enabled</string>
     <string name="components_enabled">App enabled</string>
     <string name="components_freeze_app">Freeze app (suspend)</string>
     <string name="components_freeze_warning">The app is stopped immediately and cannot be started – installed data is kept. To unfreeze, turn the switch off again.</string>
@@ -138,7 +137,6 @@
     <string name="components_own_app">The own app cannot be disabled</string>
     <string name="components_receivers">Receivers</string>
     <string name="components_start">Start</string>
-    <string name="components_system_app">System apps cannot be fully disabled</string>
     <string name="components_title">Components</string>
     <string name="components_unfrozen">App unfrozen</string>
     <string name="components_widgets">Widgets</string>
@@ -220,7 +218,7 @@
     <string name="lifecycle_revert_kept">Original state stays saved so you can try again.</string>
     <string name="lifecycle_running">Applying …</string>
     <string name="lifecycle_saved_before">Saved original state: %1$s</string>
-    <string name="lifecycle_text">For apps that must work reliably in the background (messenger, alarm clock, sync). Sets the cards above – standby bucket and battery exemption – plus permission to run in the background in one step, optionally also \"Optimize app\". The current state is saved first; \"Revert\" restores it.</string>
+    <string name="lifecycle_text">For apps that must work reliably in the background (messenger, alarm clock, sync). Sets the standby bucket, the battery exemption and permission to run in the background in one step, optionally also \"Optimize app\". The current state is saved first; \"Revert\" restores it. To set the first two separately, use \"Set individually\" below.</string>
     <string name="lifecycle_title">Keep running in the background (profile)</string>
     <string name="loading_permissions">Loading permissions…</string>
     <string name="lockdown_hint">Also available as a Quick Settings tile (edit tiles → \"Lockdown\"). System apps are never changed.</string>
@@ -553,7 +551,7 @@
     <string name="screen_off_service_failed">Service failed to start: %1$s</string>
     <string name="screen_off_service_running">Service running. You can hide the notification (swipe it away or tap \"Hide\"); the service keeps working.</string>
     <string name="screen_off_switch">Pause when screen turns off</string>
-    <string name="screen_off_text">The opposite of the profile above: the app is stopped as soon as the screen turns off, so it cannot keep running in the background. Android only tells a running app about screen on/off, so while at least one app has this option, a service with a notification runs. You can hide the notification; the service keeps working. Default: off.</string>
+    <string name="screen_off_text">The opposite of the \"Keep running in the background\" profile: the app is stopped as soon as the screen turns off, so it cannot keep running in the background. Android only tells a running app about screen on/off, so while at least one app has this option, a service with a notification runs. You can hide the notification; the service keeps working. Default: off.</string>
     <string name="screen_off_title">Pause when screen turns off</string>
     <string name="screen_report_all_ok">%1$s: %2$d app(s) - all confirmed</string>
     <string name="screen_report_no_shizuku">%1$s: not possible - Shizuku is not connected, no app was stopped</string>
@@ -981,4 +979,27 @@
     <string name="settings_section_protection">Protection</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_advanced">Advanced</string>
+    <string name="behavior_summary_title">At a glance</string>
+    <string name="behavior_seg_background">Background</string>
+    <string name="behavior_seg_automation">Automation</string>
+    <string name="behavior_seg_app_state">App state</string>
+    <string name="behavior_details_toggle">Set individually: standby bucket, battery exemption</string>
+    <string name="screen_off_redundant">\"Pause when screen turns off\" is hidden: \"Only on demand\" already stops this app when the screen turns off.</string>
+    <string name="components_intro">Turn individual activities, receivers (e.g. autostart) and widgets of this app on or off.</string>
+    <string name="components_open">Manage components</string>
+    <string name="components_search_hint">Search components</string>
+    <string name="components_only_disabled">Only disabled</string>
+    <string name="components_none_match">No component matches.</string>
+    <string name="components_count">%1$d components, %2$d of them disabled</string>
+    <string name="behavior_sum_disabled">Disabled</string>
+    <string name="behavior_sum_frozen">Frozen</string>
+    <string name="behavior_sum_profile">Background profile on</string>
+    <string name="behavior_sum_standby">Standby: %1$s</string>
+    <string name="behavior_sum_battery">Battery exemption</string>
+    <string name="behavior_sum_ondemand">Only on demand</string>
+    <string name="behavior_sum_screen_off">Pauses when screen turns off</string>
+    <string name="behavior_sum_none">No restrictions or exceptions set</string>
+    <string name="a11y_expanded">expanded</string>
+    <string name="a11y_collapsed">collapsed</string>
+    <string name="components_all_menu">All</string>
 </resources>

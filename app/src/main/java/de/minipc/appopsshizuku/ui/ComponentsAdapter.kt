@@ -14,12 +14,14 @@ import de.minipc.appopsshizuku.R
 
 /** Typsichere Listen-Items der Komponenten-Ansicht. */
 sealed class ComponentListItem {
-    data class SectionHeader(val title: String) : ComponentListItem()
-    /** Zeile mit „Alle aktivieren / deaktivieren" direkt unter einem SectionHeader. */
-    data class SectionActions(
-        val sectionId: String,
-        val components: List<String>,
-        val onToggleAll: (List<String>, Boolean) -> Unit
+    /**
+     * Abschnittskopf; [components] sind die gerade sichtbaren Eintraege des Abschnitts,
+     * auf die "Alle aktivieren / deaktivieren" im Kopf-Menue wirkt.
+     */
+    data class SectionHeader(
+        val title: String,
+        val components: List<String> = emptyList(),
+        val onToggleAll: ((List<String>, Boolean) -> Unit)? = null
     ) : ComponentListItem()
     data class ComponentItem(
         val componentName: String,
@@ -39,11 +41,11 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
     companion object {
         private const val VIEW_TYPE_HEADER = 0
         private const val VIEW_TYPE_COMPONENT = 1
-        private const val VIEW_TYPE_ACTIONS = 2
     }
 
     class HeaderViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.componentHeader)
+        val actions: View = view.findViewById(R.id.componentHeaderActions)
     }
 
     class ComponentViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -54,25 +56,16 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
         val switch: MaterialSwitch = view.findViewById(R.id.componentSwitch)
     }
 
-    class SectionActionsViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val enableAllButton: com.google.android.material.button.MaterialButton =
-            view.findViewById(R.id.sectionEnableAllButton)
-        val disableAllButton: com.google.android.material.button.MaterialButton =
-            view.findViewById(R.id.sectionDisableAllButton)
-    }
-
     override fun getItemViewType(position: Int): Int =
         when (getItem(position)) {
             is ComponentListItem.SectionHeader -> VIEW_TYPE_HEADER
             is ComponentListItem.ComponentItem -> VIEW_TYPE_COMPONENT
-            is ComponentListItem.SectionActions -> VIEW_TYPE_ACTIONS
         }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             VIEW_TYPE_HEADER -> HeaderViewHolder(inflater.inflate(R.layout.item_component_header, parent, false))
-            VIEW_TYPE_ACTIONS -> SectionActionsViewHolder(inflater.inflate(R.layout.item_section_actions, parent, false))
             else -> ComponentViewHolder(inflater.inflate(R.layout.item_component, parent, false))
         }
     }
@@ -80,15 +73,22 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is ComponentListItem.SectionHeader -> {
-                (holder as HeaderViewHolder).title.text = item.title
-            }
-            is ComponentListItem.SectionActions -> {
-                val h = holder as SectionActionsViewHolder
-                // Ohne Re-Trigger binden (RecyclerView-Recycling!)
-                h.enableAllButton.setOnClickListener(null)
-                h.disableAllButton.setOnClickListener(null)
-                h.enableAllButton.setOnClickListener { item.onToggleAll(item.components, true) }
-                h.disableAllButton.setOnClickListener { item.onToggleAll(item.components, false) }
+                val h = holder as HeaderViewHolder
+                h.title.text = if (item.components.isEmpty()) item.title
+                else "${item.title} (${item.components.size})"
+                val toggleAll = item.onToggleAll
+                h.actions.visibility = if (toggleAll != null && item.components.isNotEmpty()) View.VISIBLE else View.GONE
+                h.actions.setOnClickListener { anchor ->
+                    if (toggleAll == null) return@setOnClickListener
+                    val menu = android.widget.PopupMenu(anchor.context, anchor)
+                    menu.menu.add(0, 1, 0, R.string.components_enable_all)
+                    menu.menu.add(0, 2, 1, R.string.components_disable_all)
+                    menu.setOnMenuItemClickListener { mi ->
+                        toggleAll(item.components, mi.itemId == 1)
+                        true
+                    }
+                    menu.show()
+                }
             }
             is ComponentListItem.ComponentItem -> {
                 val h = holder as ComponentViewHolder
@@ -116,8 +116,6 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
                     oldItem.componentName == newItem.componentName
                 oldItem is ComponentListItem.SectionHeader && newItem is ComponentListItem.SectionHeader ->
                     oldItem.title == newItem.title
-                oldItem is ComponentListItem.SectionActions && newItem is ComponentListItem.SectionActions ->
-                    oldItem.sectionId == newItem.sectionId
                 else -> false
             }
 
@@ -133,11 +131,9 @@ class ComponentsAdapter : ListAdapter<ComponentListItem, RecyclerView.ViewHolder
                         oldItem.hasBootReceiver == newItem.hasBootReceiver &&
                         oldItem.isExported == newItem.isExported
                 oldItem is ComponentListItem.SectionHeader && newItem is ComponentListItem.SectionHeader ->
-                    oldItem.title == newItem.title
-                oldItem is ComponentListItem.SectionActions && newItem is ComponentListItem.SectionActions ->
-                    // List.equals vergleicht elementweise (data class) - Lint-Fehlalarm "DiffUtilEquals"
+                    // List.equals vergleicht elementweise - Lint-Fehlalarm "DiffUtilEquals"
                     @Suppress("DiffUtilEquals")
-                    (oldItem.sectionId == newItem.sectionId && oldItem.components == newItem.components)
+                    (oldItem.title == newItem.title && oldItem.components == newItem.components)
                 else -> false
             }
     }

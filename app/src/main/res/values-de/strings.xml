@@ -96,7 +96,6 @@
     <string name="components_title">Komponenten</string>
     <string name="menu_components">Komponenten</string>
     <string name="components_disable_app">App deaktivieren</string>
-    <string name="components_enable_app">App aktiviert</string>
     <string name="components_disable_warning">Die App wird beendet und aus dem Launcher entfernt. Installierte Daten bleiben erhalten.</string>
     <string name="components_launcher">Launcher</string>
     <string name="components_activities">Activities</string>
@@ -107,7 +106,6 @@
     <string name="components_autostart">Autostart</string>
     <string name="components_not_exported">nicht exportiert</string>
     <string name="components_start">Starten</string>
-    <string name="components_system_app">System-Apps können nicht komplett deaktiviert werden</string>
     <string name="components_own_app">Die eigene App kann nicht deaktiviert werden</string>
     <string name="components_clear_data_own">Die eigene App kann nicht zurückgesetzt werden</string>
     <string name="components_clear_data_system">System-Apps können nicht zurückgesetzt werden</string>
@@ -376,7 +374,7 @@
 
     <!-- Feature 3: Lifecycle-Profil -->
     <string name="lifecycle_title">Im Hintergrund weiterlaufen lassen (Profil)</string>
-    <string name="lifecycle_text">Für Apps, die im Hintergrund zuverlässig arbeiten sollen (Messenger, Wecker, Sync). Stellt die Karten oben – Standby-Stufe und Akku-Ausnahme – plus die Erlaubnis zur Hintergrund-Ausführung in einem Schritt ein, auf Wunsch auch „App optimieren“. Vorher wird der jetzige Zustand gemerkt; „Zurücknehmen“ stellt ihn wieder her.</string>
+    <string name="lifecycle_text">Für Apps, die im Hintergrund zuverlässig arbeiten sollen (Messenger, Wecker, Sync). Stellt Standby-Stufe, Akku-Ausnahme und die Erlaubnis zur Hintergrund-Ausführung in einem Schritt ein, auf Wunsch auch „App optimieren“. Vorher wird der jetzige Zustand gemerkt; „Zurücknehmen“ stellt ihn wieder her. Die ersten beiden lassen sich unten unter „Einzeln einstellen“ auch getrennt setzen.</string>
     <string name="lifecycle_bucket_label">Standby-Stufe</string>
     <string name="lifecycle_battery_check">Akku-Ausnahme erteilen</string>
     <string name="lifecycle_battery_hint">Hinweis: Mit Akku-Ausnahme setzt Android die Stufe selbst auf „Vom System ausgenommen“. Die oben gewählte Stufe wird dann ignoriert und als „nicht übernommen“ angezeigt – das ist so gewollt, kein Fehler.</string>
@@ -392,7 +390,7 @@
 
     <!-- Feature 3: Screen-Off-Exit -->
     <string name="screen_off_title">Beim Bildschirm-Aus anhalten</string>
-    <string name="screen_off_text">Das Gegenteil des Profils oben: Die App wird angehalten, sobald der Bildschirm ausgeht, und kann so nicht im Hintergrund weiterlaufen. Android meldet Bildschirm an/aus nur an eine laufende App. Solange mindestens eine App diesen Haken hat, läuft deshalb ein Dienst mit Benachrichtigung. Die Benachrichtigung lässt sich ausblenden, der Dienst arbeitet weiter. Standard: aus.</string>
+    <string name="screen_off_text">Das Gegenteil des Profils „Im Hintergrund weiterlaufen lassen“: Die App wird angehalten, sobald der Bildschirm ausgeht, und kann so nicht im Hintergrund weiterlaufen. Android meldet Bildschirm an/aus nur an eine laufende App. Solange mindestens eine App diesen Haken hat, läuft deshalb ein Dienst mit Benachrichtigung. Die Benachrichtigung lässt sich ausblenden, der Dienst arbeitet weiter. Standard: aus.</string>
     <string name="screen_off_switch">Beim Bildschirm-Aus anhalten</string>
     <string name="screen_off_effect_suspend">Einfrieren – die App kann bis zum Einschalten gar nicht starten; Daten bleiben</string>
     <string name="screen_off_effect_force_stop">Beenden (force-stop) – die App wird geschlossen und bekommt keine Wecker oder Push-Nachrichten, bis sie wieder geöffnet wird; Öffnen bleibt möglich</string>
@@ -1002,4 +1000,27 @@
     <string name="settings_section_protection">Schutz</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_section_advanced">Erweitert</string>
+    <string name="behavior_summary_title">Auf einen Blick</string>
+    <string name="behavior_seg_background">Hintergrund</string>
+    <string name="behavior_seg_automation">Automatik</string>
+    <string name="behavior_seg_app_state">App-Zustand</string>
+    <string name="behavior_details_toggle">Einzeln einstellen: Standby-Stufe, Akku-Ausnahme</string>
+    <string name="screen_off_redundant">„Beim Bildschirm-Aus anhalten“ ist ausgeblendet: „Nur bei Bedarf“ hält diese App beim Bildschirm-Aus ohnehin an.</string>
+    <string name="components_intro">Einzelne Activities, Empfänger (z. B. Autostart) und Widgets dieser App ein- oder ausschalten.</string>
+    <string name="components_open">Komponenten verwalten</string>
+    <string name="components_search_hint">Komponente suchen</string>
+    <string name="components_only_disabled">Nur deaktivierte</string>
+    <string name="components_none_match">Keine Komponente passt.</string>
+    <string name="components_count">%1$d Komponenten, davon %2$d deaktiviert</string>
+    <string name="behavior_sum_disabled">Deaktiviert</string>
+    <string name="behavior_sum_frozen">Eingefroren</string>
+    <string name="behavior_sum_profile">Hintergrund-Profil aktiv</string>
+    <string name="behavior_sum_standby">Standby: %1$s</string>
+    <string name="behavior_sum_battery">Akku-Ausnahme</string>
+    <string name="behavior_sum_ondemand">Nur bei Bedarf</string>
+    <string name="behavior_sum_screen_off">Hält bei Bildschirm-Aus an</string>
+    <string name="behavior_sum_none">Keine Einschränkungen oder Ausnahmen gesetzt</string>
+    <string name="a11y_expanded">ausgeklappt</string>
+    <string name="a11y_collapsed">eingeklappt</string>
+    <string name="components_all_menu">Alle</string>
 </resources>

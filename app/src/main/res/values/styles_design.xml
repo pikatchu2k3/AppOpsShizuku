@@ -49,6 +49,23 @@
         <item name="android:accessibilityHeading">true</item>
     </style>
 
+    <!-- Segment-Knopf (MaterialButtonToggleGroup) fuer 3-4 gleich breite Abschnitte, bis zu 2 Zeilen -->
+    <style name="Widget.App.SegmentButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <!-- M3 setzt paddingLeft/Right (24dp) – bei 4 Segmenten bleibt sonst kaum Platz fuer Text -->
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
     <!-- Abschnitts-Ueberschrift innerhalb einer Seite (einheitlich: Werkzeuge, Einstellungen, Karten) -->
     <style name="TextAppearance.App.SectionHeader" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">?attr/colorPrimary</item>

@@ -4,10 +4,8 @@ import de.minipc.appopsshizuku.appops.ChangeLog
 import de.minipc.appopsshizuku.appops.DisableChain
 import de.minipc.appopsshizuku.appops.UserRemoval
 import android.Manifest
-import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.pm.ComponentInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -19,15 +17,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.checkbox.MaterialCheckBox
@@ -58,8 +53,6 @@ import de.minipc.appopsshizuku.shizuku.ShellResult
 import de.minipc.appopsshizuku.shizuku.ShizukuBackend
 import de.minipc.appopsshizuku.shizuku.isFailure
 import de.minipc.appopsshizuku.ui.GuardedSwitch
-import de.minipc.appopsshizuku.ui.ComponentListItem
-import de.minipc.appopsshizuku.ui.ComponentsAdapter
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import de.minipc.appopsshizuku.ui.lifecycleHandler
@@ -98,10 +91,9 @@ class BehaviorFragment : Fragment() {
         private const val BUCKET_RESTRICTED = 45
         private const val BUCKET_NEVER = 50
 
-        // Komponentenliste (umgezogen aus ComponentsActivity)
-        private const val BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED"
-        private const val APPWIDGET_META = "android.appwidget.provider"
         private const val TAG = "BehaviorFragment"
+        private const val STATE_SECTION = "behavior_section"
+        private const val STATE_DETAILS = "behavior_details"
 
         /** Log-Praefix fuer alles aus Feature 3 (Lifecycle-Profil, Screen-Off-Exit). */
         private const val LIFECYCLE_TAG = "AppOps.Lifecycle"
@@ -116,7 +108,8 @@ class BehaviorFragment : Fragment() {
     private lateinit var executor: ExecutorService
     private val handler = lifecycleHandler()
 
-    private lateinit var componentsAdapter: ComponentsAdapter
+    /** Zuletzt gelesene Standby-Stufe (null = unbekannt), fuer die Zusammenfassung. */
+    private var lastBucket: Int? = null
 
     private var backend: ShellBackend = NoopBackend()
     private var shizukuUsable = false
@@ -155,15 +148,17 @@ class BehaviorFragment : Fragment() {
         setupOnDemand(view)
         setupScreenOff(view)
 
-        componentsAdapter = ComponentsAdapter()
-        view.findViewById<RecyclerView>(R.id.componentsList).apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = componentsAdapter
-            isNestedScrollingEnabled = false
-        }
+        setupSections(view, savedInstanceState)
+        setupComponentsLink(view)
 
         refreshEverything(view)
-        loadComponents()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!this::root.isInitialized || view == null) return
+        outState.putInt(STATE_SECTION, root.findViewById<MaterialButtonToggleGroup>(R.id.behaviorSegments).checkedButtonId)
+        outState.putBoolean(STATE_DETAILS, root.findViewById<View>(R.id.behaviorDetails).visibility == View.VISIBLE)
     }
 
     override fun onResume() {
@@ -210,6 +205,8 @@ class BehaviorFragment : Fragment() {
             view.findViewById<TextView>(R.id.standbyState).setText(R.string.behavior_value_unknown)
             view.findViewById<TextView>(R.id.batteryState).setText(R.string.behavior_value_unknown)
         }
+        updateComponentsSummary()
+        updateSummary()
     }
 
     // ---------------------------------------------------------------- Karte 1: deaktivieren
@@ -254,6 +251,7 @@ class BehaviorFragment : Fragment() {
             requireContext().packageManager.getApplicationEnabledSetting(packageName)
         }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
         disableSw.setQuietly(DisableChain.isDisabledState(state))
+        updateSummary()
     }
 
     private fun isDisabledNow(): Boolean = DisableChain.isDisabledState(
@@ -502,6 +500,7 @@ class BehaviorFragment : Fragment() {
             runCatching { android.os.Build.VERSION.SDK_INT >= 29 && requireContext().packageManager.isPackageSuspended(packageName) }
                 .getOrDefault(false)
         )
+        updateSummary()
     }
 
     // ------------------------------------------------------- Karte 3: Daten zuruecksetzen
@@ -578,7 +577,9 @@ class BehaviorFragment : Fragment() {
             val state = AutoRevoke.parse(revoke.exitCode, revoke.stdout, revoke.stderr)
             handler.post {
                 if (!isAdded) return@post
+                lastBucket = bucket
                 label.text = standbyText(bucket)
+                updateSummary()
                 root.findViewById<TextView>(R.id.autoRevokeState).setText(
                     when (state) {
                         AutoRevoke.State.ACTIVE -> R.string.auto_revoke_active
@@ -679,6 +680,7 @@ class BehaviorFragment : Fragment() {
                 label.text = getString(
                     if (listed) R.string.behavior_battery_current_on else R.string.behavior_battery_current_off
                 )
+                updateSummary()
             }
         }
     }
@@ -761,6 +763,7 @@ class BehaviorFragment : Fragment() {
             before != null -> getString(R.string.lifecycle_saved_before, describeSnapshot(before))
             else -> getString(R.string.lifecycle_no_snapshot)
         }
+        updateSummary()
     }
 
     private fun applyLifecycle() {
@@ -973,6 +976,13 @@ class BehaviorFragment : Fragment() {
         LifecycleStore(ctx).lastReport.takeIf { it.isNotBlank() }
             ?.let { lines.add(getString(R.string.screen_off_last, it)) }
         root.findViewById<TextView>(R.id.screenOffState).text = lines.joinToString("\n")
+        // "Nur bei Bedarf" haelt die App beim Bildschirm-Aus ohnehin an: dann nur ein Hinweis
+        // statt einer zweiten Karte, die nichts bewirkt (eingeschaltet bleibt sie sichtbar,
+        // damit man sie ausschalten kann).
+        val redundant = onDemandOn && !on
+        root.findViewById<View>(R.id.screenOffCard).visibility = if (redundant) View.GONE else View.VISIBLE
+        root.findViewById<View>(R.id.screenOffRedundantNote).visibility = if (redundant) View.VISIBLE else View.GONE
+        updateSummary()
     }
 
     // ---------------------------------------------- Nur bei Bedarf (OnDemand)
@@ -1186,215 +1196,98 @@ class BehaviorFragment : Fragment() {
         }
         onDemandLastResult?.let { lines.add(it) }
         root.findViewById<TextView>(R.id.onDemandState).text = lines.joinToString("\n")
+        updateSummary()
     }
 
-    // ---------------------------------------------- Komponenten (aus ComponentsActivity)
+    // ---------------------------------------------- Bereiche, Zusammenfassung, Komponenten
 
-    private fun loadComponents() {
-        root.findViewById<ProgressBar>(R.id.loadingProgress).visibility = View.VISIBLE
-        executor.execute {
-            val items = buildComponentItems()
-            handler.post {
-                if (!isAdded) return@post
-                root.findViewById<ProgressBar>(R.id.loadingProgress).visibility = View.GONE
-                componentsAdapter.submitList(items)
-            }
-        }
-    }
-
-    private fun buildComponentItems(): List<ComponentListItem> {
-        val pm = requireContext().packageManager
-        val info = try {
-            // MATCH_DISABLED_COMPONENTS: bereits deaktivierte Komponenten muessen in der Liste bleiben
-            pm.getPackageInfoCompat(
-                packageName,
-                PackageManager.GET_ACTIVITIES or PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS or
-                    PackageManager.MATCH_DISABLED_COMPONENTS
-            )
-        } catch (e: PackageManager.NameNotFoundException) {
-            return emptyList()
-        }
-        val items = mutableListOf<ComponentListItem>()
-
-        // Launcher-Activities (Icon ausblenden)
-        val launcher = pm.queryIntentActivities(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
-        ).filter { it.activityInfo.packageName == packageName }.map { it.activityInfo }
-        if (launcher.isNotEmpty()) {
-            items.add(ComponentListItem.SectionHeader(getString(R.string.components_launcher)))
-            val section = launcher.map { act ->
-                toItem(act, isActivity = true, isLauncher = true)
-            }
-            items.add(sectionActions(R.string.components_launcher, section))
-            items.addAll(section)
-        }
-
-        // Weitere Activities
-        val launcherNames = launcher.map { it.name }.toSet()
-        val others = info.activities?.toList()?.filter { it.name !in launcherNames }.orEmpty()
-        if (others.isNotEmpty()) {
-            items.add(ComponentListItem.SectionHeader(getString(R.string.components_activities)))
-            val section = others.map { act ->
-                toItem(act, isActivity = true)
-            }
-            items.add(sectionActions(R.string.components_activities, section))
-            items.addAll(section)
-        }
-
-        // Receiver (Autostart-Markierung)
-        val receivers = info.receivers?.toList().orEmpty()
-        if (receivers.isNotEmpty()) {
-            items.add(ComponentListItem.SectionHeader(getString(R.string.components_receivers)))
-            val bootReceivers = findBootReceivers()
-            val section = receivers.map { rc ->
-                toItem(rc, isActivity = false, hasBoot = rc.name in bootReceivers)
-            }
-            items.add(sectionActions(R.string.components_receivers, section))
-            items.addAll(section)
-        }
-
-        // AppWidget-Provider
-        val widgetProviders = info.providers?.toList()
-            ?.filter { it.metaData?.containsKey(APPWIDGET_META) == true }
-            .orEmpty()
-        if (widgetProviders.isNotEmpty()) {
-            items.add(ComponentListItem.SectionHeader(getString(R.string.components_widgets)))
-            val section = widgetProviders.map { pr ->
-                toItem(pr, isActivity = false)
-            }
-            items.add(sectionActions(R.string.components_widgets, section))
-            items.addAll(section)
-        }
-        return items
-    }
-
-    /** „Alle aktivieren/deaktivieren"-Zeile unter einem Sektions-Header. */
-    private fun sectionActions(
-        sectionTitle: Int,
-        section: List<ComponentListItem.ComponentItem>
-    ): ComponentListItem.SectionActions = ComponentListItem.SectionActions(
-        sectionId = getString(sectionTitle),
-        components = section.map { it.componentName },
-        onToggleAll = ::toggleComponents
+    private val sectionOfSegment = mapOf(
+        R.id.segBackground to R.id.sectionBackground,
+        R.id.segAutomation to R.id.sectionAutomation,
+        R.id.segAppState to R.id.sectionAppState,
     )
 
-    /** Aktiviert/deaktiviert alle Komponenten einer Sektion nacheinander. */
-    private fun toggleComponents(components: List<String>, enable: Boolean) {
-        if (components.isEmpty()) return
-        executor.execute {
-            var failed = false
-            var lastError = ""
-            for (component in components) {
-                val res = if (enable) {
-                    backend.exec("pm", "enable", "--user", "0", component)
-                } else {
-                    backend.exec("pm", "disable-user", "--user", "0", component)
-                }
-                if (res.isFailure()) {
-                    failed = true
-                    lastError = res.stderr + res.stdout
-                }
-            }
-            handler.post {
-                if (!isAdded) return@post
-                if (failed) {
-                    Toast.makeText(
-                        requireContext(),
-                        if (backend is NoopBackend) R.string.error_operation_failed
-                        else R.string.components_no_component_permission,
-                        Toast.LENGTH_LONG
-                    ).show()
-                    ErrorLog.w(TAG, "toggleComponents($enable) Fehler: $lastError")
-                }
-                reload()
-            }
+    /** Segment-Buttons schalten nur die Sichtbarkeit der drei Abschnitte um. */
+    private fun setupSections(view: View, saved: Bundle?) {
+        val group = view.findViewById<MaterialButtonToggleGroup>(R.id.behaviorSegments)
+        val scroll = view.findViewById<android.widget.ScrollView>(R.id.behaviorScroll)
+        val start = saved?.getInt(STATE_SECTION, R.id.segBackground)
+            ?.takeIf { it in sectionOfSegment } ?: R.id.segBackground
+        showSection(view, start)
+        group.check(start)
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            showSection(view, id)
+            // Nach oben, aber nur so weit, dass die Segmente oben stehen bleiben
+            if (scroll.scrollY > group.top) scroll.scrollTo(0, group.top)
+        }
+
+        val details = view.findViewById<View>(R.id.behaviorDetails)
+        val chevron = view.findViewById<View>(R.id.behaviorDetailsChevron)
+        val toggle = view.findViewById<View>(R.id.behaviorDetailsToggle)
+        fun setDetails(open: Boolean) {
+            details.visibility = if (open) View.VISIBLE else View.GONE
+            chevron.rotation = if (open) 90f else 0f
+            toggle.stateDescriptionCompat(
+                getString(if (open) R.string.a11y_expanded else R.string.a11y_collapsed)
+            )
+        }
+        setDetails(saved?.getBoolean(STATE_DETAILS, false) == true)
+        toggle.setOnClickListener { setDetails(details.visibility != View.VISIBLE) }
+    }
+
+    private fun showSection(view: View, segmentId: Int) {
+        for ((seg, section) in sectionOfSegment) {
+            view.findViewById<View>(section).visibility = if (seg == segmentId) View.VISIBLE else View.GONE
         }
     }
 
-    private fun findBootReceivers(): Set<String> {
-        return try {
-            requireContext().packageManager.queryBroadcastReceivers(
-                Intent(BOOT_COMPLETED).setPackage(packageName), 0
-            ).map { it.activityInfo.name }.toSet()
-        } catch (e: Exception) {
-            emptySet()
-        }
+    private fun View.stateDescriptionCompat(text: String) {
+        androidx.core.view.ViewCompat.setStateDescription(this, text)
     }
 
-    private fun toItem(
-        ci: ComponentInfo,
-        isActivity: Boolean,
-        isLauncher: Boolean = false,
-        hasBoot: Boolean = false
-    ): ComponentListItem.ComponentItem {
-        val pm = requireContext().packageManager
-        val name = ComponentName(ci.packageName, ci.name).flattenToShortString()
-        val label = ci.name.substringAfterLast('.')
+    /**
+     * Zustand auf einen Blick: nur, was von der Voreinstellung abweicht.
+     * Liest dieselben Werte, die die Karten zeigen (die sind schon vom Geraet gelesen).
+     */
+    private fun updateSummary() {
+        if (!isAdded || !this::root.isInitialized) return
+        val ctx = requireContext()
+        val entry = LifecycleStore(ctx).get(packageName)
         val parts = mutableListOf<String>()
-        if (isLauncher) parts.add(getString(R.string.components_launcher))
-        if (!ci.exported) parts.add(getString(R.string.components_not_exported))
-        if (isActivity) parts.add(getString(R.string.components_start))
-        val subtitle = parts.joinToString(" · ")
-        val enabled = when (pm.getComponentEnabledSetting(ComponentName(ci.packageName, ci.name))) {
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
-            else -> ci.enabled // DEFAULT -> Manifest-Zustand
+        if (disableSw.view.isChecked) parts.add(getString(R.string.behavior_sum_disabled))
+        if (freezeSw.view.isChecked) parts.add(getString(R.string.behavior_sum_frozen))
+        if (entry.before != null) parts.add(getString(R.string.behavior_sum_profile))
+        lastBucket?.let { parts.add(getString(R.string.behavior_sum_standby, bucketLabel(it, it))) }
+        if (shizukuUsable && batterySw.view.isChecked) parts.add(getString(R.string.behavior_sum_battery))
+        if (entry.onDemand == true) parts.add(getString(R.string.behavior_sum_ondemand))
+        if (root.findViewById<MaterialSwitch>(R.id.screenOffSwitch).isChecked) {
+            parts.add(getString(R.string.behavior_sum_screen_off))
         }
-        return ComponentListItem.ComponentItem(
-            componentName = name,
-            label = label,
-            subtitle = subtitle,
-            enabled = enabled,
-            isActivity = isActivity,
-            hasBootReceiver = hasBoot,
-            isExported = ci.exported,
-            onToggle = ::toggleComponent,
-            onStart = ::startComponent
-        )
+        root.findViewById<TextView>(R.id.behaviorSummary).text =
+            if (parts.isEmpty()) getString(R.string.behavior_sum_none) else parts.joinToString(" · ")
     }
 
-    private fun toggleComponent(component: String, enable: Boolean) {
-        executor.execute {
-            val res = if (enable) {
-                backend.exec("pm", "enable", "--user", "0", component)
-            } else {
-                backend.exec("pm", "disable-user", "--user", "0", component)
-            }
-            handler.post {
-                if (!isAdded) return@post
-                if (res.isFailure()) {
-                    Toast.makeText(
-                        requireContext(),
-                        if (backend is NoopBackend) R.string.error_operation_failed
-                        else R.string.components_no_component_permission,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                reload()
-            }
+    /** Komponenten haben jetzt einen eigenen Bildschirm; hier nur Anzahl und Knopf. */
+    private fun setupComponentsLink(view: View) {
+        view.findViewById<MaterialButton>(R.id.openComponentsButton).setOnClickListener {
+            startActivity(
+                Intent(requireContext(), ComponentsActivity::class.java)
+                    .putExtra(ComponentsActivity.EXTRA_PACKAGE, packageName)
+            )
         }
     }
 
-    private fun startComponent(component: String) {
+    private fun updateComponentsSummary() {
+        val pm = requireContext().packageManager
+        val label = root.findViewById<TextView>(R.id.componentsSummary)
         executor.execute {
-            // 0x10800000 = FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-            // -> Task erscheint NICHT im Verlauf (Stealth-Start)
-            val res = backend.exec("am", "start", "-n", component, "-f", "0x10800000")
+            val counts = ComponentsActivity.count(pm, packageName)
             handler.post {
                 if (!isAdded) return@post
-                if (res.exitCode != 0) {
-                    Toast.makeText(requireContext(), R.string.error_start_activity, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    private fun reload() {
-        executor.execute {
-            val items = buildComponentItems()
-            handler.post {
-                if (!isAdded) return@post
-                componentsAdapter.submitList(items)
+                label.text = counts?.let { (total, disabled) ->
+                    getString(R.string.components_count, total, disabled)
+                } ?: getString(R.string.behavior_value_unknown)
             }
         }
     }

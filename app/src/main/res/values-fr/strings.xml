@@ -86,7 +86,6 @@
     <string name="components_disable_warning">L\'application sera arrêtée et retirée du lanceur. Les données installées sont conservées.</string>
     <string name="components_disabled">Application désactivée</string>
     <string name="components_enable_all">Tout activer</string>
-    <string name="components_enable_app">Application activée</string>
     <string name="components_enabled">Application activée</string>
     <string name="components_freeze_app">Geler l\'application (suspendre)</string>
     <string name="components_freeze_warning">L\'application est arrêtée immédiatement et ne peut pas être lancée – les données installées sont conservées. Pour dégeler, désactivez à nouveau l\'interrupteur.</string>
@@ -97,7 +96,6 @@
     <string name="components_own_app">L\'application elle-même ne peut pas être désactivée</string>
     <string name="components_receivers">Récepteurs</string>
     <string name="components_start">Démarrer</string>
-    <string name="components_system_app">Les applications système ne peuvent pas être entièrement désactivées</string>
     <string name="components_title">Composants</string>
     <string name="components_unfrozen">Application dégelée</string>
     <string name="components_widgets">Widgets</string>
@@ -131,7 +129,7 @@
     <string name="lifecycle_revert_kept">L\'état d\'origine reste enregistré pour que vous puissiez réessayer.</string>
     <string name="lifecycle_running">Application en cours …</string>
     <string name="lifecycle_saved_before">État d\'origine enregistré : %1$s</string>
-    <string name="lifecycle_text">Pour les apps qui doivent fonctionner de façon fiable en arrière-plan (messagerie, réveil, synchronisation). Règle en une seule étape les cartes ci-dessus – groupe de mise en veille et exemption de batterie – plus l\'autorisation de s\'exécuter en arrière-plan, et si tu veux aussi « Optimiser l\'application ». L\'état actuel est d\'abord enregistré ; « Annuler » le rétablit.</string>
+    <string name="lifecycle_text">Pour les apps qui doivent fonctionner de façon fiable en arrière-plan (messagerie, réveil, synchronisation). Règle en une seule étape le compartiment de veille, l\'exemption de batterie et l\'autorisation de s\'exécuter en arrière-plan, et si tu veux aussi « Optimiser l\'application ». L\'état actuel est d\'abord enregistré ; « Annuler » le rétablit. Les deux premiers se règlent aussi séparément plus bas, sous « Régler séparément ».</string>
     <string name="lifecycle_title">Continuer en arrière-plan (profil)</string>
     <string name="loading_permissions">Chargement des autorisations…</string>
     <string name="menu_components">Composants</string>
@@ -256,7 +254,7 @@
     <string name="screen_off_service_failed">Échec du démarrage du service : %1$s</string>
     <string name="screen_off_service_running">Service en cours. Tu peux masquer la notification (la balayer ou toucher « Masquer ») ; le service continue.</string>
     <string name="screen_off_switch">Suspendre à l’extinction de l’écran</string>
-    <string name="screen_off_text">L\'inverse du profil ci-dessus : l\'app est arrêtée dès que l\'écran s\'éteint et ne peut donc pas continuer en arrière-plan. Android ne signale l\'allumage/l\'extinction de l\'écran qu\'à une app en cours d\'exécution ; tant qu\'au moins une app a cette option, un service avec notification tourne donc. Tu peux masquer la notification ; le service continue. Par défaut : désactivé.</string>
+    <string name="screen_off_text">L\'inverse du profil « Continuer en arrière-plan » : l\'app est arrêtée dès que l\'écran s\'éteint et ne peut donc pas continuer en arrière-plan. Android ne signale l\'allumage/l\'extinction de l\'écran qu\'à une app en cours d\'exécution ; tant qu\'au moins une app a cette option, un service avec notification tourne donc. Tu peux masquer la notification ; le service continue. Par défaut : désactivé.</string>
     <string name="screen_off_title">Suspendre à l’extinction de l’écran</string>
     <string name="screen_report_all_ok">%1$s : %2$d appli(s) - toutes confirmées</string>
     <string name="screen_report_no_shizuku">%1$s : impossible - Shizuku n\'est pas connecté, aucune appli arrêtée</string>
@@ -978,4 +976,27 @@
     <string name="settings_section_protection">Protection</string>
     <string name="settings_section_appearance">Apparence</string>
     <string name="settings_section_advanced">Avancé</string>
+    <string name="behavior_summary_title">En un coup d\'œil</string>
+    <string name="behavior_seg_background">Arrière-plan</string>
+    <string name="behavior_seg_automation">Automatique</string>
+    <string name="behavior_seg_app_state">État</string>
+    <string name="behavior_details_toggle">Régler séparément : compartiment de veille, exemption de batterie</string>
+    <string name="screen_off_redundant">« Suspendre à l’extinction de l’écran » est masqué : « Seulement à la demande » arrête déjà cette app quand l’écran s’éteint.</string>
+    <string name="components_intro">Activer ou désactiver des activités, récepteurs (p. ex. démarrage auto) et widgets précis de cette app.</string>
+    <string name="components_open">Gérer les composants</string>
+    <string name="components_search_hint">Rechercher un composant</string>
+    <string name="components_only_disabled">Désactivés seulement</string>
+    <string name="components_none_match">Aucun composant ne correspond.</string>
+    <string name="components_count">%1$d composants, dont %2$d désactivés</string>
+    <string name="behavior_sum_disabled">Désactivée</string>
+    <string name="behavior_sum_frozen">Gelée</string>
+    <string name="behavior_sum_profile">Profil arrière-plan actif</string>
+    <string name="behavior_sum_standby">Veille : %1$s</string>
+    <string name="behavior_sum_battery">Exemption de batterie</string>
+    <string name="behavior_sum_ondemand">Seulement à la demande</string>
+    <string name="behavior_sum_screen_off">Suspendue à l’extinction de l’écran</string>
+    <string name="behavior_sum_none">Aucune restriction ni exception</string>
+    <string name="a11y_expanded">déplié</string>
+    <string name="a11y_collapsed">replié</string>
+    <string name="components_all_menu">Tous</string>
 </resources>

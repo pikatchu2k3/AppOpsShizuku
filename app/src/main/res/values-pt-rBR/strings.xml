@@ -86,7 +86,6 @@
     <string name="components_disable_warning">O app será interrompido e removido do launcher. Os dados instalados são mantidos.</string>
     <string name="components_disabled">App desativado</string>
     <string name="components_enable_all">Ativar todos</string>
-    <string name="components_enable_app">App ativado</string>
     <string name="components_enabled">App ativado</string>
     <string name="components_freeze_app">Congelar app (suspender)</string>
     <string name="components_freeze_warning">O app é interrompido imediatamente e não pode ser iniciado – os dados instalados são mantidos. Para descongelar, desligue a chave novamente.</string>
@@ -97,7 +96,6 @@
     <string name="components_own_app">O próprio app não pode ser desativado</string>
     <string name="components_receivers">Receptores</string>
     <string name="components_start">Iniciar</string>
-    <string name="components_system_app">Apps do sistema não podem ser totalmente desativados</string>
     <string name="components_title">Componentes</string>
     <string name="components_unfrozen">App descongelado</string>
     <string name="components_widgets">Widgets</string>
@@ -131,7 +129,7 @@
     <string name="lifecycle_revert_kept">O estado original continua salvo para você tentar novamente.</string>
     <string name="lifecycle_running">Aplicando …</string>
     <string name="lifecycle_saved_before">Estado original salvo: %1$s</string>
-    <string name="lifecycle_text">Para apps que precisam funcionar de forma confiável em segundo plano (mensageiro, despertador, sincronização). Ajusta em uma etapa os cartões acima – grupo de espera e isenção de bateria – mais a permissão para rodar em segundo plano e, se quiser, também \"Otimizar app\". O estado atual é salvo antes; \"Reverter\" o restaura.</string>
+    <string name="lifecycle_text">Para apps que precisam funcionar de forma confiável em segundo plano (mensageiro, despertador, sincronização). Ajusta em uma etapa o bucket de espera, a isenção de bateria e a permissão para rodar em segundo plano e, se quiser, também \"Otimizar app\". O estado atual é salvo antes; \"Reverter\" o restaura. Os dois primeiros também podem ser ajustados abaixo, em \"Ajustar separadamente\".</string>
     <string name="lifecycle_title">Continuar em segundo plano (perfil)</string>
     <string name="loading_permissions">Carregando permissões…</string>
     <string name="menu_components">Componentes</string>
@@ -256,7 +254,7 @@
     <string name="screen_off_service_failed">Falha ao iniciar o serviço: %1$s</string>
     <string name="screen_off_service_running">Serviço em execução. Você pode ocultar a notificação (deslizar ou tocar em \"Ocultar\"); o serviço continua funcionando.</string>
     <string name="screen_off_switch">Pausar quando a tela desligar</string>
-    <string name="screen_off_text">O oposto do perfil acima: o app é parado assim que a tela apaga, então não continua em segundo plano. O Android só informa liga/desliga da tela a um app em execução; por isso, enquanto pelo menos um app tiver esta opção, roda um serviço com notificação. Você pode ocultar a notificação; o serviço continua funcionando. Padrão: desligado.</string>
+    <string name="screen_off_text">O oposto do perfil \"Continuar em segundo plano\": o app é parado assim que a tela apaga, então não continua em segundo plano. O Android só informa liga/desliga da tela a um app em execução; por isso, enquanto pelo menos um app tiver esta opção, roda um serviço com notificação. Você pode ocultar a notificação; o serviço continua funcionando. Padrão: desligado.</string>
     <string name="screen_off_title">Pausar quando a tela desligar</string>
     <string name="screen_report_all_ok">%1$s: %2$d app(s) - todos confirmados</string>
     <string name="screen_report_no_shizuku">%1$s: não é possível - o Shizuku não está conectado, nenhum app foi parado</string>
@@ -978,4 +976,27 @@
     <string name="settings_section_protection">Proteção</string>
     <string name="settings_section_appearance">Aparência</string>
     <string name="settings_section_advanced">Avançado</string>
+    <string name="behavior_summary_title">Resumo</string>
+    <string name="behavior_seg_background">Segundo plano</string>
+    <string name="behavior_seg_automation">Automático</string>
+    <string name="behavior_seg_app_state">Estado</string>
+    <string name="behavior_details_toggle">Ajustar separadamente: bucket de espera, isenção de bateria</string>
+    <string name="screen_off_redundant">\"Pausar quando a tela desligar\" está oculto: \"Só quando precisar\" já para este app quando a tela desliga.</string>
+    <string name="components_intro">Ative ou desative atividades, receptores (ex.: início automático) e widgets específicos deste app.</string>
+    <string name="components_open">Gerenciar componentes</string>
+    <string name="components_search_hint">Buscar componente</string>
+    <string name="components_only_disabled">Só desativados</string>
+    <string name="components_none_match">Nenhum componente corresponde.</string>
+    <string name="components_count">%1$d componentes, %2$d desativados</string>
+    <string name="behavior_sum_disabled">Desativado</string>
+    <string name="behavior_sum_frozen">Congelado</string>
+    <string name="behavior_sum_profile">Perfil de segundo plano ativo</string>
+    <string name="behavior_sum_standby">Espera: %1$s</string>
+    <string name="behavior_sum_battery">Isenção de bateria</string>
+    <string name="behavior_sum_ondemand">Só quando precisar</string>
+    <string name="behavior_sum_screen_off">Pausa quando a tela desliga</string>
+    <string name="behavior_sum_none">Nenhuma restrição ou exceção definida</string>
+    <string name="a11y_expanded">expandido</string>
+    <string name="a11y_collapsed">recolhido</string>
+    <string name="components_all_menu">Todos</string>
 </resources>

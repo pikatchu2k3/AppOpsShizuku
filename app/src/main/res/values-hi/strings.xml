@@ -86,7 +86,6 @@
     <string name="components_disable_warning">ऐप रोका जाएगा और लॉन्चर से हटा दिया जाएगा। इंस्टॉल किया गया डेटा रखा जाएगा।</string>
     <string name="components_disabled">ऐप अक्षम किया गया</string>
     <string name="components_enable_all">सभी सक्षम करें</string>
-    <string name="components_enable_app">ऐप सक्षम किया गया</string>
     <string name="components_enabled">ऐप सक्षम</string>
     <string name="components_freeze_app">ऐप फ़्रीज़ करें (निलंबित)</string>
     <string name="components_freeze_warning">ऐप तुरंत रोका जाता है और शुरू नहीं हो सकता – इंस्टॉल किया गया डेटा रखा जाएगा। अनफ़्रीज़ करने के लिए स्विच फिर से बंद करें।</string>
@@ -97,7 +96,6 @@
     <string name="components_own_app">अपना ऐप अक्षम नहीं किया जा सकता</string>
     <string name="components_receivers">रिसीवर</string>
     <string name="components_start">शुरू करें</string>
-    <string name="components_system_app">सिस्टम ऐप पूरी तरह अक्षम नहीं किए जा सकते</string>
     <string name="components_title">कंपोनेंट</string>
     <string name="components_unfrozen">ऐप अनफ़्रीज़ किया गया</string>
     <string name="components_widgets">विजेट</string>
@@ -131,7 +129,7 @@
     <string name="lifecycle_revert_kept">मूल स्थिति सहेजी रहती है ताकि आप फिर कोशिश कर सकें।</string>
     <string name="lifecycle_running">लागू किया जा रहा है …</string>
     <string name="lifecycle_saved_before">सहेजी गई मूल स्थिति: %1$s</string>
-    <string name="lifecycle_text">उन ऐप के लिए जिन्हें बैकग्राउंड में भरोसेमंद ढंग से काम करना है (मैसेंजर, अलार्म, सिंक)। ऊपर के कार्ड – स्टैंडबाय स्तर और बैटरी छूट – के साथ बैकग्राउंड में चलने की अनुमति एक ही चरण में सेट करता है, चाहें तो \"ऐप अनुकूलित करें\" भी। पहले मौजूदा स्थिति सहेजी जाती है; \"वापस करें\" उसे बहाल करता है।</string>
+    <string name="lifecycle_text">उन ऐप के लिए जिन्हें बैकग्राउंड में भरोसेमंद ढंग से काम करना है (मैसेंजर, अलार्म, सिंक)। स्टैंडबाई बकेट, बैटरी अपवाद और बैकग्राउंड में चलने की अनुमति एक ही चरण में सेट करता है, चाहें तो \"ऐप अनुकूलित करें\" भी। पहले मौजूदा स्थिति सहेजी जाती है; \"वापस करें\" उसे बहाल करता है। पहले दोनों को नीचे \"अलग-अलग सेट करें\" में अलग से भी सेट कर सकते हैं।</string>
     <string name="lifecycle_title">बैकग्राउंड में चलती रहने दें (प्रोफ़ाइल)</string>
     <string name="loading_permissions">अनुमतियाँ लोड हो रही हैं…</string>
     <string name="menu_components">कंपोनेंट</string>
@@ -256,7 +254,7 @@
     <string name="screen_off_service_failed">सेवा शुरू नहीं हो सकी: %1$s</string>
     <string name="screen_off_service_running">सेवा चल रही है। आप सूचना छिपा सकते हैं (स्वाइप करें या \"छिपाएँ\" दबाएँ); सेवा काम करती रहती है।</string>
     <string name="screen_off_switch">स्क्रीन बंद होने पर रोकें</string>
-    <string name="screen_off_text">ऊपर की प्रोफ़ाइल का उल्टा: स्क्रीन बंद होते ही ऐप रोक दी जाती है, ताकि वह बैकग्राउंड में न चले। Android स्क्रीन चालू/बंद की सूचना केवल चल रही ऐप को देता है, इसलिए जब तक कम से कम एक ऐप में यह विकल्प है, एक सूचना वाली सेवा चलती है। आप सूचना छिपा सकते हैं; सेवा काम करती रहती है। डिफ़ॉल्ट: बंद।</string>
+    <string name="screen_off_text">\"बैकग्राउंड में चलती रहने दें\" प्रोफ़ाइल का उल्टा: स्क्रीन बंद होते ही ऐप रोक दी जाती है, ताकि वह बैकग्राउंड में न चले। Android स्क्रीन चालू/बंद की सूचना केवल चल रही ऐप को देता है, इसलिए जब तक कम से कम एक ऐप में यह विकल्प है, एक सूचना वाली सेवा चलती है। आप सूचना छिपा सकते हैं; सेवा काम करती रहती है। डिफ़ॉल्ट: बंद।</string>
     <string name="screen_off_title">स्क्रीन बंद होने पर रोकें</string>
     <string name="screen_report_all_ok">%1$s: %2$d ऐप - सभी पुष्टि हुए</string>
     <string name="screen_report_no_shizuku">%1$s: संभव नहीं - Shizuku जुड़ा नहीं है, कोई ऐप नहीं रोका गया</string>
@@ -978,4 +976,27 @@
     <string name="settings_section_protection">सुरक्षा</string>
     <string name="settings_section_appearance">रूप</string>
     <string name="settings_section_advanced">उन्नत</string>
+    <string name="behavior_summary_title">एक नज़र में</string>
+    <string name="behavior_seg_background">बैकग्राउंड</string>
+    <string name="behavior_seg_automation">स्वचालन</string>
+    <string name="behavior_seg_app_state">ऐप स्थिति</string>
+    <string name="behavior_details_toggle">अलग-अलग सेट करें: स्टैंडबाई बकेट, बैटरी अपवाद</string>
+    <string name="screen_off_redundant">\"स्क्रीन बंद होने पर रोकें\" छिपा है: \"केवल ज़रूरत पर\" स्क्रीन बंद होने पर इस ऐप को वैसे भी रोक देता है।</string>
+    <string name="components_intro">इस ऐप की अलग-अलग एक्टिविटी, रिसीवर (जैसे ऑटोस्टार्ट) और विजेट चालू या बंद करें।</string>
+    <string name="components_open">कंपोनेंट प्रबंधित करें</string>
+    <string name="components_search_hint">कंपोनेंट खोजें</string>
+    <string name="components_only_disabled">केवल बंद</string>
+    <string name="components_none_match">कोई कंपोनेंट मेल नहीं खाता।</string>
+    <string name="components_count">%1$d कंपोनेंट, इनमें %2$d बंद</string>
+    <string name="behavior_sum_disabled">बंद</string>
+    <string name="behavior_sum_frozen">फ्रीज़</string>
+    <string name="behavior_sum_profile">बैकग्राउंड प्रोफ़ाइल चालू</string>
+    <string name="behavior_sum_standby">स्टैंडबाई: %1$s</string>
+    <string name="behavior_sum_battery">बैटरी अपवाद</string>
+    <string name="behavior_sum_ondemand">केवल ज़रूरत पर</string>
+    <string name="behavior_sum_screen_off">स्क्रीन बंद होने पर रुकता है</string>
+    <string name="behavior_sum_none">कोई प्रतिबंध या अपवाद सेट नहीं</string>
+    <string name="a11y_expanded">खुला</string>
+    <string name="a11y_collapsed">बंद</string>
+    <string name="components_all_menu">सभी</string>
 </resources>
