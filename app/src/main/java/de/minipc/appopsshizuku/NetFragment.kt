@@ -308,7 +308,7 @@ class NetFragment : Fragment() {
         if (facts == null || db == null || discoveryRunningMb != null) return
         discoveryRunningMb = 0
         discoveryFailed = false
-        renderDiscovery()
+        renderDiscovery(reveal = true)
         executor.execute {
             val files = runCatching {
                 val ai = appContext.packageManager.getApplicationInfo(packageName, 0)
@@ -325,16 +325,16 @@ class NetFragment : Fragment() {
                 discovery = outcome
                 discoveryFailed = outcome == null
                 discoveryRunningMb = null
-                renderDiscovery()
+                renderDiscovery(reveal = true)
             }
         }
     }
 
-    private fun renderDiscovery() {
+    private fun renderDiscovery(reveal: Boolean = false) {
         val v = root ?: return
         val busy = discoveryRunningMb != null
         v.findViewById<MaterialButton>(R.id.netDiscoverButton).isEnabled = !busy && discoveryFacts != null
         val list = v.findViewById<ViewGroup>(R.id.netDiscovery)
-        DiscoveryView.render(requireContext(), layoutInflater, list, discovery, discoveryRunningMb, discoveryFailed)
+        DiscoveryView.render(requireContext(), layoutInflater, list, discovery, discoveryRunningMb, discoveryFailed, reveal)
     }
 }

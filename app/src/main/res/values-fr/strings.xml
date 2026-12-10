@@ -173,6 +173,8 @@
     <string name="discover_button">Recherche étendue de traqueurs</string>
     <string name="discover_hint">Cherche les bibliothèques qui ne figurent sur aucune liste : paquets étrangers dans le code, composants d\'arrière-plan, clés de SDK et adresses de serveurs. Ce sont des indices, pas des preuves : une bibliothèque inconnue n\'est pas forcément un traqueur.</string>
     <string name="discover_running">Recherche en cours … (%1$d Mo)</string>
+    <string name="discover_result_title">Résultat de la recherche étendue</string>
+    <string name="discover_summary">Entrées suspectes : %1$d</string>
     <string name="discover_error">La recherche a échoué.</string>
     <string name="discover_none">Rien de remarquable trouvé.</string>
     <string name="discover_title_findings">Remarquable, absent de la liste</string>

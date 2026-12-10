@@ -173,6 +173,8 @@
     <string name="discover_button">扩展追踪器搜索</string>
     <string name="discover_hint">查找不在任何列表中的库：代码中的外来包、后台组件、SDK 密钥和服务器地址。这些只是线索，而非证据——未知的库不一定是追踪器。</string>
     <string name="discover_running">正在搜索…（%1$d MB）</string>
+    <string name="discover_result_title">扩展搜索结果</string>
+    <string name="discover_summary">可疑条目：%1$d</string>
     <string name="discover_error">搜索失败。</string>
     <string name="discover_none">未发现可疑之处。</string>
     <string name="discover_title_findings">可疑，不在列表中</string>

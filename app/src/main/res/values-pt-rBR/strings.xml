@@ -173,6 +173,8 @@
     <string name="discover_button">Busca ampliada de rastreadores</string>
     <string name="discover_hint">Procura bibliotecas que não estão em nenhuma lista: pacotes estranhos no código, componentes em segundo plano, chaves de SDK e endereços de servidores. São indícios, não provas – uma biblioteca desconhecida não é necessariamente um rastreador.</string>
     <string name="discover_running">Procurando … (%1$d MB)</string>
+    <string name="discover_result_title">Resultado da busca estendida</string>
+    <string name="discover_summary">Itens suspeitos: %1$d</string>
     <string name="discover_error">A busca falhou.</string>
     <string name="discover_none">Nada suspeito encontrado.</string>
     <string name="discover_title_findings">Suspeito, fora da lista</string>

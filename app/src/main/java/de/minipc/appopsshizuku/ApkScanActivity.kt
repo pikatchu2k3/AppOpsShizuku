@@ -251,7 +251,7 @@ class ApkScanActivity : AppCompatActivity() {
         val files = apks
         discoveryRunningMb = files.sumOf { it.length() } / (1024 * 1024)
         discoveryFailed = false
-        render()
+        render(revealDiscovery = true)
         executor.execute {
             val outcome = runCatching { DiscoveryRunner.run(r.db, files, f) { Log.w(LOG_TAG, it) } }
                 .onFailure { Log.w(LOG_TAG, "erweiterte Suche: $it") }.getOrNull()
@@ -259,7 +259,7 @@ class ApkScanActivity : AppCompatActivity() {
                 discovery = outcome
                 discoveryFailed = outcome == null
                 discoveryRunningMb = null
-                render()
+                render(revealDiscovery = true)
             }
         }
     }
@@ -281,7 +281,7 @@ class ApkScanActivity : AppCompatActivity() {
         render()
     }
 
-    private fun render() {
+    private fun render(revealDiscovery: Boolean = false) {
         val r = report
         info.visibility = if (r != null) View.VISIBLE else View.GONE
         perms.visibility = if (r?.permsText != null) View.VISIBLE else View.GONE
@@ -296,7 +296,7 @@ class ApkScanActivity : AppCompatActivity() {
             discoveryList.removeAllViews()
             return
         }
-        DiscoveryView.render(this, layoutInflater, discoveryList, discovery, discoveryRunningMb, discoveryFailed)
+        DiscoveryView.render(this, layoutInflater, discoveryList, discovery, discoveryRunningMb, discoveryFailed, revealDiscovery)
         info.text = r.infoText
         perms.text = r.permsText
         TrackerReportView.render(this, layoutInflater, trackers, r.db, r.manifest, r.code, r.codeMb, r.isSelf)

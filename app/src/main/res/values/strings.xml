@@ -303,6 +303,8 @@
     <string name="discover_button">Extended tracker search</string>
     <string name="discover_hint">Looks for libraries that are on no list: foreign packages in the code, background components, SDK keys and server addresses. These are hints, not proof – an unknown library is not necessarily a tracker.</string>
     <string name="discover_running">Searching … (%1$d MB)</string>
+    <string name="discover_result_title">Extended search result</string>
+    <string name="discover_summary">Notable entries: %1$d</string>
     <string name="discover_error">The search failed.</string>
     <string name="discover_none">Nothing conspicuous found.</string>
     <string name="discover_title_findings">Conspicuous, not on the list</string>

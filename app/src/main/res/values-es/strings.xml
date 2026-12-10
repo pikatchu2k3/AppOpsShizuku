@@ -173,6 +173,8 @@
     <string name="discover_button">Búsqueda ampliada de rastreadores</string>
     <string name="discover_hint">Busca bibliotecas que no están en ninguna lista: paquetes ajenos en el código, componentes en segundo plano, claves de SDK y direcciones de servidores. Son indicios, no pruebas: una biblioteca desconocida no es necesariamente un rastreador.</string>
     <string name="discover_running">Buscando … (%1$d MB)</string>
+    <string name="discover_result_title">Resultado de la búsqueda ampliada</string>
+    <string name="discover_summary">Entradas llamativas: %1$d</string>
     <string name="discover_error">La búsqueda falló.</string>
     <string name="discover_none">No se encontró nada llamativo.</string>
     <string name="discover_title_findings">Llamativo, no está en la lista</string>

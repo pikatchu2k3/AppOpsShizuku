@@ -290,6 +290,8 @@
     <string name="discover_button">Erweiterte Tracker-Suche</string>
     <string name="discover_hint">Sucht nach Bibliotheken, die auf keiner Liste stehen: fremde Pakete im Code, Hintergrund-Komponenten, SDK-Schlüssel und Server-Adressen. Das sind Hinweise, keine Beweise – eine unbekannte Bibliothek ist nicht automatisch ein Tracker.</string>
     <string name="discover_running">Suche läuft … (%1$d MB)</string>
+    <string name="discover_result_title">Ergebnis der erweiterten Suche</string>
+    <string name="discover_summary">Auffällige Einträge: %1$d</string>
     <string name="discover_error">Die Suche ist fehlgeschlagen.</string>
     <string name="discover_none">Nichts Auffälliges gefunden.</string>
     <string name="discover_title_findings">Auffällig, nicht in der Liste</string>

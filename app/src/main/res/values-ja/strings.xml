@@ -173,6 +173,8 @@
     <string name="discover_button">拡張トラッカー検索</string>
     <string name="discover_hint">どのリストにもないライブラリを探します。コード内の外部パッケージ、バックグラウンドコンポーネント、SDK キー、サーバーアドレスが対象です。これは手がかりであり証拠ではありません。未知のライブラリが必ずしもトラッカーとは限りません。</string>
     <string name="discover_running">検索中 …（%1$d MB）</string>
+    <string name="discover_result_title">拡張検索の結果</string>
+    <string name="discover_summary">注目すべき項目: %1$d</string>
     <string name="discover_error">検索に失敗しました。</string>
     <string name="discover_none">目立つものは見つかりませんでした。</string>
     <string name="discover_title_findings">要注意（リストにないもの）</string>

@@ -173,6 +173,8 @@
     <string name="discover_button">विस्तृत ट्रैकर खोज</string>
     <string name="discover_hint">ऐसी लाइब्रेरी खोजता है जो किसी सूची में नहीं हैं: कोड में बाहरी पैकेज, बैकग्राउंड कंपोनेंट, SDK कुंजियाँ और सर्वर पते। ये संकेत हैं, प्रमाण नहीं – अज्ञात लाइब्रेरी ज़रूरी नहीं कि ट्रैकर हो।</string>
     <string name="discover_running">खोज जारी है … (%1$d MB)</string>
+    <string name="discover_result_title">विस्तृत खोज का परिणाम</string>
+    <string name="discover_summary">ध्यान देने योग्य प्रविष्टियाँ: %1$d</string>
     <string name="discover_error">खोज विफल रही।</string>
     <string name="discover_none">कुछ भी संदिग्ध नहीं मिला।</string>
     <string name="discover_title_findings">संदिग्ध, सूची में नहीं</string>

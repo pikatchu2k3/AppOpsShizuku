@@ -173,6 +173,8 @@
     <string name="discover_button">Расширенный поиск трекеров</string>
     <string name="discover_hint">Ищет библиотеки, которых нет ни в одном списке: чужие пакеты в коде, фоновые компоненты, ключи SDK и адреса серверов. Это подсказки, а не доказательства — неизвестная библиотека не обязательно трекер.</string>
     <string name="discover_running">Идёт поиск … (%1$d МБ)</string>
+    <string name="discover_result_title">Результат расширенного поиска</string>
+    <string name="discover_summary">Подозрительных записей: %1$d</string>
     <string name="discover_error">Поиск не удался.</string>
     <string name="discover_none">Ничего подозрительного не найдено.</string>
     <string name="discover_title_findings">Подозрительное, нет в списке</string>
