@@ -131,7 +131,7 @@ log "Artefakt: $ARTIFACT_DIR/$APK_NAME ($SIZE Bytes, MD5 $MD5)"
 
 # --- 7. Push (kein --force) + Beleg ---
 log "Push: $BRANCH -> origin"
-git push origin "$BRANCH" >&2 || fail "git push fehlgeschlagen (kein Force-Push versucht)."
+GH_PUSH_TOKEN="$TOKEN" git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_PUSH_TOKEN"; }; f' push origin "$BRANCH" >&2 || fail "git push fehlgeschlagen (kein Force-Push versucht)."
 REMOTE_SHA=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
 [ "$REMOTE_SHA" = "$SHA" ] || fail "Push nicht belegt: origin/$BRANCH = '${REMOTE_SHA:-leer}', lokal HEAD = $SHA."
 log "Push belegt: origin/$BRANCH = $SHA"
