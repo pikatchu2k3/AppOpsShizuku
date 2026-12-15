@@ -11,8 +11,8 @@ android {
         applicationId = "de.minipc.appopsshizuku"
         minSdk = 26
         targetSdk = 35
-        versionCode = 64
-        versionName = "1.24.4"
+        versionCode = 65
+        versionName = "1.24.5"
     }
 
     // F-Droid/IzzyOnDroid: keinen verschluesselten Abhaengigkeits-Block (Google-Blob) in die APK schreiben.
@@ -40,6 +40,18 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        // Nur wenn -PreleaseSigned=true gesetzt ist; Schluessel und Passwoerter kommen aus der Umgebung (nie ins Repo).
+        if (providers.gradleProperty("releaseSigned").orNull == "true") {
+            create("release") {
+                storeFile = file(System.getenv("APPOPS_KEYSTORE") ?: error("APPOPS_KEYSTORE fehlt"))
+                storePassword = System.getenv("APPOPS_KEYSTORE_PASSWORD") ?: error("APPOPS_KEYSTORE_PASSWORD fehlt")
+                keyAlias = System.getenv("APPOPS_KEY_ALIAS") ?: error("APPOPS_KEY_ALIAS fehlt")
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8 (Verkleinern, ohne Umbenennen) ist ein Opt-in: -Pminify=true. Standard ist aus, weil smali/dexlib2,
@@ -51,11 +63,11 @@ android {
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"
             )
-            // Veroeffentlichte APKs behalten das bisherige Zertifikat (Updates ueber bestehende Installationen,
-            // siehe README "Signatur"), sind aber echte Release-Builds (nicht debuggable).
-            // Ohne die Property bleibt das APK unsigniert - so baut F-Droid und signiert selbst.
-            if (providers.gradleProperty("debugSignedRelease").orNull == "true") {
-                signingConfig = signingConfigs.getByName("debug")
+            // Veroeffentlichte APKs sind mit dem Release-Schluessel des Maintainers signiert (siehe README "Signatur"),
+            // sind aber echte Release-Builds (nicht debuggable). Ohne die Property bleibt das APK unsigniert -
+            // so baut F-Droid (Binaries: vergleicht bitgleich) und uebernimmt die Signatur.
+            if (providers.gradleProperty("releaseSigned").orNull == "true") {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }

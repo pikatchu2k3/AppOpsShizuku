@@ -14,7 +14,7 @@ F-Droid baut die App aus dem Quellcode und signiert sie mit **eigenem** Schluess
 - **`dependenciesInfo` aus** (`includeInApk = false`): kein verschluesselter Abhaengigkeits-Block in der APK.
 - **Freie Abhaengigkeiten** (Shizuku, AndroidX, Material, apksig, BouncyCastle, smali). `spooftest` (Play-Services-Fixture) wird per `rm:` entfernt; `settings.gradle.kts` bindet es nur ein, wenn der Ordner existiert.
 - **Zwei Flavors:** `full` (WLAN-Regeln, Standort-Rechte) und `lite` (keine Standort-Rechte). F-Droid-Entwurf baut `full`; `lite` ist als zweiter Eintrag moeglich (`gradle: [lite]`).
-- Release unsigniert: das Signieren mit dem bisherigen Zertifikat ist ein Opt-in (`-PdebugSignedRelease=true`, nur `scripts/release.sh`).
+- Release unsigniert: das Signieren mit dem Release-Schluessel ist ein Opt-in (`-PreleaseSigned=true`, nur `scripts/release.sh`). Der F-Droid-Eintrag nutzt `Binaries` + `AllowedAPKSigningKeys` (Hash siehe README \"Signatur\"): F-Droid baut selbst und veroeffentlicht die bitgleiche, upstream-signierte APK.
 
 ## Wichtig fuer Nutzer
 

@@ -1,0 +1,1 @@
+- Releases are now signed with a dedicated release key instead of the Android debug certificate. Updating from 1.24.4 or older needs a one-time reinstall: export a backup first, uninstall, install this version, import the backup

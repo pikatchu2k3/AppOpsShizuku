@@ -1,0 +1,1 @@
+- Veröffentlichte Versionen sind jetzt mit einem eigenen Release-Schlüssel statt dem Android-Debug-Zertifikat signiert. Das Update von 1.24.4 oder älter braucht einmal eine Neuinstallation: vorher ein Backup exportieren, deinstallieren, diese Version installieren, Backup importieren

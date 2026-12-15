@@ -5,7 +5,9 @@
 set -euo pipefail
 
 REPO="pikatchu2k3/AppOpsShizuku"
-EXPECTED_SHA256="652394f75d9ed1ea168561e4056556fd82d3645a6c88020cd30b18c0a3d7226e"
+EXPECTED_SHA256="f44a2fd8d67be3fe53f87e767e0421c2eb64b84594bcfa1825c90d5ef30f25d5"
+# Release-Schluessel (nicht im Repo): Pfad/Passwort/Alias stehen in dieser 0600-Datei
+SIGNING_ENV="${APPOPS_SIGNING_ENV:-$HOME/.hermes/secrets/appopsshizuku/signing.env}"
 # Pfade aus der Umgebung (kein fester Rechner): ANDROID_HOME, optional JAVA_HOME und ARTIFACT_DIR
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ARTIFACT_DIR="${ARTIFACT_DIR:-$ROOT/build/release-artifacts}"
@@ -16,6 +18,8 @@ export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
 log()  { echo "[release] $*" >&2; }
 fail() { echo "[release] FEHLER: $*" >&2; exit 1; }
 
+[ -f "$SIGNING_ENV" ] || { echo "[release] FEHLER: $SIGNING_ENV fehlt (Release-Schluessel)." >&2; exit 1; }
+set -a; . "$SIGNING_ENV"; set +a
 cd "$(dirname "$0")/.."
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -69,8 +73,8 @@ api GET "https://api.github.com/repos/$REPO"
 
 # --- 3. Build + Tests (Ergebnis aus den XML-Dateien, nicht aus dem Log) ---
 rm -rf app/build/test-results/testFullDebugUnitTest
-log "Gradle: Tests + assembleFullRelease (mit Debug-Zertifikat signiert, siehe README \"Signatur\") ..."
-./gradlew --no-daemon -PdebugSignedRelease=true :app:testFullDebugUnitTest :app:assembleFullRelease --console=plain >&2 \
+log "Gradle: Tests + assembleFullRelease (mit dem Release-Schluessel signiert, siehe README \"Signatur\") ..."
+./gradlew --no-daemon -PreleaseSigned=true :app:testFullDebugUnitTest :app:assembleFullRelease --console=plain >&2 \
     || fail "Gradle-Build oder Tests fehlgeschlagen (siehe Log oben)."
 
 shopt -s nullglob

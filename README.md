@@ -206,7 +206,9 @@ The app uses a **complete Material 3 palette** derived systematically from a cal
 
 ## Signature
 
-GitHub releases are release builds (not debuggable) signed with the debug certificate, SHA-256 `652394f7…7226e` (full value: `652394f75d9ed1ea168561e4056556fd82d3645a6c88020cd30b18c0a3d7226e`). An update can only be installed over an existing install if it has the **same signature**; an APK you build yourself with a different debug key will not update the released app (uninstall first, which deletes app data).
+GitHub releases are release builds (not debuggable) signed with the maintainer's release key, certificate SHA-256 `f44a2fd8…f25d5` (full value: `f44a2fd8d67be3fe53f87e767e0421c2eb64b84594bcfa1825c90d5ef30f25d5`). F-Droid builds the app from source and publishes the APK with exactly this signature (reproducible build, `Binaries` in the F-Droid metadata). An update can only be installed over an existing install if it has the **same signature**.
+
+**Upgrading from version 1.24.4 or older:** these releases were signed with the Android debug certificate (`652394f7…7226e`). Android does not allow an update across a signature change, so install once fresh: export a backup in the app, uninstall the old version (this deletes the app data), install the new one, import the backup.
 
 ## License
 
