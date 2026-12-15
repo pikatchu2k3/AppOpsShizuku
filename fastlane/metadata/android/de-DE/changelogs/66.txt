@@ -1,0 +1,1 @@
+- Reproduzierbarer Build: Die APK enthält keine Git-Informationen mehr, damit F-Droid sie bitgleich nachbauen kann. Gleicher Signaturschlüssel wie 1.24.5

@@ -1,0 +1,1 @@
+- Reproducible build fix: the APK no longer embeds Git information, so F-Droid can rebuild it bit by bit. Same signing key as 1.24.5

@@ -11,8 +11,8 @@ android {
         applicationId = "de.minipc.appopsshizuku"
         minSdk = 26
         targetSdk = 35
-        versionCode = 65
-        versionName = "1.24.5"
+        versionCode = 66
+        versionName = "1.24.6"
     }
 
     // F-Droid/IzzyOnDroid: keinen verschluesselten Abhaengigkeits-Block (Google-Blob) in die APK schreiben.
@@ -57,6 +57,9 @@ android {
             // R8 (Verkleinern, ohne Umbenennen) ist ein Opt-in: -Pminify=true. Standard ist aus, weil smali/dexlib2,
             // BouncyCastle und Shizuku nicht auf dem Geraet geprueft sind - siehe app/proguard-rules.pro.
             val minify = providers.gradleProperty("minify").orNull == "true"
+            // Kein Git-Stand im APK (META-INF/version-control-info.textproto): sonst haengt der Inhalt davon ab, ob
+            // beim Bauen ein Git-Verzeichnis daneben liegt - F-Droid und die Release-Maschine bauen dann nicht bitgleich.
+            vcsInfo.include = false
             isMinifyEnabled = minify
             isShrinkResources = minify
             proguardFiles(
