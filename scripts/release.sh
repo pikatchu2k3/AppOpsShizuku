@@ -30,8 +30,21 @@ done
 
 # --- Token (nie ausgeben, nie als Argument: Header kommt aus einer 0600-Temp-Datei, die beim Ende geloescht wird) ---
 [ -f ~/.git-credentials ] || fail "~/.git-credentials fehlt - kein GitHub-Token verfuegbar."
-TOKEN=$(grep -oE 'https://[^:]+:[^@]+@github\.com' ~/.git-credentials | head -1 \
-    | sed -E 's#https://[^:]+:([^@]+)@github\.com#\1#' || true)
+# Es koennen mehrere github.com-Eintraege stehen (auch abgelaufene): der erste, den die API annimmt, gewinnt.
+TOKEN=$(python3 - <<'PY'
+import re, urllib.request
+for line in open(__import__("os").path.expanduser("~/.git-credentials")):
+    m = re.match(r"https://[^:]+:([^@]+)@github\.com", line.strip())
+    if not m:
+        continue
+    req = urllib.request.Request("https://api.github.com/user", headers={"Authorization": "Bearer " + m.group(1)})
+    try:
+        if urllib.request.urlopen(req, timeout=20).status == 200:
+            print(m.group(1)); break
+    except Exception:
+        pass
+PY
+)
 [ -n "$TOKEN" ] || fail "Kein github.com-Eintrag in ~/.git-credentials gefunden."
 
 (umask 077; printf 'Authorization: Bearer %s' "$TOKEN" > "$TMP/auth")
